@@ -76,7 +76,7 @@ export function close(l) { const i = l ? layers.indexOf(l) : layers.length - 1; 
 addEventListener("popstate", e => { pend = false; if (later.length) { later.splice(0).forEach(f => f()); return; } const n = e.state?.n || 0; if (layers.length > n && !e.state?.x) { while (layers.length > n) { const l = layers.at(-1); if (l.guard && !l.guard()) { history.pushState({ n: layers.length }, ""); return; } layers.pop().hide(); } settle(); } });
 export const back = () => { if (layers.length) close(layers.at(-1)); }; export const closeAll = () => { if (layers.length) close(layers[0]); };
 export const top = () => layers.at(-1);
-const screens = () => layers.filter(l => l.kind === "screen");
+const screens = () => layers.filter(l => l.kind === "screen"); export const telas = () => screens();
 function settle() { const s = screens(); document.body.classList.toggle("deep", s.length > 0); document.body.classList.toggle("dark-top", Boolean(s.at(-1)?.dark)); s.forEach((l, i) => l.el.classList.toggle("under", i < s.length - 1)); $("#tabs")?.classList.toggle("under", s.length > 0 && !wide()); layers.filter(l => l.kind === "screen").at(-1)?.show?.(); if (!s.length) tabs[S.tab]?.show?.(); }
 const V = {}; export const view = (n, f, o = {}) => { V[n] = { f, o }; };
 export function go(n, p = {}, opt = {}) {

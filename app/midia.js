@@ -8,6 +8,12 @@ export const autoplay = el => { for (const v of $$("video[data-auto]", el)) if (
 export const soundOn = () => sound; export const setSound = v => { sound = v; $$("video[data-auto]").forEach(x => { x.muted = !v || x.dataset.mute === "1"; }); };
 export const pauseAll = el => $$("video,audio", el).forEach(v => v.pause());
 
+// ---------- cada publicação aparece na proporção da própria foto ----------
+let PR = {}; try { PR = JSON.parse(localStorage.getItem("looply.proporcao") || "{}"); } catch {} let prt = 0; const faixa = r => clamp(r, .5625, 1.91);
+export const proporcao = (p, yt) => yt ? 1.7778 : PR[p] || .8;
+const mede = e => { const t = e.target, f = t.closest?.(".caro figure"); if (!f || f.parentElement.firstElementChild !== f) return; const w = t.naturalWidth || t.videoWidth, hh = t.naturalHeight || t.videoHeight, m = t.dataset.m?.split("|")[1]; if (!w || !m) return; const r = Math.round(faixa(w / hh) * 1e4) / 1e4; if (PR[m] === r) return; PR[m] = r; f.parentElement.style.setProperty("--r", r); clearTimeout(prt); prt = setTimeout(() => { const k = Object.keys(PR); if (k.length > 400) k.slice(0, k.length - 300).forEach(x => delete PR[x]); try { localStorage.setItem("looply.proporcao", JSON.stringify(PR)); } catch {} }, 600); };
+document.addEventListener("load", mede, true); document.addEventListener("loadedmetadata", mede, true);
+
 // ---------- guardar e compartilhar ----------
 const blobOf = async m => (await fetch(await link(m))).blob();
 export async function save(m, name = "looply") { const b = await blobOf(m), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name + "." + (b.type.split("/")[1] || "jpg").replace("jpeg", "jpg"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4e3); toast("Salvo", "arrow_down"); }
