@@ -550,7 +550,7 @@
   function limparMidia() { midia("readwrite").then(s => s.clear()).catch(() => {}); }
   const guardarArquivo = async (chave, corpo, tipo) => { const blob = new Blob([await new Response(corpo).arrayBuffer()], { type: tipo }); await pedir((await midia("readwrite")).put(blob, chave)); return blob.size; };
   const trabalhador = async () => { const sw = navigator.serviceWorker; if (!sw) return; if (sw.controller) return; await Promise.race([new Promise(ok => sw.addEventListener("controllerchange", ok, { once: true })), new Promise(ok => setTimeout(ok, 4000))]); };
-  const endereco = async (balde, caminho) => { if (T.midiaFixa[caminho]) return new URL(T.midiaFixa[caminho], T.raiz).href; await trabalhador(); return T.raiz + "__midia/" + [balde, ...caminho.split("/")].map(encodeURIComponent).join("/"); };
+  const endereco = async (balde, caminho, mini) => { if (T.midiaFixa[caminho]) return new URL(mini ? T.midiaFixa[caminho].replace(/^Stickers\/(?!mini\/)/, "Stickers/mini/") : T.midiaFixa[caminho], T.raiz).href; await trabalhador(); return T.raiz + "__midia/" + [balde, ...caminho.split("/")].map(encodeURIComponent).join("/"); };
   T.semente(); // preenche a lista de mídias que já vêm com o site
 
   // ---------- pedidos de rede ----------
@@ -577,7 +577,7 @@
       switch (caminho.slice(9)) {
         case "upload-url": return json({ uploadUrl: url.origin + "/__envio/" + encodeURIComponent(chave), path: arq });
         case "upload": await guardarArquivo(chave, corpo, cabecalhos.get("content-type") || ""); return json({ path: arq });
-        case "sign": return json({ signedUrl: await endereco(balde, arq) });
+        case "sign": return json({ signedUrl: await endereco(balde, arq, (await lerJson().catch(() => ({}))).variant === "mini") });
         case "read": { if (T.midiaFixa[arq]) return fetchReal(new URL(T.midiaFixa[arq], T.raiz).href); const b = await pedir((await midia("readonly")).get(chave)); return b ? new Response(b, { headers: { "content-type": b.type } }) : json({ error: "not_found" }, 404); }
         case "remove": await pedir((await midia("readwrite")).delete(chave)); return json({ removed: true });
         case "verify": { const b = await pedir((await midia("readonly")).get(chave)); return json({ exists: Boolean(b), byteSize: b ? tamanho(b) : null }); }

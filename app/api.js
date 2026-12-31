@@ -21,8 +21,8 @@ export const upd = (t, q, row) => call(`${t}?${qs({ select: "*", ...q })}`, { me
 export const del = (t, q) => call(`${t}?${qs({ select: "*", ...q })}`, { method: "DELETE", prefer: "return=representation" });
 export const list = v => `in.(${v.map(x => `"${x}"`).join(",")})`;
 // ---------- arquivos ----------
-const store = async (action, bucket, path, body) => { const r = await fetch(`${FILES}/storage/${action}`, { method: "POST", headers: { authorization: "Bearer " + token, "content-type": body?.type || "application/json", "x-looply-bucket": bucket, "x-looply-path": path, ...(body?.size ? { "x-looply-size": String(body.size) } : {}) }, body: action === "upload-url" ? JSON.stringify({}) : JSON.stringify({ expiresIn: 1800 }) }); if (!r.ok) throw await fail(r); return r; };
-setSigner(async (b, p) => b === "fora" ? (await import("./externo.js")).capaFora(p) : (await (await store("sign", b, p)).json()).signedUrl);
+const store = async (action, bucket, path, body, mini) => { const r = await fetch(`${FILES}/storage/${action}`, { method: "POST", headers: { authorization: "Bearer " + token, "content-type": body?.type || "application/json", "x-looply-bucket": bucket, "x-looply-path": path, ...(body?.size ? { "x-looply-size": String(body.size) } : {}) }, body: action === "upload-url" ? JSON.stringify({}) : JSON.stringify({ expiresIn: 1800, ...(mini ? { variant: "mini" } : {}) }) }); if (!r.ok) throw await fail(r); return r; };
+setSigner(async (b, p, mini) => b === "fora" ? (await import("./externo.js")).capaFora(p) : (await (await store("sign", b, p, null, mini)).json()).signedUrl);
 export async function upload(bucket, path, blob) { const { uploadUrl } = await (await store("upload-url", bucket, path, blob)).json(); const r = await fetch(uploadUrl, { method: "PUT", headers: { "content-type": blob.type }, body: blob }); if (!r.ok) throw await fail(r); return path; }
 export const removeFile = (b, p) => store("remove", b, p).catch(() => {});
 export const readFile = async (b, p) => (await store("read", b, p)).blob();

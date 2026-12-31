@@ -83,7 +83,20 @@ def desenho():
     time.sleep(1.5); foto("8-desenho"); P.ritmo("desenhando"); P.toca(".estudio [data-x=ok]"); ok("desenho", P.espera("Boolean(document.querySelector('.es-f [data-a=desenhar].tem'))", 6))
 def figurinhas():
     P.toca(".es-f [data-a=figuras]"); n = P.espera("document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img').length>20&&[...document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img')].filter(i=>i.naturalWidth).length", 25); time.sleep(1.5); foto("9-figurinhas"); ok("figurinhas carregadas", n and n > 5, n)
-    a = P.js("document.querySelectorAll('.es-i .ci').length"); P.toca('.fg-g [data-a^="fig:"]', 2); ok("figurinha na foto", P.espera(f"document.querySelectorAll('.es-i .ci').length>{a}", 10)); time.sleep(1); foto("10-com-figurinha")
+    a = P.js("document.querySelectorAll('.es-i .ci').length"); P.toca('.fg-g [data-a^="fig:"]', 2); certo = ok("figurinha na foto", P.espera(f"document.querySelectorAll('.es-i .ci').length>{a}", 10)); time.sleep(1); foto("10-com-figurinha")
+    if not certo: fecha_folha()
+def fecha_folha():
+    P.js("document.querySelector('.menu-veil')?.click()"); time.sleep(.6); P.js("document.querySelector('.sheet [data-a=sheet-x]')?.click()"); time.sleep(1)
+def conta(): return sum(sh(f"content query --uri content://media/external/{t}/media --projection _display_name").count("Row:") for t in ("images", "video"))
+def guarda(nome):
+    a = conta(); P.toca(".es-f [data-a=mais]"); time.sleep(.5); P.toca(".menu [data-n='0']"); fim = time.time() + 60; b = a
+    while time.time() < fim and b <= a: time.sleep(2); b = conta()
+    ok("salva no aparelho " + nome, b > a, [a, b])
+def efeitos():
+    P.toca(".sts button"); P.toca(".ag [data-a=efeitos]"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=4)
+    ok("câmera com efeitos", P.espera("document.querySelector('.camera video')?.videoWidth", 30)); ok("efeitos de rosto carregam", P.espera("document.querySelector('.cam-n')?.textContent===''", 60), P.js("document.querySelector('.cam-n')?.textContent")); time.sleep(3); foto("19-efeitos"); P.ritmo("câmera com efeito")
+    P.toca(".cam-m [data-a='modo:boom']"); time.sleep(1); r = P.ponto(".shut"); sh(f"input tap {int(r[0]+r[2]/2)} {int(r[1]+r[3]/2)}"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=3)
+    ok("boomerang", P.espera("document.querySelector('.estudio video.es-m')?.videoWidth", 60)); time.sleep(1); foto("20-boomerang"); guarda("o boomerang"); publica("o boomerang")
 def musica():
     P.toca(".es-f [data-a=musica]"); ok("lista de músicas", P.espera("document.querySelectorAll('.mu-i').length>3", 30), P.js("document.querySelectorAll('.mu-i').length")); time.sleep(1); foto("11-musicas"); P.toca('.sheet [data-a^="usa:"]'); ok("música toca no estúdio", P.espera(MUSICA, 25)); foto("12-com-musica"); P.toca(".estudio [data-a=pronto]", t=8); ok("música no momento", P.espera("Boolean(document.querySelector('.es-f [data-a=musica].tem'))", 8))
 def publica(nome):
@@ -111,7 +124,7 @@ diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v).
 P.js("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(this instanceof Audio&&!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
 P.js("(()=>{window.__ev=[];for(const n of ['pointerdown','pointerup','pointercancel','click','contextmenu'])addEventListener(n,e=>__ev.push([Math.round(performance.now()),n,String(e.target.closest?.('[data-a],[data-x]')?.outerHTML||e.target.outerHTML||'').slice(0,60)]),true)})()")
 ok("entra", P.toca(".quick button", 1, 40)); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 30); time.sleep(4); foto("2-inicio")
-for f in [camera, desenho, figurinhas, musica, lambda: publica("a foto"), lambda: assiste("a foto"), video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), recebe]:
+for f in [camera, desenho, figurinhas, musica, lambda: guarda("a foto"), lambda: publica("a foto"), lambda: assiste("a foto"), video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), efeitos, recebe]:
     try: f()
     except Exception as e: ok(getattr(f, "__name__", "passo"), False, repr(e)[:300]); foto("erro-" + getattr(f, "__name__", "passo").strip("<>"))
 diz("erros da página:", P.erros[:12] or "nenhum"); diz("FALHAS:", FALHAS or "nenhuma"); LOG.write(adb("logcat", "-d", "-t", "400", "*:E").decode(errors="ignore")[-8000:]); LOG.close()

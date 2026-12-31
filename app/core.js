@@ -44,11 +44,17 @@ export function paint(el, v) { const t = document.createElement("template"); t.i
 
 // ---------- mídia assinada ----------
 let signer = null; const urls = new Map(); export const setSigner = f => { signer = f; };
-const frag = m => { const i = m.indexOf("#"); return i < 0 ? [m, ""] : [m.slice(0, i), m.slice(i)]; };
+const frag = m => { const i = m.indexOf("#"); return i < 0 || m.endsWith("#mini") ? [m, ""] : [m.slice(0, i), m.slice(i)]; }, mini = m => m.endsWith("#mini");
 export const cached = m => { if (m.startsWith("blob|")) return m.slice(5); const [k, f] = frag(m), u = urls.get(k); return typeof u === "string" ? u + f : ""; };
-export const link = async m => { if (!m) return ""; if (m.startsWith("blob|")) return m.slice(5); const [k, f] = frag(m); if (!urls.has(k)) { const [b, ...p] = k.split("|"), r = signer(b, p.join("|")); urls.set(k, r); try { urls.set(k, await r); } catch (e) { urls.delete(k); throw e; } } return (await urls.get(k)) + f; };
+export const link = async m => { if (!m) return ""; if (m.startsWith("blob|")) return m.slice(5); const [k, f] = frag(m); if (!urls.has(k)) { const [b, ...p] = (mini(k) ? k.slice(0, -5) : k).split("|"), r = signer(b, p.join("|"), mini(k)); urls.set(k, r); try { urls.set(k, await r); } catch (e) { urls.delete(k); throw e; } } return (await urls.get(k)) + f; };
 export const forget = m => urls.delete(m);
-export function media(el) { for (const e of $$("[data-m]:not([data-ok])", el)) { e.dataset.ok = ""; const m = e.dataset.m, put = u => { if (e.dataset.m !== m || !u) return; if (e.nodeName === "IMG" || e.nodeName === "VIDEO" || e.nodeName === "AUDIO") { if (e.nodeName === "IMG") e.onerror = () => e.classList.add("off"); e.src = u; } else e.style.backgroundImage = `url("${u}")`; }; const u = cached(m); if (u) put(u); else link(m).then(put).catch(() => e.classList.add("off")); } }
+function carrega(e) {
+  const m = e.dataset.m, tag = /^(IMG|VIDEO|AUDIO)$/.test(e.nodeName), put = u => { if (e.dataset.m !== m || !u) return; if (!tag) { e.style.backgroundImage = `url("${u}")`; return; } if (e.nodeName === "IMG") e.onerror = () => { if (mini(m) && !e._cheia) { e._cheia = true; link(m.slice(0, -5)).then(x => { if (e.dataset.m === m) e.src = x; }).catch(() => e.classList.add("off")); } else e.classList.add("off"); }; e.src = u; };
+  const u = cached(m); if (u) put(u); else link(m).then(put).catch(() => e.classList.add("off"));
+}
+// listas longas (figurinhas): só busca o que está perto de aparecer
+const olhos = new WeakMap(); function perto(e) { const r = e.closest("[data-rola]"); if (!r || !window.IntersectionObserver) return carrega(e); let o = olhos.get(r); if (!o) olhos.set(r, o = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { o.unobserve(x.target); carrega(x.target); } }, { root: r, rootMargin: "360px 0px" })); o.observe(e); }
+export function media(el) { for (const e of $$("[data-m]:not([data-ok])", el)) { e.dataset.ok = ""; e._cheia = false; e.dataset.ver !== undefined ? perto(e) : carrega(e); } }
 
 // ---------- ações por toque ----------
 const G = {}; export const acts = o => Object.assign(G, o); export const own = (el, o) => { el._acts = { ...el._acts, ...o }; };
@@ -61,8 +67,16 @@ document.addEventListener("click", e => { if (Date.now() < mute) { e.preventDefa
 document.addEventListener("submit", e => { const f = e.target.closest("[data-s]"); if (f) { e.preventDefault(); run(f.dataset.s, f, e); } });
 document.addEventListener("input", e => { const f = e.target.closest?.("[data-i]"); if (f) run(f.dataset.i, f, e); });
 document.addEventListener("change", e => { const f = e.target.closest?.("[data-c]"); if (f) run(f.dataset.c, f, e); });
-let press = null; const stopPress = () => { clearTimeout(press?.t); press = null; };
-document.addEventListener("pointerdown", e => { const b = e.target.closest?.("[data-l]"); stopPress(); if (!b || e.button) return; press = { x: e.clientX, y: e.clientY, t: setTimeout(() => { mute = Date.now() + 700; buzz(12); run(b.dataset.l, b, e); press = null; }, 360) }; });
+let press = null, longo = null; const stopPress = () => { clearTimeout(press?.t); press = null; };
+document.addEventListener("pointerdown", e => {
+  longo = null; const b = e.target.closest?.("[data-l]"); stopPress(); if (!b || e.button) return; const p = press = { x: e.clientX, y: e.clientY, em: e.timeStamp, ini: performance.now(), alvo: e.target };
+  const vai = () => { if (press !== p) return; press = null; mute = Date.now() + 700; buzz(12); const antes = top(); run(b.dataset.l, b, e); longo = { ...p, abriu: top() !== antes ? top() : null }; };
+  // com o aparelho ocupado, o dedo pode já ter saído e o aviso ainda estar na fila: dá tempo de ele chegar
+  p.t = setTimeout(() => { p.t = setTimeout(vai, performance.now() - p.ini > 420 || p.ini - p.em > 60 ? 160 : 16); }, 345);
+});
+document.addEventListener("pointerup", e => { // toque curto que chegou atrasado: desfaz o "segurar" e faz o que o toque faria
+  const q = longo; longo = null; if (!q?.abriu || e.timeStamp - q.em > 300 || top() !== q.abriu) return; mute = Date.now() + 350; close(q.abriu); const a = q.alvo.closest?.("[data-a]"); if (a?.isConnected && !a.disabled) run(a.dataset.a, a, e);
+}, true);
 document.addEventListener("pointermove", e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 9) stopPress(); });
 for (const n of ["pointerup", "pointercancel", "scroll"]) document.addEventListener(n, stopPress, true);
 document.addEventListener("contextmenu", e => { const b = e.target.closest?.("[data-l]"); if (b) { e.preventDefault(); if (e.pointerType === "mouse" || (!press && Date.now() > mute)) { stopPress(); mute = Date.now() + 300; run(b.dataset.l, b, e); } } else if (e.target.closest?.("img,video,.nosel")) e.preventDefault(); });
@@ -129,7 +143,7 @@ export function sheet(content, o = {}) {
 
 // ---------- menu que nasce do toque ----------
 export function menu(from, items, o = {}) {
-  items = items.filter(Boolean); const r = from.getBoundingClientRect(), wrap = node(`<div class="veil menu-veil ${o.lift ? "lift" : ""}"></div>`), box = node(`<div class="menu glass" role="menu">${items.map((x, i) => x === "-" ? "<hr>" : `<button role="menuitem" class="${x.red ? "red" : ""}" data-n="${i}"><span>${esc(x.t)}</span>${ic(x.i || "")}</button>`).join("")}</div>`), l = { kind: "menu", el: wrap };
+  items = items.filter(Boolean); const r = from.getBoundingClientRect(), wrap = node(`<div class="veil menu-veil ${o.lift ? "lift" : ""} ${!o.lift && from.closest(".escuro,.camera,.story,.viewer,.call") ? "escuro" : ""}"></div>`), box = node(`<div class="menu glass" role="menu">${items.map((x, i) => x === "-" ? "<hr>" : `<button role="menuitem" class="${x.red ? "red" : ""}" data-n="${i}"><span>${esc(x.t)}</span>${ic(x.i || "")}</button>`).join("")}</div>`), l = { kind: "menu", el: wrap };
   let ghost = null; if (o.lift) { ghost = from.cloneNode(true); ghost.classList.add("ghost"); ghost.style.cssText += `;position:fixed;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${Math.min(r.height, innerHeight * .55)}px;overflow:hidden`; const casca = node(`<div class="${esc(from.parentElement?.className || "")}" style="display:contents!important"></div>`); casca.append(ghost); wrap.append(casca); from.style.visibility = "hidden"; }
   let bar = null; if (o.react) { bar = node(`<div class="reacts glass">${[...new Set([...(o.mine && !o.react.includes(o.mine) ? [o.mine] : []), ...o.react])].map(e => `<button data-e="${e}" class="${e === o.mine ? "on" : ""}">${e}</button>`).join("")}${o.maisReact ? `<button data-mais aria-label="Outro emoji">${ic("plus")}</button>` : ""}</div>`); bar.addEventListener("click", e => { if (e.target.closest("[data-mais]")) { buzz(); close(l); return setTimeout(o.maisReact, 60); } const b = e.target.closest("[data-e]"); if (b) { buzz(); close(l); o.onReact(b.dataset.e); } }); wrap.append(bar); }
   box.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) { close(l); Promise.resolve(items[b.dataset.n].f?.()).catch(oops); } }); wrap.addEventListener("click", e => { if (e.target === wrap || e.target.closest(".ghost")) close(l); }); wrap.append(box); $("#over").append(wrap);
