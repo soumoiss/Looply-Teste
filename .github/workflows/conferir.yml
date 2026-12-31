@@ -1,0 +1,22 @@
+name: Conferir com fotos reais
+on:
+  push:
+    branches: [conferencia]
+permissions:
+  contents: write
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - run: npm run build && cp conferir/efeitos.html dist/
+      - run: cd conferir && npm init -y >/dev/null && npm i playwright@1.57 >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1
+      - run: cd conferir && node testar.mjs
+      - env: { CHAVE: "${{ github.token }}" }
+        if: always()
+        run: |
+          mkdir -p saida && mv conferir/*.jpg conferir/registro.txt saida/ 2>/dev/null || true
+          cd saida && git init -q -b conferencia-resultado && git add -A && git -c user.name=teste -c user.email=actions@users.noreply.github.com commit -qm resultado && git push -qf "https://x-access-token:${CHAVE}@github.com/${GITHUB_REPOSITORY}.git" conferencia-resultado
