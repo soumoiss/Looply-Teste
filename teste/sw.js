@@ -26,8 +26,17 @@ async function entregar(request, chave) {
       "content-length": String(fim - inicio + 1), "content-range": `bytes ${inicio}-${fim}/${blob.size}` } });
   } finally { db.close(); }
 }
+// conteúdo compartilhado por outros aplicativos com o Looply instalado
+async function receber(req) {
+  try {
+    const f = await req.formData(), db = await new Promise((ok, erro) => { const r = indexedDB.open("teste:looply:recebido", 1); r.onupgradeneeded = () => r.result.createObjectStore("itens"); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
+    await new Promise((ok, erro) => { const t = db.transaction("itens", "readwrite"); t.objectStore("itens").put({ titulo: f.get("titulo") || "", texto: f.get("texto") || "", url: f.get("url") || "", fs: f.getAll("arquivos").filter(x => x && x.size) }, "atual"); t.oncomplete = ok; t.onerror = () => erro(t.error); }); db.close();
+  } catch (e) { console.warn(e); }
+  return Response.redirect(new URL("./#/receber", self.registration.scope).href, 303);
+}
 self.addEventListener("fetch", e => {
   const marca = "/__midia/", url = new URL(e.request.url);
+  if (e.request.method === "POST" && url.origin === location.origin && url.pathname.endsWith("/receber")) return e.respondWith(receber(e.request));
   const i = url.pathname.indexOf(marca);
   if (url.origin === location.origin && i >= 0)
     e.respondWith(entregar(e.request, decodeURIComponent(url.pathname.slice(i + marca.length))));

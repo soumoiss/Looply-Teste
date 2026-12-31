@@ -1,10 +1,11 @@
-"""Abre o APK no emulador, entra, toca em Você > Foto e confere se o aplicativo de câmera abriu."""
-import os, re, subprocess as sp, time, xml.etree.ElementTree as ET
-os.makedirs("provas", exist_ok=True); LOG = open("provas/prova.txt", "w")
+"""Usa o APK no emulador como uma pessoa usaria: câmera, desenho, figurinhas, música, vídeo e conteúdo vindo de outros aplicativos."""
+import base64, json, os, re, subprocess as sp, time, urllib.request, xml.etree.ElementTree as ET
+os.makedirs("provas", exist_ok=True); LOG = open("provas/prova.txt", "w"); FALHAS = []
 def adb(*a, **k): return sp.run(["adb", *a], capture_output=True, **k).stdout
 def sh(c): return adb("shell", c).decode(errors="ignore")
 def diz(*a): print(*a, flush=True); print(*a, file=LOG, flush=True)
 def foto(n): open(f"provas/{n}.png", "wb").write(adb("exec-out", "screencap", "-p"))
+def ok(nome, v, extra=""): diz("ok   " if v else "FALHA", nome, extra); (None if v else FALHAS.append(nome)); return v
 def topo(): return re.findall(r"(?:topResumedActivity|mResumedActivity)[^\n]*", sh("dumpsys activity activities"))[:1]
 def nos():
     sh("uiautomator dump /sdcard/u.xml"); x = adb("exec-out", "cat", "/sdcard/u.xml").decode(errors="ignore")
@@ -20,11 +21,82 @@ def toca(*t, espera=25, exato=True):
                 if c > a and d > b: sh(f"input tap {(a+c)//2} {(b+d)//2}"); return True
         time.sleep(1.2)
     diz("não achei", t, [n.get("text") or n.get("content-desc") for n in nos() if n.get("text") or n.get("content-desc")][:40]); return False
+
+# a página dentro do aplicativo, pelo depurador do próprio WebView (só existe no emulador)
+class Pagina:
+    def __init__(s): s.ws = None; s.n = 0
+    def liga(s):
+        import websocket
+        pid = sh("pidof com.looply.teste").split(); adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid[0]}")
+        for _ in range(20):
+            try:
+                l = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json", timeout=5)) if x["type"] == "page" and "Looply-Teste" in x["url"]]
+                if l: s.ws = websocket.create_connection(l[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True); return True
+            except Exception as e: erro = e
+            time.sleep(1.5)
+        diz("sem depurador", erro); return False
+    def js(s, c):
+        for _ in range(2):
+            try:
+                s.n += 1; s.ws.send(json.dumps({"id": s.n, "method": "Runtime.evaluate", "params": {"expression": c, "awaitPromise": True, "returnByValue": True, "userGesture": False}}))
+                while True:
+                    r = json.loads(s.ws.recv())
+                    if r.get("id") == s.n: return r["result"].get("result", {}).get("value", r["result"].get("exceptionDetails", {}).get("exception", {}).get("description"))
+            except Exception as e: diz("religando", str(e)[:80]); s.liga()
+    def espera(s, c, t=25):
+        fim = time.time() + t
+        while time.time() < fim:
+            v = s.js(c)
+            if v and not isinstance(v, str) or isinstance(v, str) and v and not v.startswith(("TypeError", "ReferenceError", "SyntaxError")): return v
+            time.sleep(.5)
+        return False
+    def ponto(s, sel, n=0): return s.js(f"(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].filter(x=>x.offsetParent||x.getClientRects().length).at({n});if(!e)return null;const r=e.getBoundingClientRect(),d=devicePixelRatio;return [r.left*d,r.top*d,r.width*d,r.height*d]}})()")
+    def toca(s, sel, n=0, t=12):
+        fim = time.time() + t
+        while time.time() < fim:
+            r = s.ponto(sel, n)
+            if r and r[2] > 0: sh(f"input tap {int(r[0]+r[2]/2)} {int(r[1]+r[3]/2)}"); time.sleep(.9); return True
+            time.sleep(.5)
+        diz("não achei na página", sel); return False
+P = Pagina()
+MUSICA = "(()=>(window.__m||[]).some(a=>!a.paused&&a.currentTime>.3&&!a.muted))()"
+
+def camera():
+    ok("abre a escolha do Why Now", P.toca(".sts button")); foto("3-escolha"); P.toca(".ag [data-a=foto]"); time.sleep(3); foto("4-permissao")
+    toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=8); time.sleep(7); foto("5-camera"); t = topo(); diz("na frente:", t)
+    ok("câmera do aparelho", any("camera" in x.lower() for x in t)); toca("NEXT", "Next", espera=3); toca("Shutter", "com.android.camera2:id/shutter_button", espera=12); time.sleep(4); foto("6-tirou"); toca("Done", "com.android.camera2:id/done_button", espera=12); time.sleep(5)
+    ok("foto volta para o estúdio", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth")); r = P.js("(()=>{const m=document.querySelector('.es-m'),s=document.querySelector('.es-s').getBoundingClientRect();return [m.naturalWidth,m.naturalHeight,s.width/s.height]})()"); ok("proporção fiel", r and abs(r[0] / r[1] - r[2]) < .02, r); foto("7-editor")
+def desenho():
+    P.toca(".es-f [data-a=desenhar]"); r = P.ponto(".es-s"); x, y, w, h = r
+    for k in range(3): sh(f"input swipe {int(x+w*.2)} {int(y+h*(.3+.12*k))} {int(x+w*.75)} {int(y+h*(.36+.12*k))} 420"); time.sleep(.4)
+    foto("8-desenho"); P.toca(".estudio [data-x=ok]"); ok("desenho", P.espera("Boolean(document.querySelector('.es-f [data-a=desenhar].tem'))", 6))
+def figurinhas():
+    P.toca(".es-f [data-a=figuras]"); n = P.espera("document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img').length>20&&[...document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img')].filter(i=>i.naturalWidth).length", 25); time.sleep(1.5); foto("9-figurinhas"); ok("figurinhas carregadas", n and n > 5, n)
+    a = P.js("document.querySelectorAll('.es-i .ci').length"); P.toca('.fg-g [data-a^="fig:"]', 2); ok("figurinha na foto", P.espera(f"document.querySelectorAll('.es-i .ci').length>{a}", 10)); time.sleep(1); foto("10-com-figurinha")
+def musica():
+    P.toca(".es-f [data-a=musica]"); ok("lista de músicas", P.espera("document.querySelectorAll('.mu-i').length>3", 30), P.js("document.querySelectorAll('.mu-i').length")); time.sleep(1); foto("11-musicas"); P.toca('.sheet [data-a^="usa:"]'); ok("música toca no estúdio", P.espera(MUSICA, 25)); foto("12-com-musica"); P.toca(".estudio [data-a=pronto]", t=8); ok("música no momento", P.espera("Boolean(document.querySelector('.es-f [data-a=musica].tem'))", 8))
+def publica(nome):
+    n = P.js("LooplyTeste.db().stories.length"); P.toca(".es-p [data-a=pub]"); ok("publica " + nome, P.espera(f"LooplyTeste.db().stories.length>{n}", 60)); time.sleep(3)
+def assiste(nome, som=True):
+    P.js("location.hash='#/agora/'+LooplyTeste.db().stories.at(-1).id"); ok("abre " + nome, P.espera("Boolean(document.querySelector('.story'))", 15)); time.sleep(2.5); foto("13-" + nome.replace(" ", "-"))
+    if som: ok("som ao assistir " + nome, P.espera(MUSICA, 20))
+    sh("input keyevent 4"); time.sleep(1.5); ok("som para ao fechar", not P.js(MUSICA))
+def video():
+    P.toca(".sts button"); P.toca(".ag [data-a=video]"); time.sleep(6); foto("14-camera-video"); toca("NEXT", "Next", espera=2); toca("Shutter", "com.android.camera2:id/shutter_button", espera=12); time.sleep(4); toca("Shutter", "com.android.camera2:id/shutter_button", espera=8); time.sleep(4); toca("Done", "com.android.camera2:id/done_button", espera=12); time.sleep(5)
+    ok("vídeo volta para o estúdio", P.espera("document.querySelector('.estudio video.es-m')?.videoWidth", 20)); ok("vídeo toca", P.espera("document.querySelector('.estudio video.es-m')?.currentTime>.4", 15)); foto("15-video")
+def recebe():
+    sh("am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Olha https://youtu.be/aqz-KE-bpKQ'"); ok("recebe link de outro aplicativo", P.espera("Boolean(document.querySelector('.rcb'))", 15)); foto("16-link-recebido"); P.toca("[data-a=sheet-x]"); time.sleep(1)
+    adb("push", "provas/7-editor.png", "/sdcard/Pictures/teste.png"); sh("content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(3); u = re.findall(r"_id=(\d+)", sh("content query --uri content://media/external/images/media --projection _id"))
+    if not ok("há foto na galeria do aparelho", u): return
+    sh(f"am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{u[-1]} --grant-read-uri-permission"); ok("recebe foto de outro aplicativo", P.espera("document.querySelector('.sheet .adi img')?.naturalWidth", 20)); foto("17-foto-recebida"); P.toca(".sheet [data-a=wn]"); ok("foto recebida abre no Why Now", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth", 15)); foto("18-foto-no-why-now")
+
 diz(adb("install", "-r", "-g", "Looply-Teste.apk").decode()); sh("pm revoke com.looply.teste android.permission.CAMERA")
-sh("am start -n com.looply.teste/.MainActivity"); time.sleep(14); foto("1-abriu"); diz("entrou", toca("Entrar como Luna Prado", espera=60)); time.sleep(8); foto("2-inicio")
-diz("você", toca("Você", "L Você", "Luna Prado Você", espera=30) or toca("Você", exato=False)); time.sleep(2); foto("3-escolha"); diz("foto", toca("Foto")); time.sleep(3); foto("4-permissao"); diz("permissão pedida:", topo())
-toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=8); time.sleep(7); foto("5-camera"); t = topo(); diz("na frente:", t)
-ok = any("camera" in x.lower() for x in t); diz("CÂMERA NATIVA ABRIU" if ok else "CÂMERA NÃO ABRIU")
-toca("NEXT", "Next", espera=3); toca("Shutter", "com.android.camera2:id/shutter_button", espera=12); time.sleep(4); foto("6-tirou"); toca("Done", "com.android.camera2:id/done_button", espera=12); time.sleep(6); foto("7-editor"); diz("voltou:", topo())
-diz("publicou", toca("Todos", espera=12)); time.sleep(6); foto("8-publicado"); LOG.write(adb("logcat", "-d", "-t", "300", "*:E").decode(errors="ignore")[-6000:]); LOG.close()
-raise SystemExit(0 if ok else 1)
+sh("am start -n com.looply.teste/.MainActivity"); time.sleep(12); foto("1-abriu"); ok("depurador", P.liga())
+diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v)"), "aparelho:", P.js("[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent].join(' ')"))
+P.js("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(this instanceof Audio&&!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
+ok("entra", P.toca(".quick button", 1, 40)); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 30); time.sleep(4); foto("2-inicio")
+for f in [camera, desenho, figurinhas, musica, lambda: publica("a foto"), lambda: assiste("a foto"), video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), recebe]:
+    try: f()
+    except Exception as e: ok(getattr(f, "__name__", "passo"), False, repr(e)[:300]); foto("erro-" + getattr(f, "__name__", "passo").strip("<>"))
+diz("FALHAS:", FALHAS or "nenhuma"); LOG.write(adb("logcat", "-d", "-t", "400", "*:E").decode(errors="ignore")[-8000:]); LOG.close()
+raise SystemExit(1 if FALHAS else 0)

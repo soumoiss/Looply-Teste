@@ -28,7 +28,7 @@ const ig = new IntersectionObserver(l => l.forEach(async ({ target: f, isInterse
 const cache = new Map(); const keep = l => { l.forEach(p => cache.set(p.id, p)); return l; }; const one = async id => cache.get(id) || keep(await get("posts", { select: POST, id: "eq." + id }))[0];
 async function react(id, e) { const p = await one(id), me = S.me.id; p.post_reactions = p.post_reactions.filter(r => r.user_id !== me); p.post_likes = p.post_likes.filter(r => r.user_id !== me); if (e) { p.post_reactions.push({ user_id: me, emoji: e }); p.post_likes.push({ user_id: me }); } buzz(); repaint(id); await rpc("v13_set_post_reaction", { p_post_id: id, p_emoji: e }); }
 const repaint = id => { const p = cache.get(id); for (const f of $$(`article[data-k="${id}"] .pc-f`)) paint(f, pe(p)); dispatchEvent(new CustomEvent("looply:post", { detail: id })); };
-export const reactPost = react, getPost = one;
+export const reactPost = react, getPost = one, guardaPosts = l => keep(l);
 acts({
   like: async (id, b) => { const p = await one(id); await react(id, mine(p) ? null : "❤️"); const x = $(`article[data-k="${id}"] [data-a="like:${id}"] .ic`); if (x) pop(x); }, react: async (id, b) => { const p = await one(id); menu(b, [], { react: EMOJIS, mine: mine(p), onReact: e => react(id, mine(p) === e ? null : e) }); $(".menu")?.remove(); },
   segue: async id => { const on = !segue.has(id); on ? segue.add(id) : segue.delete(id); buzz(); $$(`[data-a="segue:${id}"]`).forEach(b => { if (b.closest(".pc-h")) b.remove(); else { b.textContent = on ? "Seguindo" : "Seguir"; b.classList.toggle("ac", !on); } }); await rpc("v11_set_follow", { p_target_id: id, p_follow: on }); },

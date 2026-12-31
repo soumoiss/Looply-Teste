@@ -41,11 +41,25 @@ As pessoas são inventadas e as senhas são públicas de propósito. Não use se
 
 Fotos do Unsplash, vídeos do Mixkit e do Pexels, ícones Framework7 (MIT), rastreamento de rosto MediaPipe (Apache 2.0), nomes de emojis do Unicode CLDR e letras do Google Fonts (OFL).
 
-## Right Now (câmera)
+## Why Now
 
-Estudado no Looply original (`why-now.html`, `src/why-now-*.js`, `MainActivity.kt` e APK 3.0.16) e trazido para cá em `app/agora.js`, `app/camera.js` e `app/stories.js`.
+Estudado no Looply original (`why-now.html`, `src/why-now-*.js`, `MainActivity.kt` e APK 3.0.16) e refeito em `app/agora.js` (escolha), `app/camera.js`, `app/estudio.js` (edição) e `app/stories.js` (quem assiste).
 
-- **Foto** e **Vídeo** abrem o aplicativo de câmera do celular: `<input type="file" accept="image/*|video/*" capture="environment">`, sem `multiple`. No APK, o `onShowFileChooser` já reconhece essa mesma chamada e dispara `IMAGE_CAPTURE` ou `VIDEO_CAPTURE` em resolução cheia.
-- Nada é cortado: a tela de edição e a de visualização assumem a proporção do arquivo. Foto sem edição sobe igual, byte a byte (até 12 MB); com edição, sai no mesmo tamanho em pixels (até 4096). Vídeo sobe intacto; textos e desenhos vão em uma camada PNG (`sobre-…`) e a música enviada vai em `musica-…`.
-- A câmera do aplicativo pede o quadro nativo (`resizeMode: none`) e grava até 90 s.
-- Para levar ao Looply oficial, `story_media` precisa aceitar mais de um arquivo por momento e o tipo `audio`.
+- **Foto** e **Vídeo** abrem o aplicativo de câmera do celular: `<input type="file" accept="image/*|video/*" capture="environment">`, sem `multiple`. No APK, o `onShowFileChooser` reconhece a mesma chamada e dispara `IMAGE_CAPTURE` ou `VIDEO_CAPTURE` em resolução cheia. No computador, abrem a câmera dentro do site.
+- Nada é cortado: a edição e a visualização assumem a proporção do arquivo. A foto e o vídeo sobem intactos.
+- O que vai por cima (textos, figurinhas, desenho, filtro, enquete, lugar, contagem, música) é uma cena guardada em `cena-<id>.json` e desenhada pelo mesmo código na edição e ao assistir (`app/cena.js`). Fotos usadas como figurinha vão em `item-…` e a música enviada, em `musica-…`.
+- A música (`app/trilha.js`) busca no iTunes e no Deezer e toca a prévia oficial de 30 segundos.
+
+## O aplicativo Android
+
+É o mesmo site em tela cheia, sempre na versão mais nova, com a câmera, a galeria e o microfone do aparelho. Também aparece no botão Compartilhar de outros aplicativos: foto, vídeo, áudio, texto ou link chegam em `app/receber.js`. No site instalado, o mesmo caminho passa pelo `share_target` do `manifest.webmanifest`.
+
+`android/prova.py` usa o aplicativo no emulador a cada mudança: câmera, desenho, figurinhas, música, vídeo e conteúdo recebido. As telas ficam nos arquivos do lançamento `apk`.
+
+## Para levar ao Looply oficial
+
+O banco oficial precisa aceitar antes:
+
+- `story_media` com mais de um arquivo por momento e os tipos `audio`, `scene` e `sticker`; tabela `story_votes`.
+- Convites de membros e troca de @ a cada 14 dias (funções `v60_*`).
+- Quem é dono da foto poder ler `gallery_media_viewers` e trocar `visibility`; quem aparece numa foto poder sair dela em `gallery_media_people`.

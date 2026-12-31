@@ -17,13 +17,17 @@ import android.provider.Settings
 import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
+import android.provider.OpenableColumns
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.ServiceWorkerClient
+import android.webkit.ServiceWorkerController
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -32,11 +36,15 @@ import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
+import kotlin.concurrent.thread
 
 /** Looply Teste: o site em tela cheia, com a câmera, a galeria, o microfone e os arquivos do aparelho. */
 class MainActivity : Activity() {
@@ -51,6 +59,8 @@ class MainActivity : Activity() {
     private var pedidoLocal: Pair<String, GeolocationPermissions.Callback>? = null
     private var baixando: File? = null
     private var baixandoSaida: FileOutputStream? = null
+    private var recebidos: JSONObject? = null
+    private val chegaram = ArrayList<Triple<File, String, String>>()
     private var topo = 0
     private var base = 0
 
@@ -74,8 +84,68 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { voltar() }
         }
+        // no emulador, a prova automática conversa com a página
+        if (Build.FINGERPRINT.contains("sdk") || Build.HARDWARE.contains("ranchu")) WebView.setWebContentsDebuggingEnabled(true)
         criar()
-        if (salvo == null || web.restoreState(salvo) == null) web.loadUrl(INICIO)
+        // arquivos recebidos não passam pelo service worker, mas ele também sabe entregá-los
+        ServiceWorkerController.getInstance().setServiceWorkerClient(object : ServiceWorkerClient() {
+            override fun shouldInterceptRequest(r: WebResourceRequest) = recebido(r.url)
+        })
+        if (salvo == null || web.restoreState(salvo) == null) web.loadUrl(destino(intent) ?: INICIO)
+        if (salvo == null) chegou(intent)
+    }
+
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i)
+        setIntent(i)
+        destino(i)?.let { web.loadUrl(it) }
+        chegou(i)
+    }
+
+    /** Um endereço do próprio Looply aberto de fora. */
+    private fun destino(i: Intent?): String? = i?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString?.takeIf { it.startsWith(INICIO) }
+
+    // ---------- conteúdo compartilhado por outros aplicativos ----------
+    @Suppress("DEPRECATION")
+    private fun chegou(i: Intent?) {
+        val varios = i?.action == Intent.ACTION_SEND_MULTIPLE
+        if (i == null || (i.action != Intent.ACTION_SEND && !varios)) return
+        val uris = LinkedHashSet<Uri>()
+        if (varios) i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris += it } else i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris += it }
+        i.clipData?.let { c -> for (n in 0 until c.itemCount) c.getItemAt(n).uri?.let { uris += it } }
+        val texto = listOfNotNull(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT)).distinct().filter { it.isNotBlank() }
+            .let { l -> if (l.size == 2 && l[1].contains(l[0])) l[1] else l.joinToString("\n") }
+        val tipo = i.type.orEmpty()
+        i.action = Intent.ACTION_MAIN // girar a tela ou voltar não repete o recebimento
+        thread {
+            val pasta = File(cacheDir, "recebido").apply { deleteRecursively(); mkdirs() }
+            val lista = JSONArray()
+            val novos = ArrayList<Triple<File, String, String>>()
+            // só conteúdo de outros aplicativos, nunca arquivos internos do Looply
+            for (u in uris.filter { it.scheme == "content" && it.authority != "$packageName.fileprovider" }.take(10)) try {
+                var nome = "arquivo"
+                contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0)?.let { nome = it } }
+                val t = contentResolver.getType(u) ?: tipo
+                val f = File(pasta, "${novos.size}")
+                contentResolver.openInputStream(u)?.use { e -> FileOutputStream(f).use { e.copyTo(it) } }
+                if (f.length() > 0) { lista.put(JSONObject().put("n", novos.size).put("nome", nome).put("tipo", t)); novos += Triple(f, nome, t) }
+            } catch (_: Exception) {}
+            runOnUiThread {
+                if (lista.length() == 0 && texto.isBlank()) return@runOnUiThread
+                chegaram.clear(); chegaram += novos
+                recebidos = JSONObject().put("t", "recebidos").put("texto", texto).put("arquivos", lista)
+                web.evaluateJavascript("dispatchEvent(new Event('looply:recebido'))", null)
+            }
+        }
+    }
+
+    private fun recebido(u: Uri): WebResourceResponse? {
+        val s = u.toString()
+        if (!s.startsWith(INICIO + "__recebido/")) return null
+        val x = u.lastPathSegment?.toIntOrNull()?.let { chegaram.getOrNull(it) }
+        val c = mapOf("Cache-Control" to "no-store")
+        return if (x == null || !x.first.exists()) WebResourceResponse("text/plain", "utf-8", 404, "Nada aqui", c, "".byteInputStream())
+        else WebResourceResponse(x.third.ifBlank { "application/octet-stream" }, null, 200, "OK", c + ("Content-Length" to x.first.length().toString()), FileInputStream(x.first))
     }
 
     @Suppress("SetJavaScriptEnabled")
@@ -96,8 +166,8 @@ class MainActivity : Activity() {
         }
         // Só o próprio site fala com o aplicativo; vídeos incorporados não têm acesso.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(web, "LooplyApp", setOf(ORIGEM)) { _, m, _, principal, _ ->
-                if (principal) try { recado(JSONObject(m.data ?: "{}")) } catch (e: Exception) { aviso("Não foi possível concluir") }
+            WebViewCompat.addWebMessageListener(web, "LooplyApp", setOf(ORIGEM)) { _, m, _, principal, volta ->
+                if (principal) try { recado(JSONObject(m.data ?: "{}"), volta) } catch (e: Exception) { aviso("Não foi possível concluir") }
             }
         }
         web.webViewClient = object : WebViewClient() {
@@ -106,6 +176,7 @@ class MainActivity : Activity() {
                 fora(r.url)
                 return true
             }
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) = recebido(r.url)
             override fun onPageCommitVisible(v: WebView, u: String) = margens()
             override fun onPageFinished(v: WebView, u: String) = margens()
             override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
@@ -120,7 +191,7 @@ class MainActivity : Activity() {
     }
 
     private inner class Janela : WebChromeClient() {
-        // Foto e Vídeo do Right Now pedem "capture": abre o aplicativo de câmera do aparelho.
+        // Foto e Vídeo do Why Now pedem "capture": abre o aplicativo de câmera do aparelho.
         override fun onShowFileChooser(v: WebView, c: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
             arquivos?.onReceiveValue(null)
             arquivos = c
@@ -184,14 +255,14 @@ class MainActivity : Activity() {
     private fun camera(tipo: String) {
         val video = tipo == "video"
         try {
-            val pasta = File(cacheDir, "right-now-camera").apply { mkdirs() }
+            val pasta = File(cacheDir, "why-now-camera").apply { mkdirs() }
             pasta.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86_400_000 }?.forEach { it.delete() }
-            val f = File.createTempFile("right_now_", if (video) ".mp4" else ".jpg", pasta)
+            val f = File.createTempFile("why_now_", if (video) ".mp4" else ".jpg", pasta)
             val u = FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
             val i = Intent(if (video) MediaStore.ACTION_VIDEO_CAPTURE else MediaStore.ACTION_IMAGE_CAPTURE).apply {
                 putExtra(MediaStore.EXTRA_OUTPUT, u)
                 if (video) putExtra(MediaStore.EXTRA_DURATION_LIMIT, 90)
-                clipData = ClipData.newUri(contentResolver, "Right Now", u)
+                clipData = ClipData.newUri(contentResolver, "Why Now", u)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             }
             fotoArquivo = f
@@ -243,8 +314,9 @@ class MainActivity : Activity() {
     }
 
     // ---------- recados do site: salvar, compartilhar e cor da barra ----------
-    private fun recado(m: JSONObject) {
+    private fun recado(m: JSONObject, volta: JavaScriptReplyProxy) {
         when (m.optString("t")) {
+            "recebidos" -> { volta.postMessage((recebidos ?: JSONObject().put("t", "recebidos").put("arquivos", JSONArray())).toString()); recebidos = null }
             "barra" -> WindowCompat.getInsetsController(window, raiz).apply {
                 isAppearanceLightStatusBars = !m.optBoolean("escura"); isAppearanceLightNavigationBars = !m.optBoolean("escura")
             }
