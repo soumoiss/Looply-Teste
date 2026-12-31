@@ -3,7 +3,7 @@
  * Para mudar o conteúdo inicial, edite este arquivo. */
 (() => {
   "use strict";
-  const T = window.LooplyTeste; T.VERSAO = "2026.12.31-b";
+  const T = window.LooplyTeste; T.VERSAO = "2026.12.31-c";
   const U = n => `a0000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`, X = (g, n) => `b0000000-0000-4000-8${String(g).padStart(3, "0")}-${String(n).padStart(12, "0")}`;
   T.contas = [["peixinho", "peixe-teste-1", "Peixinho", "Cuido do Looply", "1506794778202-cad84cf45f1d"], ["luna", "luna-teste-2", "Luna Prado", "café, céu e cadernos", "1524504388940-b1c1722653e1"], ["davi", "davi-teste-3", "Davi Rocha", "violão desafinado com orgulho", "1500648767791-00dcc994a43e"],
     ["sofia", "sofia-teste-4", "Sofia Mar", "fotografo o que acho bonito 📷", "1534528741775-53994a69daeb"], ["theo", "theo-teste-5", "Theo Lins", "invicto no jogo da velha", "1539571696357-5a69c17a67c6"], ["bia", "bia-teste-6", "Bia Campos", "cartas longas, respostas curtas", "1531746020798-e6953c6e8e04"],
@@ -139,13 +139,23 @@
     db.looply_admin_feature_flags = ["chat", "cartas", "feed", "reels", "music", "gallery", "stories", "games", "calls"].map(feature => ({ feature, enabled: true, updated_by: P, updated_at: quando(900) }));
     db.chat_conversation_reports = [{ id: X(25, 1), conversation_id: X(6, 2), reporter_id: S, reason: "spam", created_at: quando(700), resolution: "open", reviewed_at: null, reviewed_by: null }];
     db.looply_admin_audit_events = []; db.looply_admin_word_filter = []; db.looply_member_invites = [{ id: X(27, 1), code: "peixinho-K7Q2", inviter_id: P, name: "Turma da faculdade", uses: 0, max_uses: 20, created_at: quando(300), revoked_at: null }];
+    // daqui para baixo só entram dados novos: a ordem das mídias acima não pode mudar
+    db.archive_media = [["Primeira viagem de carro", "carro", "2019-07-14"], ["A mesa cheia", "jantar", "2020-12-24"], ["Cadernos antigos", "carta2", "2018-03-02"], ["Fim de tarde na serra", "montanha", "2021-05-30"]].map(([description, f, source_date], i) => ({ id: X(30, i + 1), source_path: "acervo/" + f + ".jpg", file_name: f + ".jpg", description, ...midia("archive", F[f] ? f : ["vale", "mesa", "caneta", "serra"][i]), visibility: "members", comment_access: "viewers", source_date, created_at: quando(9000 + i), updated_at: quando(9000 + i) }));
+    db.archive_media_comments = [{ id: X(31, 1), media_id: X(30, 2), author_id: M, body: "que saudade dessa mesa", audience: "media_viewers", created_at: quando(700) }]; db.archive_media_likes = [L, G, D].map(u => ({ media_id: X(30, 2), user_id: u, created_at: quando(690) }));
+    db.gallery_media_descriptions = [{ user_id: S, source: "community", media_id: X(12, 1), description: "Subimos antes das cinco para pegar essa luz.", category: "photo", updated_at: quando(400) }];
+    db.scheduled_letters = [{ id: X(32, 1), request_id: X(32, 1), sender_id: S, recipient_id: L, subject: "Para depois", body: "Luna,\n\nGuardei esta carta para chegar quando você menos esperasse.\n\nSofia", is_protected: false, password_salt: null, password_iv: null, password_ciphertext: null, password_hint: null, deliver_at: new Date(agora + 20 * 36e5).toISOString(), seal: "onda", model_style: estilo("lora", "#22408f", "ceu", "onda"), attachments: [], status: "scheduled", attempts: 0, created_at: quando(200), updated_at: quando(200), delivered_letter_id: null, last_error_code: null, delivered_at: null }];
+    db.posts.push({ id: X(1, 90), author_id: TH, body: "esse curta é perfeito", visibility: "public", external_url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", created_at: quando(26 * H), updated_at: quando(26 * H) }); db.comments.push({ id: X(3, 990), post_id: X(1, 8), author_id: G, parent_comment_id: null, body: "o meu ficou assim", created_at: quando(9 * H) }); db.comment_media = [{ id: X(33, 1), comment_id: X(3, 990), post_id: X(1, 8), author_id: G, ...midia("comments/" + X(1, 8), "caneta"), created_at: quando(9 * H) }];
     return db;
   };
   // Versão nova dos dados iniciais: troca só o que veio com o site e mantém tudo o que a pessoa criou.
   T.migrar = velho => {
-    if (velho?.v !== "2026.12.31-a") return null; const n = T.semente(), meu = i => !String(i).startsWith("b0000000-0000-4000-8004-");
-    for (const t of ["stories", "story_media", "story_mentions", "story_votes", "story_views", "story_likes", "story_replies", "story_recipients"]) velho[t] = [...(n[t] || []), ...(velho[t] || []).filter(x => meu(x.story_id || x.id))];
-    velho.sticker_catalog = [...n.sticker_catalog, ...(velho.sticker_catalog || []).filter(x => !/^fig-\d+$/.test(x.slug))]; velho.sticker_favorites = (velho.sticker_favorites || []).filter(f => velho.sticker_catalog.some(x => x.id === f.sticker_id)); velho.v = T.VERSAO; return velho;
+    if (!/^2026\.12\.31-[ab]$/.test(velho?.v || "")) return null; const n = T.semente(), meu = i => !String(i).startsWith("b0000000-0000-4000-8004-");
+    if (velho.v === "2026.12.31-a") {
+      for (const t of ["stories", "story_media", "story_mentions", "story_votes", "story_views", "story_likes", "story_replies", "story_recipients"]) velho[t] = [...(n[t] || []), ...(velho[t] || []).filter(x => meu(x.story_id || x.id))];
+      velho.sticker_catalog = [...n.sticker_catalog, ...(velho.sticker_catalog || []).filter(x => !/^fig-\d+$/.test(x.slug))]; velho.sticker_favorites = (velho.sticker_favorites || []).filter(f => velho.sticker_catalog.some(x => x.id === f.sticker_id));
+    }
+    for (const t of ["archive_media", "archive_media_comments", "archive_media_likes", "gallery_media_descriptions", "scheduled_letters", "comment_media"]) velho[t] = [...(velho[t] || []), ...n[t].filter(x => !(velho[t] || []).some(y => y.id && y.id === x.id))]; for (const t of ["posts", "comments"]) velho[t].push(...n[t].filter(x => /0090$|0990$/.test(x.id) && !velho[t].some(y => y.id === x.id)));
+    velho.v = T.VERSAO; return velho;
   };
   // Os contatos automáticos continuam publicando: quando os momentos deles vencem, voltam com a hora de agora.
   T.renovar = db => { const t = Date.now(); let mudou = false; for (const s of db.stories || []) if (s.min0 && Date.parse(s.expires_at) <= t) { const d = new Date(t - s.min0 * 60000).toISOString(); s.created_at = d; s.expires_at = new Date(Date.parse(d) + 1440 * 60000).toISOString(); mudou = true; for (const k of ["story_views", "story_likes"]) db[k] = (db[k] || []).filter(x => x.story_id !== s.id); } return mudou; };
