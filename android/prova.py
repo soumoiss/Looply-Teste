@@ -24,14 +24,17 @@ def toca(*t, espera=25, exato=True):
 
 # a página dentro do aplicativo, pelo depurador do próprio WebView (só existe no emulador)
 class Pagina:
-    def __init__(s): s.ws = None; s.n = 0
+    def __init__(s): s.ws = None; s.n = 0; s.erros = []
     def liga(s):
         import websocket
         pid = sh("pidof com.looply.teste").split(); adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid[0]}")
         for _ in range(20):
             try:
                 l = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json", timeout=5)) if x["type"] == "page" and "Looply-Teste" in x["url"]]
-                if l: s.ws = websocket.create_connection(l[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True); return True
+                if l:
+                    s.ws = websocket.create_connection(l[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
+                    for m in ("Runtime.enable", "Log.enable"): s.n += 1; s.ws.send(json.dumps({"id": s.n, "method": m}))
+                    return True
             except Exception as e: erro = e
             time.sleep(1.5)
         diz("sem depurador", erro); return False
@@ -40,7 +43,9 @@ class Pagina:
             try:
                 s.n += 1; s.ws.send(json.dumps({"id": s.n, "method": "Runtime.evaluate", "params": {"expression": c, "awaitPromise": True, "returnByValue": True, "userGesture": False}}))
                 while True:
-                    r = json.loads(s.ws.recv())
+                    r = json.loads(s.ws.recv()); m, q = r.get("method"), r.get("params", {})
+                    if m == "Runtime.exceptionThrown": s.erros.append(str(q["exceptionDetails"].get("exception", {}).get("description") or q["exceptionDetails"].get("text"))[:500])
+                    elif m == "Log.entryAdded" and q["entry"]["level"] == "error": s.erros.append((q["entry"]["text"] + " " + q["entry"].get("url", ""))[:300])
                     if r.get("id") == s.n: return r["result"].get("result", {}).get("value", r["result"].get("exceptionDetails", {}).get("exception", {}).get("description"))
             except Exception as e: diz("religando", str(e)[:80]); s.liga()
     def espera(s, c, t=25):
@@ -52,12 +57,18 @@ class Pagina:
         return False
     def ponto(s, sel, n=0): return s.js(f"(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].filter(x=>x.offsetParent||x.getClientRects().length).at({n});if(!e)return null;const r=e.getBoundingClientRect(),d=devicePixelRatio;return [r.left*d,r.top*d,r.width*d,r.height*d]}})()")
     def toca(s, sel, n=0, t=12):
-        fim = time.time() + t
+        """Toca com o dedo de verdade e confere se o toque virou clique na página."""
+        fim = time.time() + t; vez = 0
         while time.time() < fim:
             r = s.ponto(sel, n)
-            if r and r[2] > 0: sh(f"input tap {int(r[0]+r[2]/2)} {int(r[1]+r[3]/2)}"); time.sleep(.9); return True
+            if r and r[2] > 0:
+                s.js("window.__ev&&(__ev.length=0)"); x, y = int(r[0] + r[2] / 2), int(r[1] + r[3] / 2); sh(f"input tap {x} {y}"); time.sleep(.9); vez += 1
+                if s.js("!window.__ev||__ev.some(e=>e[1]==='click')") or s.espera("__ev.some(e=>e[1]==='click')", 5): return True
+                diz("toque sem clique", sel, vez, [x, y], s.js("JSON.stringify(__ev)"), "embaixo:", s.js(f"(e=>e&&(e.outerHTML||'').slice(0,120))(document.elementFromPoint({x}/devicePixelRatio,{y}/devicePixelRatio))"))
+                if vez > 2: return False
             time.sleep(.5)
         diz("não achei na página", sel); return False
+    def ritmo(s, nome): diz("quadros em ms,", nome + ":", s.js("(async()=>{const t=[];let a=performance.now();for(let i=0;i<16;i++){await new Promise(requestAnimationFrame);const b=performance.now();t.push(Math.round(b-a));a=b}return t.join(' ')})()"))
 P = Pagina()
 MUSICA = "(()=>(window.__m||[]).some(a=>!a.paused&&a.currentTime>.3&&!a.muted))()"
 
@@ -69,7 +80,7 @@ def camera():
 def desenho():
     P.toca(".es-f [data-a=desenhar]"); r = P.ponto(".es-s"); x, y, w, h = r
     for k in range(3): sh(f"input swipe {int(x+w*.2)} {int(y+h*(.3+.12*k))} {int(x+w*.75)} {int(y+h*(.36+.12*k))} 420"); time.sleep(.4)
-    foto("8-desenho"); P.toca(".estudio [data-x=ok]"); ok("desenho", P.espera("Boolean(document.querySelector('.es-f [data-a=desenhar].tem'))", 6))
+    time.sleep(1.5); foto("8-desenho"); P.ritmo("desenhando"); P.toca(".estudio [data-x=ok]"); ok("desenho", P.espera("Boolean(document.querySelector('.es-f [data-a=desenhar].tem'))", 6))
 def figurinhas():
     P.toca(".es-f [data-a=figuras]"); n = P.espera("document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img').length>20&&[...document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img')].filter(i=>i.naturalWidth).length", 25); time.sleep(1.5); foto("9-figurinhas"); ok("figurinhas carregadas", n and n > 5, n)
     a = P.js("document.querySelectorAll('.es-i .ci').length"); P.toca('.fg-g [data-a^="fig:"]', 2); ok("figurinha na foto", P.espera(f"document.querySelectorAll('.es-i .ci').length>{a}", 10)); time.sleep(1); foto("10-com-figurinha")
@@ -88,7 +99,7 @@ def recebe():
     sh("am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Olha https://youtu.be/aqz-KE-bpKQ'"); ok("recebe link de outro aplicativo", P.espera("Boolean(document.querySelector('.rcb'))", 15)); foto("16-link-recebido"); P.toca("[data-a=sheet-x]"); time.sleep(1)
     adb("push", "provas/7-editor.png", "/sdcard/Pictures/teste.png"); sh("content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(3); u = re.findall(r"_id=(\d+)", sh("content query --uri content://media/external/images/media --projection _id"))
     if not ok("há foto na galeria do aparelho", u): return
-    sh(f"am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{u[-1]} --grant-read-uri-permission"); ok("recebe foto de outro aplicativo", P.espera("document.querySelector('.sheet .adi img')?.naturalWidth", 20)); foto("17-foto-recebida"); P.toca(".sheet [data-a=wn]"); ok("foto recebida abre no Why Now", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth", 15)); foto("18-foto-no-why-now")
+    sh(f"am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -d content://media/external/images/media/{u[-1]} -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{u[-1]} --grant-read-uri-permission"); ok("recebe foto de outro aplicativo", P.espera("document.querySelector('.sheet .adi img')?.naturalWidth", 20)); foto("17-foto-recebida"); P.toca(".sheet [data-a=wn]"); ok("foto recebida abre no Why Now", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth", 15)); foto("18-foto-no-why-now")
 
 diz(adb("install", "-r", "-g", "Looply-Teste.apk").decode()); sh("pm revoke com.looply.teste android.permission.CAMERA")
 sh("svc wifi enable; svc data enable")
@@ -98,9 +109,10 @@ for _ in range(60):
 sh("am start -n com.looply.teste/.MainActivity"); time.sleep(12); foto("1-abriu"); ok("depurador", P.liga()); ok("página carregou", P.espera("Boolean(window.LooplyTeste&&document.querySelector('.quick'))", 60))
 diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v).catch(e=>String(e))"), "aparelho:", P.js("[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent].join(' ')"))
 P.js("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(this instanceof Audio&&!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
+P.js("(()=>{window.__ev=[];for(const n of ['pointerdown','pointerup','pointercancel','click','contextmenu'])addEventListener(n,e=>__ev.push([Math.round(performance.now()),n,String(e.target.closest?.('[data-a],[data-x]')?.outerHTML||e.target.outerHTML||'').slice(0,60)]),true)})()")
 ok("entra", P.toca(".quick button", 1, 40)); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 30); time.sleep(4); foto("2-inicio")
 for f in [camera, desenho, figurinhas, musica, lambda: publica("a foto"), lambda: assiste("a foto"), video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), recebe]:
     try: f()
     except Exception as e: ok(getattr(f, "__name__", "passo"), False, repr(e)[:300]); foto("erro-" + getattr(f, "__name__", "passo").strip("<>"))
-diz("FALHAS:", FALHAS or "nenhuma"); LOG.write(adb("logcat", "-d", "-t", "400", "*:E").decode(errors="ignore")[-8000:]); LOG.close()
+diz("erros da página:", P.erros[:12] or "nenhum"); diz("FALHAS:", FALHAS or "nenhuma"); LOG.write(adb("logcat", "-d", "-t", "400", "*:E").decode(errors="ignore")[-8000:]); LOG.close()
 raise SystemExit(1 if FALHAS else 0)
