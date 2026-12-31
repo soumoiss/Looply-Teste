@@ -1,0 +1,7 @@
+// Junta só os ícones usados (Framework7 Icons, licença MIT) em app/icones.js.
+import { readFile, writeFile, readdir } from "node:fs/promises";
+const origem = process.argv[2]; if (!origem) throw Error("uso: node scripts/icones.mjs <pasta dos svgs>");
+const todos = new Set((await readdir(origem)).map(f => f.replace(".svg", ""))), usados = new Set(["house", "house_fill", "envelope_fill", "photo_fill", "play_rectangle_fill"]), faltam = new Set();
+for (const f of await readdir("app")) if (f.endsWith(".js") && !["icones.js", "emoji.js", "temas.js"].includes(f)) { const t = await readFile("app/" + f, "utf8"); for (const m of t.matchAll(/"([a-z][a-z0-9_]+)"/g)) if (todos.has(m[1])) usados.add(m[1]); for (const m of t.matchAll(/\bic\("([a-z0-9_]+)"|\bi: "([a-z0-9_]+)"|toast\([^)]*?, "([a-z0-9_]+)"\)|empty\("([a-z0-9_]+)"/g)) { const n = m[1] || m[2] || m[3] || m[4]; if (!todos.has(n)) faltam.add(f + ": " + n); } }
+const out = {}; for (const n of [...usados].sort()) out[n] = (await readFile(`${origem}/${n}.svg`, "utf8")).replace(/<\?xml.*?\?>|<!--.*?-->/gs, "").replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "").replace(/\s*(fill|id)="(?!none)[^"]*"/g, "").replace(/\s+/g, " ").replace(/(\d+\.\d{2})\d+/g, "$1").trim();
+await writeFile("app/icones.js", "// Framework7 Icons — licença MIT, https://framework7.io/icons/\nexport const ICONS = " + JSON.stringify(out) + ";\n"); console.log(usados.size, "ícones"); if (faltam.size) console.log("faltam:", [...faltam].join(", "));

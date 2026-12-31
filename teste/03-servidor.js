@@ -20,13 +20,13 @@
     versao = Date.now() + "." + Math.random().toString(36).slice(2, 8);
     try { T.guardar("banco", JSON.stringify(banco)); T.guardar("versao", versao); }
     catch (e) { console.warn("Teste: sem espaço no navegador; os dados ficam só nesta aba.", e?.name); }
-    canal.postMessage({ t: "mudou" });
+    canal.postMessage({ t: "mudou" }); dispatchEvent(new Event("looply:mudou"));
   };
   const carregar = () => {
     const atual = T.ler("versao");
     if (!banco || atual !== versao) {
       let lido = null; try { lido = JSON.parse(T.ler("banco")); } catch {}
-      if (lido?.profiles) { banco = lido; versao = atual; } else if (!banco) semear();
+      if (lido?.profiles && lido.v === T.VERSAO) { banco = lido; versao = atual; } else if (!banco) semear();
     }
     return banco;
   };
@@ -40,7 +40,7 @@
   const abas = () => { try { return JSON.parse(T.ler("abas")) || {}; } catch { return {}; } };
   const vivo = () => {
     const mapa = abas(), t = Date.now();
-    for (const k in mapa) if (t - mapa[k].t > 600000) delete mapa[k];
+    for (const k in mapa) if (t - mapa[k].t > 43200000) delete mapa[k];
     mapa[aba] = { t, uid: T.eu()?.id || null };
     try { T.guardar("abas", JSON.stringify(mapa)); } catch {}
   };
@@ -114,7 +114,7 @@
 
   // ---------- quem está pedindo ----------
   let uid = null;
-  const admin = (quem = uid) => { const u = db.usuarios.find(x => x.id === quem); return Boolean(u && u.role === "admin" && !u.banned && pessoa(quem)?.username === "peixinho"); };
+  const admin = (quem = uid) => { const u = db.usuarios.find(x => x.id === quem); return Boolean(u && u.role === "admin" && !u.banned && pessoa(quem)); };
   const doToken = token => {
     const sessao = db.sessoes.find(s => s.id === String(token || "").split(".")[1]);
     const conta = sessao && sessao.expiresAt > agora() && db.usuarios.find(u => u.id === sessao.userId);
@@ -125,7 +125,7 @@
   const sessaoDe = token => { const quem = doToken(token); if (!quem) return null; const u = db.usuarios.find(x => x.id === quem);
     return { access_token: token, token_type: "bearer", expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: u.id, email: u.email, role: "authenticated", user_metadata: { name: u.name } } }; };
   T.entrar = quem => { const s = { id: uuid(), userId: quem, createdAt: agora(), expiresAt: new Date(Date.now() + 7 * DIA).toISOString() }; db.sessoes.push(s); suja = true; gravar();
-    const token = `teste.${s.id}.${quem}`; T.guardarAba("sessao", token); vivo(); return token; };
+    const token = `teste.${s.id}.${quem}`; T.guardarAba("sessao", token); T.guardar("ultima", token); vivo(); return token; };
   const contas = {
     createUser: async ({ email, password, name, role = "user" }) => { if (!T.eu() || !admin(T.eu().id)) return { data: null, error: { message: "forbidden", status: 403 } };
       if (db.usuarios.some(u => u.email === email)) return { data: null, error: { message: "User already exists", status: 422 } };
@@ -139,7 +139,8 @@
       if (!u || u.senha !== password) return { data: { session: null, user: null }, error: { message: "Invalid email or password", status: 401, code: "INVALID_EMAIL_OR_PASSWORD" } };
       if (u.banned) return { data: { session: null, user: null }, error: { message: "You have been banned from this application", status: 403, code: "BANNED_USER" } };
       const session = sessaoDe(T.entrar(u.id)); return { data: { session, user: session.user }, error: null }; },
-    signOut: async () => { const t = T.lerAba("sessao"); const s = db.sessoes.find(x => x.id === String(t).split(".")[1]); if (s) upd(s, { expiresAt: agora() }); gravar(); T.sair(); vivo(); return { error: null }; },
+    signOut: async () => { const t = T.lerAba("sessao"); const s = db.sessoes.find(x => x.id === String(t).split(".")[1]); if (s) upd(s, { expiresAt: agora() }); gravar(); T.sair(); T.apagar("ultima"); vivo(); return { error: null }; },
+    changePassword: async ({ currentPassword, newPassword }) => { const u = db.usuarios.find(x => x.id === T.eu()?.id); if (!u || u.senha !== currentPassword) return { error: { message: "errada" } }; if (String(newPassword).length < 6) return { error: { message: "curta" } }; u.senha = newPassword; suja = true; gravar(); return { data: { status: true }, error: null }; },
     getBetterAuthInstance: () => ({ admin: contas }), admin: contas
   };
 
@@ -252,7 +253,7 @@
 
   // ---------- funções do banco ----------
   const conversar = (tipo, alvos, assunto, corpo) => {
-    if (tipo === "letter") { const adm = db.profiles.find(p => p.username === "peixinho"); if (!adm || adm.id === uid) erro("Administrator unavailable", "55000"); alvos = [adm.id]; }
+    if (tipo === "letter") { const adm = db.profiles.find(p => admin(p.id)); if (!adm || adm.id === uid) erro("Administrator unavailable", "55000"); alvos = [adm.id]; }
     alvos = alvos || []; if (!alvos.length || (tipo === "direct" && alvos.length !== 1) || (tipo === "group" && (alvos.length < 2 || alvos.length > 49)) || alvos.includes(uid)) erro("Invalid conversation recipients");
     if (new Set(alvos).size !== alvos.length || alvos.some(a => !pessoa(a))) erro("Unknown or duplicate recipients");
     assunto = String(assunto || "").trim(); if (tipo !== "direct" && (!assunto || assunto.length > 120)) erro("Invalid conversation subject");
@@ -277,9 +278,10 @@
   const jogadores = g => db.looply_gartic_players.filter(p => p.game_id === g.id).sort((a, b) => ordem(a.joined_at + a.user_id, b.joined_at + b.user_id)); T.jogadores = jogadores;
   const nomeDe = i => pessoa(i)?.display_name || pessoa(i)?.username;
   const campeao = g => [...jogadores(g)].sort((a, b) => b.score - a.score)[0]?.user_id || null;
-  const proximaVez = g => { const js = jogadores(g); if (js.length < 2 || g.turn >= js.length * g.cycles) { upd(g, { status: "finished", winner_id: campeao(g), ends_at: null, last_word: g.word, updated_at: agora() }); return; }
-    const lista = T.palavras[g.category].filter(w => w !== g.word); del("looply_gartic_strokes", s => s.game_id === g.id);
-    upd(g, { last_word: g.word, word: lista[Math.floor(Math.random() * lista.length)], drawer_id: js[g.turn % js.length].user_id, turn: g.turn + 1, revealed: [], ends_at: new Date(Date.now() + g.duration_seconds * 1000).toISOString(), updated_at: agora() }); T.evento("garticVez", g); };
+  const proximaVez = g => { const js = jogadores(g), palavras = quem => T.palavras[g.category].filter(w => w !== g.word && (!T.automatico?.(quem) || T.emoji[w])); let vez = g.turn; while (js.length && vez < js.length * g.cycles && !palavras(js[vez % js.length].user_id).length) vez++;
+    if (js.length < 2 || vez >= js.length * g.cycles) { upd(g, { status: "finished", winner_id: campeao(g), ends_at: null, last_word: g.word, updated_at: agora() }); return; }
+    const quem = js[vez % js.length].user_id, lista = palavras(quem); del("looply_gartic_strokes", s => s.game_id === g.id);
+    upd(g, { last_word: g.word, word: lista[Math.floor(Math.random() * lista.length)], drawer_id: quem, turn: vez + 1, revealed: [], ends_at: new Date(Date.now() + g.duration_seconds * 1000).toISOString(), updated_at: agora() }); T.evento("garticVez", g); };
   const verGartic = g => { const convite = db.looply_gartic_invites.find(i => i.game_id === g.id && i.user_id === uid), sou = jogadores(g).some(p => p.user_id === uid); if (uid !== g.host_id && !sou && !(convite?.status === "pending" && convite.expires_at > agora())) return null;
     const revela = uid === g.drawer_id || g.status === "finished", st = i => i.status === "pending" && i.expires_at < agora() ? "expired" : i.status, ficha = i => ({ name: nomeDe(i), username: pessoa(i).username, avatarPath: pessoa(i).avatar_path });
     return { gameId: g.id, conversationId: g.conversation_id, status: g.status, hostId: g.host_id, category: g.category, duration: g.duration_seconds, cycles: g.cycles, turn: g.turn, drawerId: g.drawer_id, guessFeedback: palpite(g), masked: [...(g.word || "")].map((c, i) => revela || g.revealed.includes(i + 1) || !letra(c) ? c : "•").join(""), word: revela ? g.word : null, lastWord: g.last_word, endsAt: g.ends_at, serverNow: agora(),
@@ -405,7 +407,7 @@
   const espalhar = (sala, fio, menos) => { for (const s of abertos) if (s !== menos && s.sala === sala && s.quem !== fio.user_id) setTimeout(() => s.receber(fio), 0); };
   T.transmitir = (sala, fio) => { espalhar(sala, fio); canal.postMessage({ t: "fio", sala, fio }); };
   T.sinalizar = (sala, de, kind, payload) => { carregar(); const s = sinal(sala, de, kind, payload); gravar(); T.transmitir(sala, FIO(s)); return s.id; };
-  canal.onmessage = ({ data }) => { if (data?.t === "fio") { espalhar(data.sala, data.fio); T.evento("fio", data); } };
+  canal.onmessage = ({ data }) => { if (data?.t === "mudou") dispatchEvent(new Event("looply:mudou")); if (data?.t === "fio") { espalhar(data.sala, data.fio); T.evento("fio", data); } };
   const SocketReal = window.WebSocket;
   class SocketTeste extends EventTarget {
     constructor(url) { super(); this.sala = new URL(url).searchParams.get("conversation_id"); this.quem = T.eu()?.id; this.readyState = 0; abertos.add(this); setTimeout(() => { if (this.readyState) return; this.readyState = 1; this.dispatchEvent(new Event("open")); }, 5); }
@@ -440,7 +442,7 @@
       const posts = db.posts.filter(p => vePost(p.id)).map(p => ({ p, ms: db.post_media.filter(m => m.post_id === p.id) })).filter(({ p, ms }) => ms.length && (tipo ? p.author_id === i && ms.some(m => m.kind === tipo) : t === "mencoes" && p.author_id !== i && db.post_mentions.some(x => x.post_id === p.id && x.person_id === i))).map(({ p, ms }) => ({ id: p.id, source: "post", owner_id: p.author_id, caption: p.body, created_at: p.created_at, media: ms.map(m => item(m, "looply-media")) }));
       const gal = db.community_gallery_media.filter(g => veMidia("community", g.id) && (tipo ? g.owner_id === i && g.kind === tipo : t === "mencoes" && g.owner_id !== i && db.gallery_media_people.some(x => x.source === "community" && x.media_id === g.id && x.person_id === i))).map(g => ({ id: g.id, source: "community", owner_id: g.owner_id, caption: g.caption, created_at: g.created_at, media: [item(g, "looply-gallery")] })); return [...posts, ...gal].sort((a, b) => ordem(b.created_at, a.created_at)).slice(o, o + Math.min(60, l)); },
     v11_edit_profile_content: ({ p_source: f, p_id: i, p_action: a, p_caption: c = null }) => { const post = f === "post", l = post ? db.posts.find(x => x.id === i && x.author_id === uid) : db.community_gallery_media.find(x => x.id === i && x.owner_id === uid); if (!l) negar("Content not owned"); if (a === "caption") { if (c == null || c.length > (post ? 2200 : 500)) erro("Invalid caption"); upd(l, post ? { body: c, updated_at: agora() } : { caption: c }); } else if (post) { upd(l, { body: l.body.replace(/(^|[^A-Za-z0-9_])@[A-Za-z0-9_]{1,30}/g, "$1") }); del("post_mentions", x => x.post_id === i); } else del("gallery_media_people", x => x.source === "community" && x.media_id === i); return true; },
-    v11_set_follow: ({ p_target_id: a, p_follow: f }) => { if (a === uid || !pessoa(a)) negar("Invalid follow request"); del("follows", x => x.follower_id === uid && x.following_id === a); if (f) ins("follows", { follower_id: uid, following_id: a }); const n = (c, v) => db.follows.filter(x => x[c] === v).length; return { targetId: a, isFollowing: f, followers: n("following_id", a), following: n("follower_id", a), actorFollowing: n("follower_id", uid) }; },
+    v11_set_follow: ({ p_target_id: a, p_follow: f }) => { if (a === uid || !pessoa(a)) negar("Invalid follow request"); del("follows", x => x.follower_id === uid && x.following_id === a); if (f) { ins("follows", { follower_id: uid, following_id: a }); avisar(a, "follow", uid, a.slice(0, 24) + uid.slice(24), "começou a seguir você."); T.evento("follow", { de: uid, para: a }); } const n = (c, v) => db.follows.filter(x => x[c] === v).length; return { targetId: a, isFollowing: f, followers: n("following_id", a), following: n("follower_id", a), actorFollowing: n("follower_id", uid) }; },
     v13_post_engagement_page: p => { if (!vePost(p.p_post_id)) negar("Publicação indisponível"); const todos = db.post_likes.filter(l => l.post_id === p.p_post_id && !bloqueio(uid, l.user_id)).map(l => { const q = pessoa(l.user_id); return { id: q.id, username: q.username, display_name: q.display_name, avatar_path: q.avatar_path, created_at: l.created_at, emoji: db.post_reactions.find(r => r.post_id === l.post_id && r.user_id === l.user_id)?.emoji || "❤️", isFollowing: db.follows.some(f => f.follower_id === uid && f.following_id === l.user_id) }; });
       const s = {}; todos.forEach(l => { s[l.emoji] = (s[l.emoji] || 0) + 1; }); const b = String(p.p_search || "").toLowerCase(), ok = todos.filter(l => (!b || (l.username + " " + l.display_name).toLowerCase().includes(b)) && (!p.p_following_only || l.isFollowing)).sort((x, y) => ordem(y.created_at, x.created_at)), de = Math.max(0, p.p_offset || 0); return { total: ok.length, summary: s, items: ok.slice(de, de + Math.min(50, Math.max(1, p.p_limit || 25))) }; },
     v13_set_post_reaction: ({ p_post_id: a, p_emoji: e = null }) => { if (!vePost(a) || (e && !["❤️", "😂", "😮", "😢", "🔥", "👏"].includes(e))) negar("Operação não autorizada"); const m = l => l.post_id === a && l.user_id === uid; if (!e) { del("post_reactions", m); del("post_likes", m); } else { if (!db.post_likes.some(m)) criar("post_likes", { post_id: a, user_id: uid }); trocar("post_reactions", { post_id: a, user_id: uid }, { emoji: e, updated_at: agora() }); } return { postId: a, emoji: e, count: db.post_likes.filter(l => l.post_id === a).length }; },
@@ -499,7 +501,7 @@
     v46_chat_rename_group: ({ p_conversation_id: c, p_subject: s }) => { const g = db.conversations.find(x => x.id === c && x.kind === "group" && x.created_by === uid), t = String(s || "").trim(); if (!g || !t || t.length > 120) return false; upd(g, { subject: t, updated_at: agora() }); return true; },
     v4_create_conversation: p => conversar(p.p_kind, p.p_target_ids, p.p_subject, p.p_body),
     v4_create_selected_post: p => { const rs = p.p_recipient_ids || []; if (!String(p.p_body || "").trim()) erro("Invalid publication body"); if (!rs.length || rs.length > 20) erro("Choose 1-20 recipients"); const n = criar("posts", { author_id: uid, body: p.p_body, visibility: "selected", external_url: p.p_external_url || null }); rs.forEach(r => ins("post_recipients", { post_id: n.id, recipient_id: r })); return n.id; },
-    v52_share_post: p => { if (!vePost(p.p_post_id)) negar("Publicação indisponível"); if (bloqueio(uid, p.p_target_id)) negar("Destinatário bloqueado"); const c = conversar("direct", [p.p_target_id]), t = String(p.p_message || "").trim(); criar("chat_messages", { conversation_id: c, sender_id: uid, body: (t ? t + "\n\n" : "") + "Publicação compartilhada no Looply: " + T.raiz + "home.html#post-" + p.p_post_id }); return c; },
+    v52_share_post: p => { if (!vePost(p.p_post_id)) negar("Publicação indisponível"); if (bloqueio(uid, p.p_target_id)) negar("Destinatário bloqueado"); const c = conversar("direct", [p.p_target_id]), t = String(p.p_message || "").trim(); criar("chat_messages", { conversation_id: c, sender_id: uid, body: (t ? t + "\n\n" : "") + T.raiz + "#/p/" + p.p_post_id }); return c; },
     v5_create_post: p => { if (!["public", "private"].includes(p.p_visibility)) erro("Invalid visibility"); return criar("posts", { author_id: uid, body: p.p_body, visibility: p.p_visibility, external_url: p.p_external_url || null }).id; },
     v5_create_story: p => { if (!["public", "private", "selected"].includes(p.p_visibility)) erro("Invalid visibility"); if (p.p_visibility === "selected" && !p.p_recipient_ids?.length) erro("Invalid story recipients"); const s = criar("stories", { author_id: uid, body: p.p_body, visibility: p.p_visibility }); if (p.p_visibility === "selected") p.p_recipient_ids.forEach(r => ins("story_recipients", { story_id: s.id, recipient_id: r })); return s.id; },
     v5_attach_post_media: p => { if (!db.posts.some(x => x.id === p.p_post_id && x.author_id === uid)) negar("Not authorized"); return ins("post_media", { post_id: p.p_post_id, storage_path: p.p_storage_path, kind: p.p_kind, mime_type: p.p_mime_type, byte_size: p.p_byte_size, alt_text: p.p_alt_text || "" }).id; },
@@ -514,10 +516,31 @@
     v26_admin_safe_query: ({ p_resource: r, p_offset: o = 0 }) => { sóAdm(); const [n, k] = { profiles: ["profiles", ["id", "username", "display_name", "created_at"]], community_letters: ["community_letters", ["id", "sender_id", "recipient_id", "subject", "created_at"]], audit: ["looply_admin_audit_events", ["id", "actor_id", "action", "resource_type", "created_at"]] }[r] || erro("resource_not_allowlisted"); const d = lista(n, k, o).slice(0, 100); return { data: d, next_offset: o + d.length }; },
     v47_admin_export: ({ p_resource: r, p_format: f = "json", p_offset: o = 0 }) => { sóAdm(); const [n, k] = { profiles: ["profiles", ["id", "username", "display_name", "created_at"]], audit: ["looply_admin_audit_events", ["id", "actor_id", "action", "resource_type", "created_at"]], reports: ["chat_conversation_reports", ["id", "conversation_id", "reporter_id", "resolution", "created_at"]] }[r] || negar("export_resource_not_allowed"); const d = lista(n, k, o); registrar("admin_export", r); return { content: f === "csv" ? [k.join(","), ...d.map(l => k.map(c => `"${String(l[c] ?? "").replaceAll('"', '""')}"`).join(","))].join("\n") : JSON.stringify(d, null, 2), format: f, resource: r, count: d.length, next_offset: o + d.length }; }
   };
+  // ---------- @ trocável a cada 14 dias e convites ----------
+  const ESPERA = 14 * DIA, NOME = /^[a-z0-9_]{3,20}$/, letras = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const limparNome = v => String(v || "").trim().toLowerCase().replace(/^@/, ""), ocupado = (n, menos) => db.profiles.some(p => p.username === n && p.id !== menos) || db.username_history.some(h => h.username === n && h.user_id !== menos && Date.now() - Date.parse(h.changed_at) < ESPERA);
+  const sorteia = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => letras[b % letras.length]).join("");
+  const sugerir = nome => { const base = (String(nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/\s+/)[0] || "").replace(/[^a-z0-9]/g, "").slice(0, 14).padEnd(3, "0"); let n = base; for (let i = 2; ocupado(n); i++) n = base + i; return n; };
+  // O código carrega quem convidou, então o link também abre em um aparelho que nunca entrou aqui.
+  const lerConvite = codigo => { const c = String(codigo || "").trim(), i = db.looply_member_invites.find(x => x.code.toLowerCase() === c.toLowerCase()); if (i) return i.revoked_at || i.uses >= i.max_uses ? null : i; const m = /^([a-z0-9_]{3,20})-[A-Z2-9]{4}$/i.exec(c), q = m && db.profiles.find(p => p.username === m[1].toLowerCase()); return q ? { id: null, code: c, inviter_id: q.id, name: "", uses: 0, max_uses: 20 } : null; };
+  const nascer = (username, senha, nome, convidou) => { const novo = uuid(); ins("usuarios", { id: novo, email: username + "@loooply.app", senha, name: nome, role: "user", banned: false, emailVerified: true, createdAt: agora() }); ins("profiles", { id: novo, username, display_name: nome, theme: "tinta", username_changed_at: null });
+    if (convidou) { ins("follows", { follower_id: novo, following_id: convidou }); ins("follows", { follower_id: convidou, following_id: novo }); const c = ins("conversations", { kind: "direct", created_by: novo, direct_key: [novo, convidou].sort().join(":") }); for (const u of [novo, convidou]) ins("conversation_participants", { conversation_id: c.id, user_id: u }); avisar(convidou, "invite_joined", novo, novo, "entrou no Looply pelo seu convite.", novo); T.evento("chegou", { novo, convidou, sala: c.id }); } return novo; };
+  Object.assign(RPC, {
+    v60_username_state: () => { const p = pessoa(uid), livre = p.username_changed_at ? Date.parse(p.username_changed_at) + ESPERA : 0; return { username: p.username, can_change: livre <= Date.now(), next_at: livre > Date.now() ? new Date(livre).toISOString() : null }; },
+    v60_username_available: ({ p_username }) => { const n = limparNome(p_username); return NOME.test(n) && !n.startsWith("deleted_") && !ocupado(n, uid); },
+    v60_change_username: ({ p_username }) => { const n = limparNome(p_username), p = pessoa(uid) || negar(); if (!NOME.test(n) || n.startsWith("deleted_")) erro("username_invalid"); if (n === p.username) return { username: n }; if (p.username_changed_at && Date.now() - Date.parse(p.username_changed_at) < ESPERA) erro("username_locked"); if (ocupado(n, uid)) erro("username_taken", "23505"); ins("username_history", { user_id: uid, username: p.username, changed_at: agora() }); upd(conta(uid), { email: n + "@loooply.app" }); upd(p, { username: n, username_changed_at: agora(), updated_at: agora() }); return { username: n, next_at: new Date(Date.now() + ESPERA).toISOString() }; },
+    v60_invites_state: () => ({ allowed: admin() || db.app_settings[0].member_invites !== false, admin_id: db.profiles.find(p => admin(p.id))?.id || null }),
+    v60_invite_create: ({ p_name = "" }) => { if (!admin() && db.app_settings[0].member_invites === false) negar("invites_disabled"); return ins("looply_member_invites", { id: uuid(), created_at: agora(), code: pessoa(uid).username + "-" + sorteia(4), inviter_id: uid, name: String(p_name).trim().slice(0, 60), uses: 0, max_uses: 20, revoked_at: null }); },
+    v60_my_invites: () => recentes("looply_member_invites").filter(i => i.inviter_id === uid && !i.revoked_at), v60_invite_revoke: ({ p_id }) => { const i = db.looply_member_invites.find(x => x.id === p_id && (x.inviter_id === uid || admin())) || negar(); upd(i, { revoked_at: agora() }); return true; },
+    v60_invite_info: ({ p_code }) => { const i = lerConvite(p_code) || erro("invite_invalid"), q = pessoa(i.inviter_id); return { code: i.code, name: i.name, suggestion: i.name ? sugerir(i.name) : "", inviter: { id: q.id, username: q.username, display_name: q.display_name, avatar_path: q.avatar_path } }; },
+    v60_signup: ({ p_code, p_username, p_password, p_name }) => { const i = lerConvite(p_code) || erro("invite_invalid"), n = limparNome(p_username), nome = String(p_name || "").trim().slice(0, 60); if (!nome) erro("name_required"); if (!NOME.test(n)) erro("username_invalid"); if (ocupado(n)) erro("username_taken", "23505"); if (String(p_password || "").length < 6) erro("password_short"); const novo = nascer(n, p_password, nome, i.inviter_id), g = db.looply_member_invites.find(x => x.id === i.id); if (g) upd(g, { uses: g.uses + 1 }); return { user_id: novo, username: n }; },
+    v60_admin_quick_user: ({ p_name, p_username, p_password }) => { sóAdm(); const nome = String(p_name || "").trim().slice(0, 60) || erro("name_required"), n = limparNome(p_username) || sugerir(nome); if (!NOME.test(n)) erro("username_invalid"); if (ocupado(n)) erro("username_taken", "23505"); const senha = p_password || sugerir(nome).slice(0, 8) + "-" + sorteia(4).toLowerCase(), novo = nascer(n, senha, nome, uid); registrar("user_create_quick", "profiles", novo); return { user_id: novo, username: n, password: senha, name: nome }; },
+    v60_admin_invites: () => { sóAdm(); return recentes("looply_member_invites").map(i => ({ ...i, inviter: pessoa(i.inviter_id) })); }
+  });
   RPC.v24_create_scheduled_letter = RPC.v29_create_scheduled_letter; RPC.v24_update_scheduled_letter = RPC.v29_update_scheduled_letter;
   const dono = c => { if (!db.conversations.some(x => x.id === c && x.kind === "group" && x.created_by === uid)) negar("group_admin_required"); };
-  const carta = p => ({ recipient_id: p.p_recipient_id, subject: p.p_subject, body: p.p_body, is_protected: Boolean(p.p_is_protected), password_salt: p.p_password_salt, password_iv: p.p_password_iv, password_ciphertext: p.p_password_ciphertext, password_hint: p.p_password_hint, deliver_at: new Date(p.p_deliver_at).toISOString(), seal: p.p_seal || null });
-  const chamar = (nome, args) => { if (!Object.hasOwn(RPC, nome)) { T.faltas.push("rpc " + nome); erro("Could not find the function " + nome, "PGRST202"); } if (!uid && !["looply_maintenance_status", "v48_record_failed_login", "v47_feature_enabled", "v3_self_is_admin", "v54_self_account_access", "looply_maintenance_admin_bypass"].includes(nome)) erro("JWT required", "PGRST301"); return RPC[nome](args); };
+  const carta = p => ({ recipient_id: p.p_recipient_id, subject: p.p_subject, body: p.p_body, is_protected: Boolean(p.p_is_protected), password_salt: p.p_password_salt, password_iv: p.p_password_iv, password_ciphertext: p.p_password_ciphertext, password_hint: p.p_password_hint, deliver_at: new Date(p.p_deliver_at).toISOString(), seal: p.p_seal || null, model_style: p.p_model_style || {}, attachments: p.p_attachments || [] });
+  const chamar = (nome, args) => { if (!Object.hasOwn(RPC, nome)) { T.faltas.push("rpc " + nome); erro("Could not find the function " + nome, "PGRST202"); } if (!uid && !["looply_maintenance_status", "v48_record_failed_login", "v47_feature_enabled", "v3_self_is_admin", "v54_self_account_access", "looply_maintenance_admin_bypass", "v60_invite_info", "v60_signup", "v60_username_available"].includes(nome)) erro("JWT required", "PGRST301"); return RPC[nome](args); };
   T.rpc = (nome, args) => { carregar(); return T.como(T.eu()?.id || null, () => chamar(nome, args)); };
   T.rpcComo = (quem, nome, args) => { carregar(); return T.como(quem, () => chamar(nome, args)); };
 
@@ -527,7 +550,7 @@
   function limparMidia() { midia("readwrite").then(s => s.clear()).catch(() => {}); }
   const guardarArquivo = async (chave, corpo, tipo) => { const blob = new Blob([await new Response(corpo).arrayBuffer()], { type: tipo }); await pedir((await midia("readwrite")).put(blob, chave)); return blob.size; };
   const trabalhador = async () => { const sw = navigator.serviceWorker; if (!sw) return; if (sw.controller) return; await Promise.race([new Promise(ok => sw.addEventListener("controllerchange", ok, { once: true })), new Promise(ok => setTimeout(ok, 4000))]); };
-  const endereco = async (balde, caminho) => { if (T.midiaFixa[caminho]) return T.raiz + T.midiaFixa[caminho]; await trabalhador(); return T.raiz + "__midia/" + [balde, ...caminho.split("/")].map(encodeURIComponent).join("/"); };
+  const endereco = async (balde, caminho) => { if (T.midiaFixa[caminho]) return new URL(T.midiaFixa[caminho], T.raiz).href; await trabalhador(); return T.raiz + "__midia/" + [balde, ...caminho.split("/")].map(encodeURIComponent).join("/"); };
   T.semente(); // preenche a lista de mídias que já vêm com o site
 
   // ---------- pedidos de rede ----------
@@ -549,13 +572,13 @@
     }
     if (caminho.startsWith("/__envio/")) { await guardarArquivo(decodeURIComponent(caminho.slice(9)), corpo, cabecalhos.get("content-type") || ""); return json({ ok: true }); }
     if (caminho.startsWith("/storage/")) {
-      if (!quem) return json({ error: "unauthorized" }, 401);
+      if (!quem && !(caminho === "/storage/sign" && cabecalhos.get("x-looply-bucket") === "looply-avatars")) return json({ error: "unauthorized" }, 401);
       const balde = cabecalhos.get("x-looply-bucket"), arq = cabecalhos.get("x-looply-path"), chave = balde + "/" + arq;
       switch (caminho.slice(9)) {
         case "upload-url": return json({ uploadUrl: url.origin + "/__envio/" + encodeURIComponent(chave), path: arq });
         case "upload": await guardarArquivo(chave, corpo, cabecalhos.get("content-type") || ""); return json({ path: arq });
         case "sign": return json({ signedUrl: await endereco(balde, arq) });
-        case "read": { if (T.midiaFixa[arq]) return fetchReal(T.raiz + T.midiaFixa[arq]); const b = await pedir((await midia("readonly")).get(chave)); return b ? new Response(b, { headers: { "content-type": b.type } }) : json({ error: "not_found" }, 404); }
+        case "read": { if (T.midiaFixa[arq]) return fetchReal(new URL(T.midiaFixa[arq], T.raiz).href); const b = await pedir((await midia("readonly")).get(chave)); return b ? new Response(b, { headers: { "content-type": b.type } }) : json({ error: "not_found" }, 404); }
         case "remove": await pedir((await midia("readwrite")).delete(chave)); return json({ removed: true });
         case "verify": { const b = await pedir((await midia("readonly")).get(chave)); return json({ exists: Boolean(b), byteSize: b ? tamanho(b) : null }); }
       }
@@ -585,12 +608,14 @@
   const passo = () => {
     vivo(); const d = carregar(), t = Date.now(), vencidas = (d.tarefas || []).filter(x => x.em <= t);
     if (vencidas.length) { d.tarefas = d.tarefas.filter(x => x.em > t); suja = true; gravar(); for (const x of vencidas) try { T.tarefas[x.tipo]?.(x.dado); } catch (e) { console.warn("Teste: tarefa", x.tipo, e?.message); } }
-    for (const s of d.scheduled_letters || []) if (s.status === "scheduled" && Date.parse(s.deliver_at) <= t) T.como(s.sender_id, () => { const c = criar("community_letters", { sender_id: s.sender_id, recipient_id: s.recipient_id, subject: s.subject, body: s.body, is_protected: s.is_protected, password_salt: s.password_salt, password_iv: s.password_iv, password_ciphertext: s.password_ciphertext, password_hint: s.password_hint, scheduled_letter_id: s.id }); upd(s, { status: "delivered", delivered_at: agora(), delivered_letter_id: c.id }); ins("scheduled_letter_delivery_events", { id: banco.seq++, scheduled_letter_id: s.id, status: "delivered", created_at: agora() }); });
+    for (const s of d.scheduled_letters || []) if (s.status === "scheduled" && Date.parse(s.deliver_at) <= t) T.como(s.sender_id, () => { const c = criar("community_letters", { sender_id: s.sender_id, recipient_id: s.recipient_id, subject: s.subject, body: s.body, is_protected: s.is_protected, password_salt: s.password_salt, password_iv: s.password_iv, password_ciphertext: s.password_ciphertext, password_hint: s.password_hint, scheduled_letter_id: s.id, model_style: s.model_style || {}, attachments: s.attachments || [] }); upd(s, { status: "delivered", delivered_at: agora(), delivered_letter_id: c.id }); ins("scheduled_letter_delivery_events", { id: banco.seq++, scheduled_letter_id: s.id, status: "delivered", created_at: agora() }); });
     for (const s of d.chat_scheduled_messages || []) if (s.status === "scheduled" && Date.parse(s.deliver_at) <= t) T.como(s.requester_id, () => { const m = criar("chat_messages", { conversation_id: s.conversation_id, sender_id: s.requester_id, body: s.body, reply_to: s.reply_to }); upd(s, { status: "sent", sent_at: agora(), sent_message_id: m.id }); });
   };
   const rodar = () => navigator.locks?.request ? navigator.locks.request("teste-looply-tarefas", { ifAvailable: true }, l => { if (l) passo(); }) : passo();
   // Nada fica salvo: abrir o site sem nenhuma aba ativa volta ao estado inicial.
-  if ((abaNova && !Object.keys(abas()).some(k => Date.now() - abas()[k].t < 600000)) || Date.now() - (carregar()?.criadoEm || 0) > DIA) { T.apagarAba("sessao"); T.zerar(); }
+  if ((abaNova && !Object.keys(abas()).some(k => Date.now() - abas()[k].t < 43200000)) || Date.now() - (carregar()?.criadoEm || 0) > 3 * DIA) { T.apagarAba("sessao"); T.zerar(); }
+  // Reabrir o aplicativo continua na mesma conta, se nenhuma outra aba a estiver usando.
+  if (!T.lerAba("sessao") && !new URLSearchParams(location.search).has("nova")) { const u = T.ler("ultima"), q = u && doToken(u); if (q && !Object.entries(abas()).some(([k, v]) => k !== aba && v.uid && Date.now() - v.t < 4000)) T.guardarAba("sessao", u); }
   vivo(); setInterval(rodar, 700);
   T.pronto = true;
 })();
