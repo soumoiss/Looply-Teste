@@ -4,6 +4,7 @@ import { clamp, link, nameOf, person } from "./core.js";
 import { ICONS } from "./icones.js";
 import { claro, tudo, forma } from "./traco.js";
 import { pintar } from "./filtros.js";
+import { grande } from "./trilha.js";
 
 export const LARG = 720; // a cena tem sempre 720 de largura; a altura segue a proporção da mídia
 // nome, família, peso, correção de tamanho, entrelinha
@@ -102,7 +103,7 @@ function pintaFoto(g, i) {
 }
 
 // ---------- música ----------
-const capaMus = (g, s, x, y, t) => { const im = pronta(s?.artwork?.replace(/\d+x\d+(bb)?/, "600x600bb")) || pronta(s?.artwork); if (im) return cobre(g, im, x, y, t, t); const q = g.createLinearGradient(x, y, x + t, y + t); q.addColorStop(0, tinta()); q.addColorStop(1, "#8f5bff"); g.fillStyle = q; g.fillRect(x, y, t, t); icone(g, "music_note_2", x + t / 2, y + t / 2, t * .5, "#fff"); };
+const capaMus = (g, s, x, y, t) => { const im = pronta(grande(s?.artwork)) || pronta(s?.artwork); if (im) return cobre(g, im, x, y, t, t); const q = g.createLinearGradient(x, y, x + t, y + t); q.addColorStop(0, tinta()); q.addColorStop(1, "#8f5bff"); g.fillStyle = q; g.fillRect(x, y, t, t); icone(g, "music_note_2", x + t / 2, y + t / 2, t * .5, "#fff"); };
 const medeMusica = (i, s) => { const e = i.estilo || 0; if (e === 1) return { W: 340, H: 452, m: 26 }; if (e === 2) return { W: 380, H: 452, m: 22 }; if (e === 3) { G.font = '700 64px "Cabin Sketch"'; i._t = corta(G, s?.title || "Música", 520); const a = G.measureText(i._t).width; return { W: a + 74, H: s?.artist ? 122 : 78, m: 24 }; } G.font = `700 34px ${UI}`; i._t = corta(G, s?.title || "Música", 330); const a = G.measureText(i._t).width; G.font = `500 27px ${UI}`; i._a = corta(G, s?.artist || "", 330); return { W: Math.max(a, G.measureText(i._a).width) + 196, H: 104, m: 24 }; };
 function pintaMusica(g, i, s, tempo, toca) {
   const m = i._, e = i.estilo || 0, k = escalaDe(g), x = -m.W / 2; g.textBaseline = "middle"; g.textAlign = "left"; const vai = toca && isFinite(tempo) ? tempo : 0;
@@ -172,7 +173,7 @@ export class Palco {
 export const temVida = c => c.itens.some(vivo);
 
 // ---------- assar: tudo num arquivo só, na proporção original ----------
-export async function prepara(c) { await fontes; const s = c.musica?.song; await Promise.allSettled([...c.itens.map(busca), ...(s?.artwork ? [imagem(s.artwork.replace(/\d+x\d+(bb)?/, "600x600bb"))] : [])]); c.itens.forEach(i => mede(i, s)); }
+export async function prepara(c) { await fontes; const s = c.musica?.song; await Promise.allSettled([...c.itens.map(busca), ...(s?.artwork ? [imagem(grande(s.artwork))] : [])]); c.itens.forEach(i => mede(i, s)); }
 export function porCima(g, w, c, tempo = Infinity) {
   if (c.tracos?.length) { const k = g._tr ||= document.createElement("canvas"); if (k.width !== g.canvas.width || k._n !== c.tracos.length) { k.width = g.canvas.width; k.height = g.canvas.height; k._n = c.tracos.length; tudo(k, c.tracos, LARG); } g.drawImage(k, 0, 0); }
   const k = w / LARG; for (const i of c.itens) { if (i.t === "musica" && i.estilo === 4) continue; g.save(); g.translate(i.x * k, i.y * k); g.rotate(i.r || 0); g.scale((i.s || 1) * k, (i.s || 1) * k); TIPO[i.t].pinta(g, i, c.musica?.song, tempo, true); g.restore(); }

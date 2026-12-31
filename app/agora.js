@@ -2,6 +2,7 @@
 import { S, $, h, ic, raw, go, sheet, pick, toast, person, nameOf, acts, buzz, view, own, paint, bar, avatar, ago, media, link, empty, rich, menu } from "./core.js";
 import { get } from "./api.js";
 import { getStories, loadStories } from "./feed.js";
+import { grande } from "./trilha.js";
 export const MOTIVOS = ["Só agora", "Pra lembrar", "Primeira vez", "Um respiro", "Senti vontade"];
 
 // ---------- arquivo como veio da câmera ----------
@@ -29,7 +30,7 @@ const PINTA = [
 export const FUNDOS_TEXTO = PINTA.length;
 export const fundoTexto = i => new Promise(ok => { const c = Object.assign(document.createElement("canvas"), { width: 1080, height: 1920 }); PINTA[i % PINTA.length](c.getContext("2d")); c.toBlob(ok, "image/jpeg", .92); });
 // capa do disco em 9:16, para publicar só a música
-async function capaDaMusica(s) { const c = Object.assign(document.createElement("canvas"), { width: 1080, height: 1920 }), g = c.getContext("2d"), im = new Image(); im.crossOrigin = "anonymous"; const tem = await new Promise(ok => { if (!s.artwork) return ok(false); im.onload = () => ok(true); im.onerror = () => ok(false); im.src = s.artwork.replace(/\d+x\d+(bb)?/, "600x600bb"); }); if (!tem) PINTA[0](g); else if ("filter" in g) { g.filter = "blur(80px) brightness(.66) saturate(1.35)"; g.drawImage(im, -520, -100, 2120, 2120); g.filter = "none"; } else { const p = Object.assign(document.createElement("canvas"), { width: 9, height: 16 }); p.getContext("2d").drawImage(im, 0, 0, 9, 16); g.imageSmoothingQuality = "high"; g.drawImage(p, 0, 0, 1080, 1920); g.fillStyle = "rgba(0,0,0,.4)"; g.fillRect(0, 0, 1080, 1920); } return { blob: await new Promise(r => c.toBlob(r, "image/jpeg", .93)), kind: "image", item: { t: "musica", estilo: 2, x: 360, y: 560, s: 1.35 } }; }
+async function capaDaMusica(s) { const c = Object.assign(document.createElement("canvas"), { width: 1080, height: 1920 }), g = c.getContext("2d"), im = new Image(); im.crossOrigin = "anonymous"; const tem = await new Promise(ok => { if (!s.artwork) return ok(false); im.onload = () => ok(true); im.onerror = () => ok(false); im.src = grande(s.artwork); }); if (!tem) PINTA[0](g); else if ("filter" in g) { g.filter = "blur(80px) brightness(.66) saturate(1.35)"; g.drawImage(im, -520, -100, 2120, 2120); g.filter = "none"; } else { const p = Object.assign(document.createElement("canvas"), { width: 9, height: 16 }); p.getContext("2d").drawImage(im, 0, 0, 9, 16); g.imageSmoothingQuality = "high"; g.drawImage(p, 0, 0, 1080, 1920); g.fillStyle = "rgba(0,0,0,.4)"; g.fillRect(0, 0, 1080, 1920); } return { blob: await new Promise(r => c.toBlob(r, "image/jpeg", .93)), kind: "image", item: { t: "musica", estilo: 2, x: 360, y: 560, s: 1.35 } }; }
 
 // ---------- escolha: as mesmas opções no celular, no computador e no APK ----------
 export function agora(o = {}) {
