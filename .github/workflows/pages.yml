@@ -7,16 +7,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 jobs:
   publicar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.pagina.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -30,9 +25,12 @@ jobs:
           test -s dist/teste/ambiente.js
           for pagina in dist/*.html; do grep -q 'teste/ambiente.js' "$pagina" || { echo "Sem simulador: $pagina"; exit 1; }; done
           ! grep -rq 'esm.sh/@neondatabase' dist
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-      - id: pagina
-        uses: actions/deploy-pages@v5
+      # O site publicado é o ramo gh-pages (só arquivos prontos, sem histórico).
+      - name: Enviar para o ramo gh-pages
+        env:
+          CHAVE: ${{ github.token }}
+        run: |
+          cd dist && touch .nojekyll
+          git init -q -b gh-pages && git add -A
+          git -c user.name="Looply de teste" -c user.email="actions@users.noreply.github.com" commit -qm "Site de ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${CHAVE}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
