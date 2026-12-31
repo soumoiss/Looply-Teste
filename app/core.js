@@ -165,9 +165,12 @@ export const count = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "").repl
 export const mmss = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 export const rich = t => raw(esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//, "")}</a>`).replace(/(^|[\s(])@([a-z0-9_.]{3,30})/gi, (m, a, b) => `${a}<a data-a="user-at:${b}">@${b}</a>`));
 
+// ---------- logomarca: o anel com o arco, sempre girando ----------
+export const marca = (s = 40, c = "") => raw(`<span class="marca ${c}" style="--m:${s}px" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="10"/><g stroke-width="6.5" stroke-linecap="round"><path d="M73 50A23 23 0 0 1 50 73" opacity=".4"/><path d="M50 27A23 23 0 0 1 73 50"/></g></svg></span>`);
+export const casa = (s, c = "") => h`<button class="casa ${c}" data-a="tab:inicio" aria-label="Looply, início">${marca(s)}</button>`;
 // ---------- cabeçalho com título que encolhe ----------
-export const bar = (title, right = "", o = {}) => h`<header class="bar ${o.cls || ""}">${o.left ?? h`<button class="round glass" data-a="back" aria-label="Voltar">${ic("chevron_left")}</button>`}<h1 class="bar-t">${title}</h1><span class="bar-r">${right}</span></header>`;
-export const head = (title, right = "") => h`<header class="head"><h1 class="big">${title}</h1><span class="bar-r">${right}</span></header>`;
+export const bar = (title, right = "", o = {}) => h`<header class="bar ${o.cls || ""}">${o.left ?? h`<button class="round glass" data-a="back" aria-label="Voltar">${ic("chevron_left")}</button>`}<h1 class="bar-t">${casa(26)}<span>${title}</span></h1><span class="bar-r">${right}</span></header>`;
+export const head = (title, right = "") => h`<header class="head">${casa(38)}<h1 class="big">${title}</h1><span class="bar-r">${right}</span></header>`;
 export function shrink(el) { const sc = $(".scroll", el) || el; let on = false; sc.addEventListener("scroll", () => { const v = sc.scrollTop > 34; if (v !== on) { on = v; el.classList.toggle("scrolled", v); } }, { passive: true }); }
 export const empty = (i, t, b = "") => h`<div class="empty">${ic(i)}<p>${t}</p>${b}</div>`;
 export const pick = (accept, o = {}) => new Promise(done => { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.multiple = Boolean(o.many); if (o.camera) i.capture = o.camera; i.style.display = "none"; document.body.append(i); i.onchange = () => { done([...i.files]); i.remove(); }; i.oncancel = () => { done([]); i.remove(); }; i.click(); });
