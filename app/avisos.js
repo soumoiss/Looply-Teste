@@ -6,6 +6,5 @@ export function secreta(sec, fim) { on = true; visto.add(sec.id); const el = nod
 export async function notices() {
   if (on || !S.me || top()) return; const agora = new Date().toISOString(); const [a, r, s] = await Promise.all([get("global_announcements", { select: "*", is_active: "is.true", order: "created_at.desc", limit: 10 }), get("global_announcement_reads", { select: "announcement_id", user_id: "eq." + S.me.id }), get("secret_messages", { select: "*", recipient_id: "eq." + S.me.id, is_read: "is.false", limit: 1 })]);
   if (on || top()) return; const lidos = new Set(r.map(x => x.announcement_id)), n = a.find(x => !lidos.has(x.id) && !visto.has(x.id) && x.created_by !== S.me.id && (!x.expires_at || x.expires_at > agora)), sec = s.find(x => !visto.has(x.id));
-  if (sec) return secreta(sec);
   if (n) { on = true; visto.add(n.id); const s2 = sheet(h`<div class="avs">${n.media_url ? h`<img alt="" data-m="looply-announcements|${n.media_url}">` : h`<i>${ic("speaker_2_fill")}</i>`}<h2>${n.title}</h2><p>${n.body}</p><button class="btn wide" data-a="ok">OK</button></div>`, { onClose: () => { on = false; rpc("v23_mark_global_announcement_read", { p_announcement_id: n.id }).catch(() => {}); }, acts: { ok: () => s2.close() } }); buzz(14); }
 }

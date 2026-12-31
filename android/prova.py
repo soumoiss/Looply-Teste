@@ -21,8 +21,8 @@ def toca(*t, espera=25, exato=True):
         time.sleep(1.2)
     diz("não achei", t, [n.get("text") or n.get("content-desc") for n in nos() if n.get("text") or n.get("content-desc")][:40]); return False
 diz(adb("install", "-r", "-g", "Looply-Teste.apk").decode()); sh("pm revoke com.looply.teste android.permission.CAMERA")
-sh("am start -n com.looply.teste/.MainActivity"); time.sleep(14); foto("1-abriu"); diz("entrou", toca("luna", espera=60)); time.sleep(8); foto("2-inicio")
-diz("você", toca("Você", exato=False)); time.sleep(2); foto("3-escolha"); diz("foto", toca("Foto")); time.sleep(3); foto("4-permissao"); diz("permissão pedida:", topo())
+sh("am start -n com.looply.teste/.MainActivity"); time.sleep(14); foto("1-abriu"); diz("entrou", toca("Entrar como Luna Prado", espera=60)); time.sleep(8); foto("2-inicio")
+diz("você", toca("Você", "L Você", "Luna Prado Você", espera=30) or toca("Você", exato=False)); time.sleep(2); foto("3-escolha"); diz("foto", toca("Foto")); time.sleep(3); foto("4-permissao"); diz("permissão pedida:", topo())
 toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=8); time.sleep(7); foto("5-camera"); t = topo(); diz("na frente:", t)
 ok = any("camera" in x.lower() for x in t); diz("CÂMERA NATIVA ABRIU" if ok else "CÂMERA NÃO ABRIU")
 toca("NEXT", "Next", espera=3); toca("Shutter", "com.android.camera2:id/shutter_button", espera=12); time.sleep(4); foto("6-tirou"); toca("Done", "com.android.camera2:id/done_button", espera=12); time.sleep(6); foto("7-editor"); diz("voltou:", topo())
