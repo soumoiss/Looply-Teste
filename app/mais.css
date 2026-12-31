@@ -40,3 +40,5 @@
 .lig .t small{display:flex;align-items:center;gap:5px}.lig .round{color:var(--act)}.rd2{color:var(--red)!important}
 .bar-r{align-items:center}@media (min-width:900px){.tab[data-view=chat] .search{margin:0 16px 14px!important;width:auto!important;max-width:none!important}}
 .hj b em{font-style:normal;font-weight:500;color:var(--tx2);margin-left:.45em}
+.voice+.hr{margin:-4px 1px 1px 10px}
+.voice .wv{touch-action:none;cursor:pointer;height:34px}.wv i{transition:height .35s var(--ease)}

@@ -54,7 +54,8 @@ function carrega(e) {
 }
 // listas longas (figurinhas): só busca o que está perto de aparecer
 const olhos = new WeakMap(); function perto(e) { const r = e.closest("[data-rola]"); if (!r || !window.IntersectionObserver) return carrega(e); let o = olhos.get(r); if (!o) olhos.set(r, o = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { o.unobserve(x.target); carrega(x.target); } }, { root: r, rootMargin: "360px 0px" })); o.observe(e); }
-export function media(el) { for (const e of $$("[data-m]:not([data-ok])", el)) { e.dataset.ok = ""; e._cheia = false; e.dataset.ver !== undefined ? perto(e) : carrega(e); } }
+let vozes = null; export const setVozes = f => { vozes = f; };
+export function media(el) { if (vozes) for (const e of $$("[data-dur]:not([data-med])", el)) { e.dataset.med = ""; vozes(e); } for (const e of $$("[data-m]:not([data-ok])", el)) { e.dataset.ok = ""; e._cheia = false; e.dataset.ver !== undefined ? perto(e) : carrega(e); } }
 
 // ---------- ações por toque ----------
 const G = {}; export const acts = o => Object.assign(G, o); export const own = (el, o) => { el._acts = { ...el._acts, ...o }; };
@@ -86,17 +87,24 @@ const layers = []; let free = 0, timer = 0, pend = false; const later = [];
 history.replaceState({ n: 0 }, "");
 function open(l) { layers.push(l); const n = layers.length; if (free) { free--; history.replaceState({ n }, ""); } else if (pend) later.push(() => history.pushState({ n }, "")); else history.pushState({ n }, ""); return l; }
 export const layer = l => open(l);
-export function close(l) { const i = l ? layers.indexOf(l) : layers.length - 1; if (i < 0) return; const out = layers.splice(i); out.reverse().forEach(x => x.hide()); free += out.length; clearTimeout(timer); timer = setTimeout(() => { if (free) { const k = free; free = 0; pend = true; history.go(-k); } }, 0); settle(); }
-addEventListener("popstate", e => { pend = false; if (later.length) { later.splice(0).forEach(f => f()); return; } const n = e.state?.n || 0; if (layers.length > n && !e.state?.x) { while (layers.length > n) { const l = layers.at(-1); if (l.guard && !l.guard()) { history.pushState({ n: layers.length }, ""); return; } layers.pop().hide(); } settle(); } });
-export const back = () => { if (layers.length) close(layers.at(-1)); }; export const closeAll = () => { if (layers.length) close(layers[0]); };
+const devolve = k => { free += k; clearTimeout(timer); timer = setTimeout(() => { if (free) { const n = free; free = 0; pend = true; history.go(-n); } }, 0); };
+export function close(l) { const i = l ? layers.indexOf(l) : layers.length - 1; if (i < 0) return; const out = layers.splice(i); out.reverse().forEach(x => x.hide()); devolve(out.length); settle(); }
+// tira só esta camada e deixa as de cima abertas
+export function solta(l) { const i = layers.indexOf(l); if (i < 0) return; layers.splice(i, 1); l.hide?.(); devolve(1); settle(); }
+// voltar em qualquer outra aba leva ao início antes de sair do aplicativo
+let naAba = false, sozinho = false, bt = 0; const ajusta = () => { clearTimeout(bt); bt = setTimeout(() => { if (layers.length || free || pend || !S.tab) return; const quer = S.tab !== "inicio"; if (quer === naAba) return; naAba = quer; if (quer) history.pushState({ n: 0, aba: 1 }, ""); else { sozinho = pend = true; history.back(); } }, 120); };
+// voltar (gesto, botão, Esc, X, tocar fora ou arrastar) pergunta antes de jogar fora o que ficou por terminar
+let perguntando = false; export const sai = async l => { if (!l) return; if (!l.sujo?.()) return close(l); if (perguntando) return; perguntando = true; try { if (await ask({ title: l.perde || "Descartar?", ok: "Descartar", red: true })) close(l); } finally { perguntando = false; } };
+addEventListener("popstate", e => { pend = false; if (sozinho || later.length) { sozinho = false; later.splice(0).forEach(f => f()); return; } const n = e.state?.n || 0; if (!layers.length && naAba && e.state && !n && !e.state.aba) { naAba = false; openTab("inicio"); return; } if (layers.length > n && !e.state?.x) { while (layers.length > n) { const l = layers.at(-1), preso = l.guard && !l.guard(); if (preso || l.sujo?.()) { history.pushState({ n: layers.length }, ""); if (!preso) sai(l); return; } layers.pop().hide(); } settle(); } ajusta(); });
+export const back = () => { if (layers.length) sai(layers.at(-1)); }; export const closeAll = () => { if (layers.length) close(layers[0]); };
 export const top = () => layers.at(-1);
 const screens = () => layers.filter(l => l.kind === "screen"); export const telas = () => screens();
-function settle() { const s = screens(); document.body.classList.toggle("deep", s.length > 0); document.body.classList.toggle("dark-top", Boolean(s.at(-1)?.dark)); s.forEach((l, i) => l.el.classList.toggle("under", i < s.length - 1)); $("#tabs")?.classList.toggle("under", s.length > 0 && !wide()); layers.filter(l => l.kind === "screen").at(-1)?.show?.(); if (!s.length) tabs[S.tab]?.show?.(); }
+function settle() { const s = screens(); document.body.classList.toggle("deep", s.length > 0); document.body.classList.toggle("dark-top", Boolean(s.at(-1)?.dark)); s.forEach((l, i) => l.el.classList.toggle("under", i < s.length - 1)); $("#tabs")?.classList.toggle("under", s.length > 0 && !wide()); layers.filter(l => l.kind === "screen").at(-1)?.show?.(); if (!s.length) tabs[S.tab]?.show?.(); ajusta(); }
 const V = {}; export const view = (n, f, o = {}) => { V[n] = { f, o }; };
 export function go(n, p = {}, opt = {}) {
   const { f, o } = V[n], el = node(`<section class="screen ${o.cls || ""}" data-view="${n}"></section>`), l = { kind: "screen", el, dark: o.dark, name: n, p, offs: [] };
   const ctx = context(l); l.hide = () => { l.offs.forEach(x => x()); const a = !calm && el.animate(o.up ? [{ transform: "none" }, { transform: "translateY(100%)" }] : o.fade ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: `translateX(${l.dx || 0}px)` }, { transform: "translateX(100%)" }], { duration: o.fade ? 180 : 360, easing: EASE, fill: "forwards" }); if (a) a.finished.finally(() => el.remove()); else el.remove(); };
-  $(layers.at(-1)?.kind === "sheet" && o.cls === "viewer" ? "#over" : "#stack").append(el); const r = f(el, p, ctx); if (r?.show) l.show = r.show; if (r?.guard) l.guard = r.guard; open(l);
+  $(layers.at(-1)?.kind === "sheet" && o.cls === "viewer" ? "#over" : "#stack").append(el); const r = f(el, p, ctx); if (r?.show) l.show = r.show; if (r?.guard) l.guard = r.guard; if (r?.sujo) l.sujo = r.sujo; open(l);
   if (!calm && !opt.still) el.animate(o.up ? [{ transform: "translateY(100%)" }, { transform: "none" }] : o.fade ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateX(100%)" }, { transform: "none" }], { duration: o.fade ? 200 : 420, easing: EASE });
   settle(); if (!o.up && !o.fade) edge(l); return l;
 }
@@ -105,7 +113,7 @@ function edge(l) { // arrastar da borda para voltar
   const el = l.el; let x0 = null, w = 1; const under = () => screens().length > 1 ? screens().at(-2).el : $("#tabs");
   el.addEventListener("pointerdown", e => { if (e.clientX - el.getBoundingClientRect().left < 22 && e.pointerType !== "mouse") { x0 = e.clientX; w = el.offsetWidth; el.setPointerCapture(e.pointerId); } });
   el.addEventListener("pointermove", e => { if (x0 === null) return; l.dx = Math.max(0, e.clientX - x0); el.style.transform = `translateX(${l.dx}px)`; const u = under(); if (u) { u.style.transition = "none"; u.style.transform = `translateX(${-24 * (1 - l.dx / w)}%)`; } });
-  const end = e => { if (x0 === null) return; const v = l.dx || 0; x0 = null; const u = under(); if (u) { u.style.transition = ""; u.style.transform = ""; } el.style.transform = ""; if (v > w * .33) close(l); else { if (v) el.animate([{ transform: `translateX(${v}px)` }, { transform: "none" }], { duration: 260, easing: EASE }); l.dx = 0; } };
+  const end = e => { if (x0 === null) return; const v = l.dx || 0; x0 = null; const u = under(); if (u) { u.style.transition = ""; u.style.transform = ""; } el.style.transform = ""; if (v > w * .33 && !l.sujo?.()) close(l); else { if (v > w * .33) sai(l); if (v) el.animate([{ transform: `translateX(${v}px)` }, { transform: "none" }], { duration: 260, easing: EASE }); l.dx = 0; } };
   el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
 }
 
@@ -118,7 +126,7 @@ export function openTab(n) {
   if (first) { const el = node(`<section class="tab" data-view="${n}"></section>`), l = { kind: "tab", el, name: n, offs: [] }; tabs[n] = l; $("#tabs").append(el); const r = V["tab:" + n](el, context(l)); if (r?.show) { const w = l.show; l.show = () => { w?.(); r.show(); }; } if (r?.hide) l.leave = r.hide; }
   if (old && old !== tabs[n]) { old.leave?.(); old.el.hidden = true; } const t = tabs[n]; t.el.hidden = false; if (!first) t.show?.();
   if (!calm) t.el.animate([{ opacity: 0, transform: "scale(.985)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
-  $$("[data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === n))); dispatchEvent(new CustomEvent("looply:tab", { detail: n }));
+  $$("[data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === n))); dispatchEvent(new CustomEvent("looply:tab", { detail: n })); ajusta();
 }
 export const resetTabs = () => { for (const k in tabs) { tabs[k].offs.forEach(f => f()); tabs[k].el.remove(); delete tabs[k]; } };
 
@@ -130,14 +138,14 @@ let ct = 0; addEventListener("looply:mudou", () => { clearTimeout(ct); ct = setT
 // ---------- folha inferior ----------
 export function sheet(content, o = {}) {
   const wrap = node(`<div class="veil ${o.cls || ""}"><div class="sheet ${o.full ? "full" : ""}" role="dialog" aria-modal="true"><div class="grab"><i></i></div>${o.title !== undefined ? `<header class="sheet-h"><h2>${esc(o.title)}</h2>${o.done ? `<button class="pill" data-a="sheet-done">${esc(o.done)}</button>` : `<button class="round sm" data-a="sheet-x" aria-label="Fechar">${ic("xmark")}</button>`}</header>` : ""}<div class="sheet-b scroll"></div></div></div>`);
-  const box = $(".sheet", wrap), body = $(".sheet-b", wrap), l = { kind: "sheet", el: wrap, body, offs: [] };
-  l.paint = v => paint(body, typeof v === "function" ? v() : v); l.close = () => close(l); own(wrap, { "sheet-x": () => close(l), "sheet-done": () => o.onDone ? o.onDone(l) : close(l), ...(o.acts || {}) });
+  const box = $(".sheet", wrap), body = $(".sheet-b", wrap), l = { kind: "sheet", el: wrap, body, offs: [], sujo: o.sujo };
+  l.paint = v => paint(body, typeof v === "function" ? v() : v); l.close = () => close(l); own(wrap, { "sheet-x": () => sai(l), "sheet-done": () => o.onDone ? o.onDone(l) : close(l), ...(o.acts || {}) });
   l.hide = () => { l.offs.forEach(f => f()); o.onClose?.(); wrap.style.pointerEvents = "none"; if (calm) return wrap.remove(); wrap.animate([{ backgroundColor: getComputedStyle(wrap).backgroundColor }, { backgroundColor: "transparent" }], { duration: 260, fill: "forwards" }); box.animate([{ transform: getComputedStyle(box).transform === "none" ? "translateY(0)" : getComputedStyle(box).transform }, { transform: wide() ? "translateY(30px) scale(.97)" : "translateY(105%)", opacity: wide() ? 0 : 1 }], { duration: 300, easing: EASE, fill: "forwards" }).finished.finally(() => wrap.remove()); };
-  $("#over").append(wrap); if (content) l.paint(content); open(l); wrap.addEventListener("click", e => { if (e.target === wrap) close(l); });
+  $("#over").append(wrap); if (content) l.paint(content); open(l); wrap.addEventListener("click", e => { if (e.target === wrap) sai(l); });
   if (!calm) { wrap.animate([{ backgroundColor: "transparent" }, {}], { duration: 260 }); box.animate([{ transform: wide() ? "translateY(30px) scale(.97)" : "translateY(100%)", opacity: wide() ? 0 : 1 }, { transform: "none", opacity: 1 }], { duration: 420, easing: EASE }); }
   let y0 = null, d = 0, t0 = 0; box.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && !e.target.closest(".grab")) return; if (e.target.closest(".grab,.sheet-h") && !e.target.closest("button")) { y0 = e.clientY; t0 = Date.now(); box.setPointerCapture(e.pointerId); } });
   box.addEventListener("pointermove", e => { if (y0 === null) return; d = Math.max(0, e.clientY - y0); box.style.transform = `translateY(${d}px)`; });
-  const end = () => { if (y0 === null) return; y0 = null; if (d > 110 || d / Math.max(1, Date.now() - t0) > .6 && d > 30) close(l); else { box.style.transform = ""; if (d) box.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 260, easing: EASE }); } d = 0; }; box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  const end = () => { if (y0 === null) return; y0 = null; const larga = d > 110 || d / Math.max(1, Date.now() - t0) > .6 && d > 30; if (larga && !l.sujo?.()) close(l); else { if (larga) sai(l); box.style.transform = ""; if (d) box.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 260, easing: EASE }); } d = 0; }; box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
   return l;
 }
 

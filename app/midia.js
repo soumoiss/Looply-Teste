@@ -1,5 +1,5 @@
 // Fotos e vídeos: tocar ao aparecer, visualizador com zoom e gestos, compartilhamento e download.
-import { $, $$, h, ic, paint, media, link, view, go, acts, own, node, calm, EASE, SPRING, clamp, buzz, toast, mmss, close, wide } from "./core.js";
+import { $, $$, h, ic, paint, media, link, view, go, acts, own, node, calm, EASE, SPRING, clamp, buzz, toast, mmss, close, wide, run, oops, setVozes } from "./core.js";
 
 // ---------- vídeos tocam só quando aparecem ----------
 let sound = false; const seen = new WeakSet();
@@ -70,4 +70,25 @@ export function carousels(el) { el.addEventListener("scroll", e => { const c = e
 // ---------- barra de som para mensagens de voz ----------
 let playingNow = null; export const wave = (id, n = 34) => { let s = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return Array.from({ length: n }, () => { s = (s * 1103515245 + 12345) >>> 0; return .22 + (s % 1000) / 1000 * .78; }); };
 export const voz = (m, id, dur = 0) => h`<div class="voice" data-keep="${id}" data-dur="${m}"><button type="button" data-a="voice:${m}" aria-label="Ouvir">${ic("play_fill", "pl")}${ic("pause_fill", "pa")}</button><span class="wv">${wave(id).map((v, i, a) => h`<i style="--h:${v};--i:${i / a.length}"></i>`)}</span><time>${mmss(dur)}</time><button type="button" class="rt" data-a="voice-rate" aria-label="Velocidade">1×</button></div>`;
-acts({ async voice(m, b) { const box = b.closest(".voice"); let a = box._a; if (!a) { a = box._a = new Audio(await link(m)); a.addEventListener("timeupdate", () => { box.style.setProperty("--p", a.currentTime / (a.duration || 1)); const t = $("time", box); if (t) t.textContent = mmss(a.paused ? a.duration : a.currentTime); }); for (const n of ["pause", "ended", "play"]) a.addEventListener(n, () => { box.classList.toggle("on", !a.paused && !a.ended); if (a.ended) box.style.setProperty("--p", 0); }); } if (a.paused) { playingNow?.pause(); playingNow = a; await a.play(); } else a.pause(); }, "voice-rate"(v, b) { const box = b.closest(".voice"), a = box._a; const r = { 1: 1.5, 1.5: 2, 2: 1 }[Number(b.dataset.r || 1)]; b.dataset.r = r; b.textContent = String(r).replace(".", ",") + "×"; if (a) a.playbackRate = r; } });
+// a onda e a duração saem do próprio áudio
+const ondas = new Map(); export function analisa(m) {
+  if (!ondas.has(m)) { const p = (async () => { const b = await (await fetch(await link(m))).arrayBuffer(); if (b.byteLength > 8e6) throw Error("grande"); const x = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(b), d = x.getChannelData(0), n = 34, q = Math.max(1, Math.floor(d.length / n)), l = []; for (let k = 0; k < n; k++) { let v = 0, c = 0; for (let j = k * q; j < Math.min(d.length, (k + 1) * q); j += 6) { v += d[j] * d[j]; c++; } l.push(Math.sqrt(v / Math.max(1, c))); } const mx = Math.max(...l, .004); return { dur: x.duration, l: l.map(v => Math.max(.1, Math.pow(v / mx, .7))) }; })(); ondas.set(m, p); p.catch(() => ondas.delete(m)); }
+  return ondas.get(m);
+}
+setVozes(e => { const m = e.dataset.dur; if (m) analisa(m).then(r => { $$(".wv i", e).forEach((x, k) => x.style.setProperty("--h", r.l[k])); e._dur = r.dur; if (!e._a || e._a.paused && !e._a.currentTime) $("time", e).textContent = mmss(r.dur); }).catch(() => {}); });
+let ritmo = 1; const rotulo = () => String(ritmo).replace(".", ",") + "×";
+const voz_ = (box, m) => box._ap ||= (async () => {
+  const a = box._a = new Audio(await link(m)), t = $("time", box), total = () => isFinite(a.duration) && a.duration ? a.duration : box._dur || 0; let raf = 0;
+  const anda = () => { box.style.setProperty("--p", a.currentTime / (total() || 1)); t.textContent = mmss(a.currentTime || !a.paused ? a.currentTime : total()); if (!a.paused) raf = requestAnimationFrame(anda); }; box._anda = anda;
+  for (const n of ["pause", "play"]) a.addEventListener(n, () => { box.classList.toggle("on", !a.paused); cancelAnimationFrame(raf); if (!a.ended) anda(); });
+  a.addEventListener("ended", () => { box.classList.remove("on"); a.currentTime = 0; box.style.setProperty("--p", 0); t.textContent = mmss(total()); proxima(box); }); return a;
+})().catch(e => { box._ap = null; throw e; });
+// terminou uma mensagem de voz: a próxima em seguida toca sozinha
+const proxima = box => { let n = box.closest(".m")?.nextElementSibling; while (n?.classList.contains("dy")) n = n.nextElementSibling; const b = n?.querySelector(".voice>button"); if (b) run(b.dataset.a, b); };
+acts({ async voice(m, b) { const box = b.closest(".voice"), a = await voz_(box, m); if (!a.paused) return a.pause(); if (playingNow && playingNow !== a) playingNow.pause(); playingNow = a; a.playbackRate = ritmo; $(".rt", box).textContent = rotulo(); await a.play(); }, "voice-rate"(v, b) { ritmo = { 1: 1.5, 1.5: 2, 2: 1 }[ritmo]; $$(".voice .rt").forEach(x => { x.textContent = rotulo(); }); if (playingNow) playingNow.playbackRate = ritmo; buzz(5); } });
+// arrastar na onda procura o ponto
+document.addEventListener("pointerdown", e => {
+  const w = e.target.closest?.(".voice .wv"); if (!w || e.button) return; e.stopPropagation(); const box = w.closest(".voice"), r = w.getBoundingClientRect(); let a = null, px = e.clientX;
+  const vai = () => { const d = a && (isFinite(a.duration) && a.duration ? a.duration : box._dur); if (d) { a.currentTime = clamp((px - r.left) / r.width, 0, .995) * d; box._anda(); } }, mov = x => { x.preventDefault(); px = x.clientX; vai(); }, fim = () => { removeEventListener("pointermove", mov); removeEventListener("pointerup", fim); removeEventListener("pointercancel", fim); };
+  addEventListener("pointermove", mov, { passive: false }); addEventListener("pointerup", fim); addEventListener("pointercancel", fim); voz_(box, $("[data-a^='voice:']", box).dataset.a.slice(6)).then(x => { a = x; if (a.readyState) vai(); else a.addEventListener("loadedmetadata", vai, { once: true }); }).catch(oops);
+}, true);

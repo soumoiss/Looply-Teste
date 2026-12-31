@@ -18,6 +18,8 @@ export const pacotes = () => { const m = new Map(); for (const x of cat || []) {
 export function daAba(a) { const l = cat || []; if (a === "rec") return lembrar("figs").map(id => l.find(x => x.id === id)).filter(Boolean); if (a === "fav") return l.filter(x => fav.has(x.id)); if (a === "tudo") return l; return pacotes().find(p => p[0] === a)?.[1] || []; }
 export const procura = q => { const p = fold(q).split(/\s+/).filter(Boolean); return (cat || []).filter(x => { const t = fold(x.title + " " + (x.source_name || "")); return p.every(w => t.includes(w)); }); };
 export const celula = x => h`<div class="fg" data-k="${x.id}"><button data-a="fig:${x.id}" data-l="opc:${x.id}" aria-label="${x.title}"><img alt="" decoding="async" data-ver data-m="${stickerPath(x)}#mini"></button><button class="fg-f ${fav.has(x.id) ? "on" : ""}" data-a="fav:${x.id}" aria-label="${fav.has(x.id) ? "Tirar dos favoritos" : "Favoritar"}">${ic(fav.has(x.id) ? "star_fill" : "star")}</button></div>`;
+// em "Todas", as últimas usadas vêm primeiro e o resto continua logo abaixo
+export const grade = (a, l) => { const r = a === "tudo" ? daAba("rec").slice(0, 8) : []; return h`${r.length ? h`<h4 class="fg-t" data-k="t1">Recentes</h4><div class="fg-g" data-k="g1">${r.map(celula)}</div><h4 class="fg-t" data-k="t2">Todas</h4>` : ""}<div class="fg-g" data-k="g2">${l.map(celula)}</div>`; };
 export const abas = (a, extra = "") => h`<div class="fg-a">${[["rec", "clock"], ["fav", "star"], ["tudo", "square_grid_2x2"]].map(([k, i]) => h`<button data-a="aba:${k}" class="${a === k ? "on" : ""}" aria-label="${{ rec: "Recentes", fav: "Favoritas", tudo: "Todas" }[k]}">${ic(i)}</button>`)}${pacotes().map(([n, l]) => h`<button data-a="aba:${n}" class="${a === n ? "on" : ""}" aria-label="${n}"><img alt="" decoding="async" data-m="${stickerPath(l[0])}#mini"></button>`)}${extra}</div>`;
 export const acoesFig = redesenha => ({
   fav: async (id, b) => { buzz(8); const p = favoritar(id); redesenha(); await p; },
@@ -30,7 +32,7 @@ let E = null; export const emojis = async () => E ||= Object.entries((await impo
 const TIPOS = [["mencao", "at", "Mencionar", "#2f45e8"], ["lugar", "location_fill", "Lugar", "#34a853"], ["musica", "music_note_2", "Música", "#ff2d55"], ["hora", "clock_fill", "Hora", "#1c1c1e"], ["pergunta", "question", "Pergunta", "#ff9500"], ["enquete", "chart_bar_alt_fill", "Enquete", "#af52de"], ["conta", "hourglass", "Contagem", "#00a7c4"], ["link", "link", "Link", "#0a84ff"], ["foto", "photo_fill", "Foto", "#5e5ce6"]];
 let ultima = "";
 export function bandeja(o) {
-  let q = "", a = ultima || (lembrar("figs").length ? "rec" : "tudo"), lista = null; const T = TIPOS.filter(t => !o.sem?.includes(t[0]));
+  let q = "", a = ultima && ultima !== "rec" ? ultima : "tudo", lista = null; const T = TIPOS.filter(t => !o.sem?.includes(t[0]));
   const fecha = f => { s.close(); f(); };
   const s = sheet("", { full: true, title: "Figurinhas", cls: "bdj escuro", acts: { ...acoesFig(x => { if (x?.id) { a = ultima = "Minhas"; if (!pacotes().some(p => p[0] === a)) a = x.source_name || "tudo"; } d(); }),
     q: (v, i) => { q = i.value; d(); $(".bd-s", s.body)?.scrollTo(0, 0); }, aba: v => { a = ultima = v; buzz(5); d(); $(".bd-s", s.body)?.scrollTo(0, 0); }, tipo: t => fecha(() => o.tipo(t)), fig: id => { const x = cat.find(y => y.id === id); lembrar("figs", id); buzz(8); fecha(() => o.usa({ t: "fig", m: stickerPath(x) })); }, emo: e => { lembrar("emojis", e); buzz(6); fecha(() => o.usa({ t: "emoji", v: e })); } } });
@@ -40,7 +42,7 @@ export function bandeja(o) {
     s.paint(h`<div class="mu-b"><label class="search">${ic("search")}<input type="search" placeholder="Buscar" data-i="q" aria-label="Buscar figurinhas"></label><button class="round" data-a="criar" aria-label="Criar figurinha">${ic("plus")}</button></div>
       <div class="bd-s" data-rola>${tp.length ? h`<div class="bd-t">${tp.map(([k, i, t, c]) => h`<button data-a="tipo:${k}" style="--c:${c}">${ic(i)}<b>${t}</b></button>`)}</div>` : ""}
       ${q.trim() ? "" : abas(a, h`<button data-a="aba:emoji" class="${a === "emoji" ? "on" : ""}" aria-label="Emojis">${ic("smiley")}</button>`)}
-      ${!cat ? h`<div class="spin"></div>` : l.length ? h`<div class="fg-g">${l.map(celula)}</div>` : ""}${em?.length ? h`<div class="bd-e">${em.map(([e, n]) => h`<button data-a="emo:${e}" aria-label="${n}">${e}</button>`)}</div>` : ""}
+      ${!cat ? h`<div class="spin"></div>` : l.length ? achou ? h`<div class="fg-g" data-k="g2">${l.map(celula)}</div>` : grade(a, l) : ""}${em?.length ? h`<div class="bd-e">${em.map(([e, n]) => h`<button data-a="emo:${e}" aria-label="${n}">${e}</button>`)}</div>` : ""}
       ${cat && !l.length && !em?.length && !tp.length ? empty("search", "Nada encontrado") : cat && !l.length && !q.trim() && a !== "emoji" ? empty(a === "fav" ? "star" : "clock", a === "fav" ? "Nenhuma favorita" : "Nenhuma recente") : ""}</div>`);
   };
   d(); Promise.all([catalog(), emojis().catch(() => {})]).then(() => { if (a !== "emoji" && !daAba(a).length) a = "tudo"; d(); $(".bd-s", s.body)?.addEventListener("scroll", e => { const c = e.target; if (a === "emoji" && c.scrollTop + c.clientHeight > c.scrollHeight - 300) { lista = (lista || 220) + 220; d(); } }, { passive: true }); }).catch(() => toast("Sem conexão", "exclamationmark_triangle")); return s;

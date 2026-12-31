@@ -1,6 +1,6 @@
 // Estúdio do Why Now: texto, figurinhas, desenho, filtros, música, recorte e publicação.
 // A foto e o vídeo ficam intactos, na proporção em que foram feitos; tudo o que se põe por cima vai numa cena separada.
-import { S, $, $$, h, ic, raw, view, go, paint, own, sheet, menu, ask, toast, avatar, person, nameOf, pick, close, closeAll, node, clamp, calm, EASE, SPRING, buzz, wait, changed, mmss, uid, telas, link, empty, media } from "./core.js";
+import { S, $, $$, h, ic, raw, view, go, paint, own, sheet, menu, ask, toast, avatar, person, nameOf, pick, close, closeAll, sai, node, clamp, calm, EASE, SPRING, buzz, wait, changed, mmss, uid, telas, link, empty, media } from "./core.js";
 import { rpc, upload, newId, EXT, get } from "./api.js";
 import { ICONS } from "./icones.js";
 import { pickPeople, everyone } from "./pessoas.js";
@@ -244,7 +244,7 @@ view("editor", (el, { blob, kind, to, only, song, dura, fundo, texto: jaTexto, i
     const f = node(`<footer class="dst-f"><button class="btn wide" data-a="vai">Compartilhar</button></footer>`); $(".sheet", s.el).append(f); d(); get("conversations", { select: "id,kind,subject", kind: "eq.group" }).then(l => { salas = l.map(x => ({ id: x.id, g: true, n: x.subject || "Grupo" })); d(); }).catch(() => {});
   };
 
-  own(el, { x: async () => { if (modo) return fechaModo(); if (sujo() && !await ask({ title: "Descartar?", ok: "Descartar", red: true })) return; close(ctx.layer); }, desfaz: volta, refaz, previa, texto: () => texto(), figuras, desenhar, filtros, musica, cortar, porque,
+  own(el, { x: () => modo ? fechaModo() : sai(ctx.layer), desfaz: volta, refaz, previa, texto: () => texto(), figuras, desenhar, filtros, musica, cortar, porque,
     som: () => { C.som = C.som ? 0 : 1; m0.muted = !C.som; buzz(6); ferramentas(); }, fundo: () => { fundo = (fundo + 1) % FUNDOS_TEXTO; buzz(6); fundoTexto(fundo).then(b => { orig = b; troca(b); }); },
     rosto: () => { go("camera", { foto: { blob: orig, pronto: troca } }); }, recortar: async () => { const f = await cropSheet(blob, { size: MAX, escuro: true }); if (f) { orig = f; troca(f); } },
     "i-edita": () => sel && EDITA[sel.t]?.(sel), "i-estilo": () => sel && estilo(sel), "i-copia": () => { if (!sel) return; const { id, ...r } = sel; add({ ...r, x: clamp(sel.x + 40, 0, LARG), y: clamp(sel.y + 40, 0, RH) }); }, "i-frente": () => { if (!sel) return; marco(); const i = sel, n = palco.no.get(i.id); C.itens = [...C.itens.filter(x => x !== i), i]; palco.itens = C.itens; if (n) palco.el.append(n); buzz(6); }, "i-fora": () => { if (sel) { buzz(14); tira(sel); } },
@@ -253,5 +253,5 @@ view("editor", (el, { blob, kind, to, only, song, dura, fundo, texto: jaTexto, i
     pub: () => publica("public"), prox: async () => { let l = proximos(); if (!l.length) l = await meusProximos(); if (l.length) publica("selected", l); }, destino,
     send: async () => { const f = await ocupa(exporta); if (!f) return; const { sendMedia } = await import("./sala.js"); await sendMedia(to, nomeia(f)); const c = telas().find(x => x.name === "camera"); close(c || ctx.layer); }, use: async () => { const f = await ocupa(exporta); if (!f) return; const c = telas().find(x => x.name === "camera"); close(c || ctx.layer); only(f); } });
   const rs = () => { palco.ajusta(); enquadra(); }; addEventListener("resize", rs); ctx.off(() => removeEventListener("resize", rs)); veste();
-  return { show: () => { if (!foto) m0.play().catch(() => {}); if (C.musica && modo !== "previa" && trilha.el.paused) tocaMus(); }, guard: () => { if (modo) { fechaModo(); return false; } return true; } };
+  return { show: () => { if (!foto) m0.play().catch(() => {}); if (C.musica && modo !== "previa" && trilha.el.paused) tocaMus(); }, guard: () => { if (ocupado) return false; if (modo) { fechaModo(); return false; } return true; }, sujo: () => !modo && !ocupado && sujo() };
 }, { fade: true, dark: true, cls: "camera editor" });
