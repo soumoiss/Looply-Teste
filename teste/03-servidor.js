@@ -26,7 +26,7 @@
     const atual = T.ler("versao");
     if (!banco || atual !== versao) {
       let lido = null; try { lido = JSON.parse(T.ler("banco")); } catch {}
-      if (lido?.profiles && lido.v === T.VERSAO) { banco = lido; versao = atual; } else if (!banco) semear();
+      if (lido?.profiles && lido.v === T.VERSAO) { const novo = !banco; banco = lido; versao = atual; if (novo && T.renovar(banco)) { suja = true; gravar(); } } else if (!banco) { banco = lido?.profiles ? T.migrar(lido) : null; if (banco) { suja = true; gravar(); } else semear(); }
     }
     return banco;
   };
@@ -90,19 +90,19 @@
     looply_admin_audit_events: id, looply_admin_word_filter: () => ({ ...id(), enabled: true }), looply_admin_push_messages: () => ({ ...id(), recipient_count: 0 }), looply_admin_activity_notifications: () => ({ ...id(), read_at: null }),
     looply_admin_letter_access_log: id, looply_admin_login_attempts: () => ({ ...id(), outcome: "failed_client_report" }), chat_conversation_reports: () => ({ ...id(), resolution: "open", reviewed_at: null, reviewed_by: null })
   };
-  for (const n of ["post_likes","comment_likes","post_saves","post_recipients","follows","story_likes","story_recipients","chat_message_reactions","sticker_favorites","chat_sticker_messages","conversation_favorites","gallery_media_people","gallery_comment_mentions","community_gallery_media_likes","archive_media_likes","chat_poll_votes","chat_user_blocks","chat_ttt_results"]) PADRAO[n] = () => ({ created_at: agora() });
+  for (const n of ["post_likes","comment_likes","post_saves","post_recipients","follows","story_likes","story_votes","story_recipients","chat_message_reactions","sticker_favorites","chat_sticker_messages","conversation_favorites","gallery_media_people","gallery_comment_mentions","community_gallery_media_likes","archive_media_likes","chat_poll_votes","chat_user_blocks","chat_ttt_results"]) PADRAO[n] = () => ({ created_at: agora() });
   PADRAO.gallery_media_pins = () => ({ pinned_at: agora() });
   PADRAO.post_reactions = () => ({ created_at: agora(), updated_at: agora() });
   const galeria = f => ["gallery_album_items","gallery_media_people","gallery_media_descriptions","gallery_media_adjustments","gallery_media_pins","gallery_private_items"].map(n => [n, "media_id", f]);
   const FILHAS = {
     posts: ["post_media","post_mentions","comments","post_likes","post_reactions","post_saves","post_recipients"].map(n => [n, "post_id"]), comments: [["comment_media","comment_id"],["comment_likes","comment_id"],["comments","parent_comment_id"]],
-    stories: ["story_media","story_views","story_likes","story_recipients","story_mentions","story_replies"].map(n => [n, "story_id"]),
+    stories: ["story_media","story_views","story_likes","story_recipients","story_mentions","story_replies","story_votes"].map(n => [n, "story_id"]),
     chat_messages: ["chat_media","chat_message_reactions","chat_notifications","chat_poll_votes","chat_message_flags","chat_message_hidden","chat_sticker_messages"].map(n => [n, "message_id"]),
     conversations: ["chat_messages","conversation_participants","chat_notifications"].map(n => [n, "conversation_id"]), gallery_albums: [["gallery_album_items","album_id"]],
     community_gallery_media: [["community_gallery_comments","media_id"],["community_gallery_media_likes","media_id"],["gallery_media_viewers","media_id"],...galeria("community")], archive_media: [["archive_media_comments","media_id"],["archive_media_likes","media_id"],...galeria("archive")],
     music_dedications: [["music_comments","dedication_id"]]
   };
-  const UNICO = { post_likes: "post_id,user_id", comment_likes: "comment_id,user_id", story_likes: "story_id,user_id", story_views: "story_id,viewer_id", chat_message_reactions: "message_id,user_id", sticker_favorites: "user_id,sticker_id",
+  const UNICO = { post_likes: "post_id,user_id", comment_likes: "comment_id,user_id", story_likes: "story_id,user_id", story_votes: "story_id,user_id", story_views: "story_id,viewer_id", chat_message_reactions: "message_id,user_id", sticker_favorites: "user_id,sticker_id",
     archived_card_reads: "card_id,user_id", global_announcement_reads: "announcement_id,user_id", conversation_favorites: "user_id,conversation_id", conversation_nicknames: "user_id,conversation_id", chat_ultra_preferences: "user_id,conversation_id",
     community_gallery_media_likes: "media_id,user_id", archive_media_likes: "media_id,user_id", gallery_album_items: "album_id,source,media_id", gallery_private_items: "user_id,source,media_id", gallery_media_people: "source,media_id,person_id",
     gallery_media_descriptions: "user_id,source,media_id", gallery_media_adjustments: "source,media_id", gallery_media_pins: "source,media_id", gallery_media_viewers: "media_id,user_id", looply_letter_ui_state: "user_id,letter_kind,letter_id",
@@ -151,7 +151,7 @@
   const oculto = (tipo, alvo) => db.looply_content_moderation.some(m => m.content_type === tipo && m.content_id === alvo);
   const veAudiencia = (l, tabela, coluna) => l.author_id === uid || l.visibility === "public" || (l.visibility === "selected" && db[tabela].some(r => r[coluna] === l.id && r.recipient_id === uid));
   const vePost = alvo => { const p = db.posts.find(x => x.id === alvo); return Boolean(uid && p && !oculto("post", p.id) && veAudiencia(p, "post_recipients", "post_id")); };
-  const veStory = alvo => { const s = db.stories.find(x => x.id === alvo); return Boolean(uid && s && s.expires_at > agora() && !oculto("story", s.id) && veAudiencia(s, "story_recipients", "story_id")); };
+  const veStory = alvo => { const s = db.stories.find(x => x.id === alvo); return Boolean(uid && s && (s.expires_at > agora() || s.author_id === uid) && !oculto("story", s.id) && veAudiencia(s, "story_recipients", "story_id")); };
   const veMensagem = m => participa(m.conversation_id) && !(m.expires_at && m.expires_at <= agora()) && !db.chat_message_hidden.some(h => h.user_id === uid && h.message_id === m.id)
     && !db.chat_ultra_member_state.some(s => s.user_id === uid && s.conversation_id === m.conversation_id && s.cleared_before && m.created_at <= s.cleared_before);
   const veMidia = (fonte, alvo) => { if (!uid) return false; if (fonte === "archive") return db.archive_media.some(m => m.id === alvo && (m.visibility !== "exclusive" || admin()));
@@ -159,7 +159,7 @@
   const meu = coluna => l => l[coluna] === uid;
   const VE = {
     profiles: () => Boolean(uid), posts: l => vePost(l.id), post_media: l => vePost(l.post_id), comments: l => vePost(l.post_id) && !oculto("comment", l.id), comment_media: l => vePost(l.post_id), post_likes: l => vePost(l.post_id), post_reactions: l => vePost(l.post_id), post_saves: meu("user_id"),
-    stories: l => veStory(l.id), story_media: l => veStory(l.story_id), story_likes: l => veStory(l.story_id), story_views: l => l.viewer_id === uid || db.stories.some(s => s.id === l.story_id && s.author_id === uid),
+    stories: l => veStory(l.id), story_media: l => veStory(l.story_id), story_likes: l => veStory(l.story_id), story_votes: l => veStory(l.story_id), story_views: l => l.viewer_id === uid || db.stories.some(s => s.id === l.story_id && s.author_id === uid),
     conversations: l => participa(l.id), conversation_participants: l => participa(l.conversation_id), chat_messages: veMensagem, chat_media: l => { const m = db.chat_messages.find(x => x.id === l.message_id); return Boolean(m && veMensagem(m)); }, group_covers: l => participa(l.conversation_id),
     chat_message_reactions: l => participa(l.conversation_id), chat_sticker_messages: l => participa(l.conversation_id), chat_ttt_results: l => participa(l.conversation_id), chat_notifications: meu("user_id"), notifications: meu("recipient_id"),
     chat_ultra_preferences: meu("user_id"), conversation_nicknames: meu("user_id"), conversation_favorites: meu("user_id"), sticker_favorites: meu("user_id"), sticker_catalog: l => l.is_active !== false && (l.is_shared || l.owner_id === uid) || admin(),
@@ -173,7 +173,7 @@
     global_announcement_reads: l => l.user_id === uid || admin(), looply_admin_activity_notifications: () => admin(), looply_admin_letter_access_log: () => admin(), looply_admin_audit_events: () => admin(), chat_conversation_reports: l => l.reporter_id === uid || admin()
   };
   const ve = (tabela, linha) => Boolean(uid) && (VE[tabela] ? VE[tabela](linha) : true);
-  const DONO = { profiles: "id", posts: "author_id", comments: "author_id", comment_media: "author_id", stories: "author_id", post_likes: "user_id", comment_likes: "user_id", story_likes: "user_id", story_views: "viewer_id", chat_messages: "sender_id", chat_message_reactions: "user_id",
+  const DONO = { profiles: "id", posts: "author_id", comments: "author_id", comment_media: "author_id", stories: "author_id", post_likes: "user_id", comment_likes: "user_id", story_likes: "user_id", story_votes: "user_id", story_views: "viewer_id", chat_messages: "sender_id", chat_message_reactions: "user_id",
     sticker_catalog: "owner_id", sticker_favorites: "user_id", chat_sticker_messages: "sender_id", chat_media: "created_by", admin_music_track_comments: "author_id", community_letters: "sender_id", looply_letter_ui_state: "user_id", archived_card_reads: "user_id", global_announcement_reads: "user_id",
     secret_messages: "recipient_id", music_library: "owner_id", music_dedications: "sender_id", music_comments: "author_id", music_page_comments: "author_id", music_track_comments: "author_id", community_gallery_media: "owner_id", gallery_media_descriptions: "user_id", gallery_media_people: "created_by",
     gallery_private_items: "user_id", gallery_albums: "owner_id", community_gallery_comments: "author_id", archive_media_comments: "author_id", community_gallery_media_likes: "user_id", archive_media_likes: "user_id", conversation_participants: "user_id", conversation_favorites: "user_id", conversation_nicknames: "user_id",
@@ -214,12 +214,12 @@
     comments: c => { const p = db.posts.find(x => x.id === c.post_id), pai = db.comments.find(x => x.id === c.parent_comment_id); avisar(p?.author_id, "comment", c.post_id, c.id, "comentou: " + c.body); if (pai) avisar(pai.author_id, "reply", c.post_id, c.id, "respondeu: " + c.body); T.evento("comentario", c); },
     post_likes: l => { const p = db.posts.find(x => x.id === l.post_id); avisar(p?.author_id, "post_like", l.post_id, l.post_id.slice(0, 24) + l.user_id.slice(24), "curtiu sua publicação."); },
     comment_likes: l => { const c = db.comments.find(x => x.id === l.comment_id); avisar(c?.author_id, "post_like", c?.post_id, l.comment_id.slice(0, 24) + l.user_id.slice(24), "Curtiu seu comentário"); },
-    story_likes: l => { const s = db.stories.find(x => x.id === l.story_id); avisar(s?.author_id, "story_like", l.story_id, l.story_id.slice(0, 24) + l.user_id.slice(24), "curtiu seu Right Now."); },
+    story_likes: l => { const s = db.stories.find(x => x.id === l.story_id); avisar(s?.author_id, "story_like", l.story_id, l.story_id.slice(0, 24) + l.user_id.slice(24), "curtiu seu Why Now."); },
     community_letters: c => { if (c.recipient_id !== c.sender_id) ins("letter_event_notifications", { recipient_id: c.recipient_id, sender_id: c.sender_id, letter_type: "community_letter", letter_id: c.id, event_type: "new_received" }); T.evento("carta", c); },
     music_dedications: d => { avisar(d.recipient_id, "music_dedication", d.id, d.id, "dedicou “" + d.title + "” para você."); }, posts: p => { for (const m of new Set(String(p.body || "").match(/@[A-Za-z0-9_]{3,30}/g) || [])) { const q = db.profiles.find(x => x.username === m.slice(1).toLowerCase()); if (q && q.id !== p.author_id) { ins("post_mentions", { post_id: p.id, person_id: q.id, created_at: agora() }); } } T.evento("post", p); }, stories: s => T.evento("story", s)
   };
   const criar = (tabela, linha) => { const nova = ins(tabela, linha); GATILHO[tabela]?.(nova); return nova; };
-  T.criar = criar;
+  T.criar = criar; T.lerArquivo = async (balde, arq) => T.midiaFixa[arq] ? (await fetchReal(new URL(T.midiaFixa[arq], T.raiz).href)).blob() : pedir((await midia("readonly")).get(balde + "/" + arq));
 
   function tabelaRest(nome, metodo, q, corpo, prefer) {
     if (!uid) erro("JWT required", "PGRST301");
@@ -239,7 +239,7 @@
         if (nome === "conversation_participants" ? !(l.user_id === uid || db.conversations.some(c => c.id === l.conversation_id && c.created_by === uid)) : !manda(nome, l)) negar(`new row violates row-level security policy for table "${nome}"`);
         if (["chat_messages", "chat_media", "chat_message_reactions", "chat_sticker_messages"].includes(nome)) { if (!participa(l.conversation_id)) negar("not a participant"); const sala = db.conversations.find(c => c.id === l.conversation_id); if (nome === "chat_messages" && sala?.kind !== "group" && outros(l.conversation_id).some(o => bloqueio(uid, o))) negar("conversation_blocked"); if (sala?.admin_archived_at) negar("group_archived"); }
         if (nome === "chat_messages") { const ruim = db.looply_admin_word_filter.find(w => w.enabled && String(l.body || "").toLowerCase().includes(w.term.toLowerCase())); if (ruim) erro("message_blocked_by_word_filter"); }
-        if (["comments", "post_likes"].includes(nome) && !vePost(l.post_id)) negar(); if (nome === "story_likes" && !veStory(l.story_id)) negar();
+        if (["comments", "post_likes"].includes(nome) && !vePost(l.post_id)) negar(); if (["story_likes", "story_votes"].includes(nome) && !veStory(l.story_id)) negar();
         const igual = chave.length && chave.every(c => l[c] != null) && db[nome].find(x => chave.every(c => x[c] === l[c]));
         if (igual) { if (!junta) erro("duplicate key value violates unique constraint", "23505"); saida.push(upd(igual, l)); } else saida.push(criar(nome, l));
       }
@@ -426,7 +426,7 @@
     v28_register_app_open: () => { const adm = db.profiles.find(p => admin(p.id)); if (adm && adm.id !== uid && !db.looply_admin_activity_notifications.some(n => n.actor_id === uid && Date.now() - Date.parse(n.created_at) < 60000)) ins("looply_admin_activity_notifications", { admin_id: adm.id, actor_id: uid, kind: "admin_online", resource_id: uuid(), resource_label: "Acessou o aplicativo" }); return true; },
     mark_conversation_read: ({ p_conversation_id: c }) => { if (!participa(c)) return false; let ultima = null; for (const m of db.chat_messages) if (m.conversation_id === c && m.sender_id !== uid) { if (!m.read_at) upd(m, { read_at: agora(), delivered_at: m.delivered_at || agora() }); ultima = m.created_at; } const p = db.conversation_participants.find(x => x.conversation_id === c && x.user_id === uid); if (ultima && p.last_read_at < ultima) upd(p, { last_read_at: ultima }); for (const n of db.chat_notifications) if (n.conversation_id === c && n.user_id === uid && !n.read_at) upd(n, { read_at: agora() }); return true; },
     mark_conversations_delivered: ({ p_conversation_ids: cs = [] }) => { if (cs.length > 50 || !cs.every(c => participa(c))) return false; for (const m of db.chat_messages) if (cs.includes(m.conversation_id) && m.sender_id !== uid && !m.delivered_at) upd(m, { delivered_at: agora() }); return true; },
-    record_story_view: ({ p_story_id: s }) => { const st = db.stories.find(x => x.id === s); if (!st || st.author_id === uid || !veStory(s)) return false; const ja = db.story_views.find(v => v.story_id === s && v.viewer_id === uid); if (ja) upd(ja, { last_viewed_at: agora(), view_count: ja.view_count + 1 }); else ins("story_views", { story_id: s, viewer_id: uid }); avisar(st.author_id, "story_view", s, s.slice(0, 24) + uid.slice(24), "viu seu Right Now."); return true; },
+    record_story_view: ({ p_story_id: s }) => { const st = db.stories.find(x => x.id === s); if (!st || st.author_id === uid || !veStory(s)) return false; const ja = db.story_views.find(v => v.story_id === s && v.viewer_id === uid); if (ja) upd(ja, { last_viewed_at: agora(), view_count: ja.view_count + 1 }); else ins("story_views", { story_id: s, viewer_id: uid }); avisar(st.author_id, "story_view", s, s.slice(0, 24) + uid.slice(24), "viu seu Why Now."); return true; },
     send_story_reply: ({ p_story_id: s, p_body: b }) => { const st = db.stories.find(x => x.id === s), t = String(b || "").trim(); if (!t || t.length > 2000) erro("Invalid story reply length"); if (!st || st.author_id === uid || !veStory(s)) negar("Story not available to this member"); const c = conversar("direct", [st.author_id]), m = criar("chat_messages", { conversation_id: c, sender_id: uid, body: t }); ins("story_replies", { story_id: s, conversation_id: c, message_id: m.id, sender_id: uid }); return { conversation_id: c, message_id: m.id, story_id: s }; },
     set_gallery_media_adjustment: p => { if (!veMidia(p.p_source, p.p_media_id)) negar("Media access required"); trocar("gallery_media_adjustments", { source: p.p_source, media_id: p.p_media_id }, { rotation: p.p_rotation, position_x: p.p_position_x, position_y: p.p_position_y, zoom: p.p_zoom ?? 1, filter: p.p_filter ?? "none", updated_by: uid, updated_at: agora() }); return null; },
     set_gallery_media_permissions: p => { sóAdm(); if (p.p_visibility === "exclusive" && !p.p_viewer_ids?.length) erro("Invalid audience"); del("gallery_media_viewers", v => v.media_id === p.p_media_id); if (p.p_visibility === "exclusive") p.p_viewer_ids.forEach(u => ins("gallery_media_viewers", { media_id: p.p_media_id, user_id: u })); upd(db.community_gallery_media.find(m => m.id === p.p_media_id) || negar(), { visibility: p.p_visibility }); return null; },
@@ -506,7 +506,7 @@
     v5_create_story: p => { if (!["public", "private", "selected"].includes(p.p_visibility)) erro("Invalid visibility"); if (p.p_visibility === "selected" && !p.p_recipient_ids?.length) erro("Invalid story recipients"); const s = criar("stories", { author_id: uid, body: p.p_body, visibility: p.p_visibility }); if (p.p_visibility === "selected") p.p_recipient_ids.forEach(r => ins("story_recipients", { story_id: s.id, recipient_id: r })); return s.id; },
     v5_attach_post_media: p => { if (!db.posts.some(x => x.id === p.p_post_id && x.author_id === uid)) negar("Not authorized"); return ins("post_media", { post_id: p.p_post_id, storage_path: p.p_storage_path, kind: p.p_kind, mime_type: p.p_mime_type, byte_size: p.p_byte_size, alt_text: p.p_alt_text || "" }).id; },
     v5_attach_story_media: p => { if (!db.stories.some(x => x.id === p.p_story_id && x.author_id === uid)) negar("Not authorized"); return ins("story_media", { story_id: p.p_story_id, storage_path: p.p_storage_path, kind: p.p_kind, mime_type: p.p_mime_type, byte_size: p.p_byte_size }).id; },
-    v5_add_story_mentions: ({ p_story_id: s, p_user_ids: us = [] }) => { if (!db.stories.some(x => x.id === s && x.author_id === uid)) negar("Not authorized to mention users on this story"); us.forEach(u => { const m = ins("story_mentions", { story_id: s, mentioned_user_id: u, mentioned_by: uid }); avisar(u, "story_mention", s, m.id, "mencionou você em um Right Now."); }); return us.length; },
+    v5_add_story_mentions: ({ p_story_id: s, p_user_ids: us = [] }) => { if (!db.stories.some(x => x.id === s && x.author_id === uid)) negar("Not authorized to mention users on this story"); us.forEach(u => { const m = ins("story_mentions", { story_id: s, mentioned_user_id: u, mentioned_by: uid }); avisar(u, "story_mention", s, m.id, "mencionou você em um Why Now."); }); return us.length; },
     v6_update_own_music_dedication: ({ p_dedication_id: i, p_note: n }) => { const d = db.music_dedications.find(x => x.id === i && x.sender_id === uid) || negar("Dedication not found or edit denied"); if (n == null || n.length > 1000) erro("Invalid dedication note"); upd(d, { dedication_note: n }); return [{ id: i, dedication_note: n }]; },
     v7_delete_own_music_dedication: ({ p_dedication_id: i }) => { if (!del("music_dedications", x => x.id === i && x.sender_id === uid).length) negar("Only the sender can delete this dedication"); return [{ id: i }]; },
     v23_fcm_pending_incoming_offer: () => null,
@@ -607,7 +607,7 @@
   T.tarefas = {};
   const passo = () => {
     vivo(); const d = carregar(), t = Date.now(), vencidas = (d.tarefas || []).filter(x => x.em <= t);
-    if (vencidas.length) { d.tarefas = d.tarefas.filter(x => x.em > t); suja = true; gravar(); for (const x of vencidas) try { T.tarefas[x.tipo]?.(x.dado); } catch (e) { console.warn("Teste: tarefa", x.tipo, e?.message); } }
+    if (vencidas.length) { d.tarefas = d.tarefas.filter(x => x.em > t); suja = true; gravar(); for (const x of vencidas) try { Promise.resolve(T.tarefas[x.tipo]?.(x.dado)).catch(e => console.warn("Teste: tarefa", x.tipo, e?.message)); } catch (e) { console.warn("Teste: tarefa", x.tipo, e?.message); } }
     for (const s of d.scheduled_letters || []) if (s.status === "scheduled" && Date.parse(s.deliver_at) <= t) T.como(s.sender_id, () => { const c = criar("community_letters", { sender_id: s.sender_id, recipient_id: s.recipient_id, subject: s.subject, body: s.body, is_protected: s.is_protected, password_salt: s.password_salt, password_iv: s.password_iv, password_ciphertext: s.password_ciphertext, password_hint: s.password_hint, scheduled_letter_id: s.id, model_style: s.model_style || {}, attachments: s.attachments || [] }); upd(s, { status: "delivered", delivered_at: agora(), delivered_letter_id: c.id }); ins("scheduled_letter_delivery_events", { id: banco.seq++, scheduled_letter_id: s.id, status: "delivered", created_at: agora() }); });
     for (const s of d.chat_scheduled_messages || []) if (s.status === "scheduled" && Date.parse(s.deliver_at) <= t) T.como(s.requester_id, () => { const m = criar("chat_messages", { conversation_id: s.conversation_id, sender_id: s.requester_id, body: s.body, reply_to: s.reply_to }); upd(s, { status: "sent", sent_at: agora(), sent_message_id: m.id }); });
   };

@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preload" href="app/fontes/cabin.woff" as="font" type="font/woff" crossorigin>
 <script src="app/temas.js"></script>
-<link rel="stylesheet" href="app/ui.css"><link rel="stylesheet" href="app/telas.css">
+<link rel="stylesheet" href="app/ui.css"><link rel="stylesheet" href="app/telas.css"><link rel="stylesheet" href="app/estudio.css">
 <script src="teste/ambiente.js"></script>
-<script type="module" src="app/main.js"></script>
+<script type="module" src="app/main.js" onerror="if(!/[?&]r=/.test(location.search))location.replace('./?r='+Date.now()+location.hash)"></script>
 </head>
 <body>
 <div id="app"><div id="tabs"></div><nav class="dock" id="dock" hidden></nav><div id="stack"></div></div>

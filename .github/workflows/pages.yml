@@ -26,6 +26,15 @@ jobs:
           grep -q 'teste/ambiente.js' dist/index.html
           grep -q 'window.LooplyTeste' dist/a/*/servidor.js
           ! grep -rq 'esm.sh/@neondatabase' dist
+      # Quem está com o site aberto continua usando a versão que carregou: as últimas ficam no ar.
+      - name: Guardar as versões anteriores
+        run: |
+          git fetch -q --depth=1 origin gh-pages || exit 0
+          mkdir -p /tmp/velho && git archive FETCH_HEAD a | tar -x -C /tmp/velho || exit 0
+          NOVA=$(ls dist/a | head -1)
+          { echo "$NOVA"; cat /tmp/velho/a/lista.txt 2>/dev/null || ls /tmp/velho/a; } | awk 'NF && !v[$0]++' | head -12 > /tmp/lista.txt
+          for v in $(cat /tmp/lista.txt); do [ -d "dist/a/$v" ] || cp -r "/tmp/velho/a/$v" dist/a/ 2>/dev/null || true; done
+          cp /tmp/lista.txt dist/a/lista.txt; ls dist/a
       # O site publicado é o ramo gh-pages (só arquivos prontos, sem histórico).
       - name: Enviar para o ramo gh-pages
         env:
