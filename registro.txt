@@ -1,0 +1,23 @@
+rede http://localhost:8080/Looply-Teste/icone/64.png net::ERR_ABORTED
+rede https://videos.pexels.com/video-files/4434242/4434242-hd_1080_1920_24fps.mp4 net::ERR_ABORTED
+rede https://assets.mixkit.co/videos/1164/1164-720.mp4 net::ERR_ABORTED
+rede https://videos.pexels.com/video-files/2499611/2499611-hd_1080_1920_30fps.mp4 net::ERR_ABORTED
+rede https://assets.mixkit.co/videos/1232/1232-720.mp4 net::ERR_ABORTED
+rede https://videos.pexels.com/video-files/4434242/4434242-hd_1080_1920_24fps.mp4 net::ERR_ABORTED
+câmera ["","0.2 s"]
+console INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+efeito 2 Cachorro ["","0.3 s"]
+efeito 3 Gato ["","0.3 s"]
+efeito 5 Olhão ["","0.3 s"]
+efeito 8 2027 ["","0.3 s"]
+efeito 11 Coroa ["","0.3 s"]
+console Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+rede https://videos.pexels.com/video-files/4434242/4434242-hd_1080_1920_24fps.mp4 net::ERR_ABORTED
+rede https://assets.mixkit.co/videos/1232/1232-720.mp4 net::ERR_ABORTED
+rede https://assets.mixkit.co/videos/1164/1164-720.mp4 net::ERR_ABORTED
+rede https://videos.pexels.com/video-files/2499611/2499611-hd_1080_1920_30fps.mp4 net::ERR_ABORTED
+rede https://videos.pexels.com/video-files/4434242/4434242-hd_1080_1920_24fps.mp4 net::ERR_ABORTED
+efeito 2 Cachorro ["","0.8 s"]
+console INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+console INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+foto trocada true
