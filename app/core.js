@@ -73,10 +73,10 @@ history.replaceState({ n: 0 }, "");
 function open(l) { layers.push(l); const n = layers.length; if (free) { free--; history.replaceState({ n }, ""); } else if (pend) later.push(() => history.pushState({ n }, "")); else history.pushState({ n }, ""); return l; }
 export const layer = l => open(l);
 export function close(l) { const i = l ? layers.indexOf(l) : layers.length - 1; if (i < 0) return; const out = layers.splice(i); out.reverse().forEach(x => x.hide()); free += out.length; clearTimeout(timer); timer = setTimeout(() => { if (free) { const k = free; free = 0; pend = true; history.go(-k); } }, 0); settle(); }
-addEventListener("popstate", e => { pend = false; later.splice(0).forEach(f => f()); const n = e.state?.n || 0; if (later.length) return; if (layers.length > n && !e.state?.x) { while (layers.length > n) { const l = layers.at(-1); if (l.guard && !l.guard()) { history.pushState({ n: layers.length }, ""); return; } layers.pop().hide(); } settle(); } });
+addEventListener("popstate", e => { pend = false; if (later.length) { later.splice(0).forEach(f => f()); return; } const n = e.state?.n || 0; if (layers.length > n && !e.state?.x) { while (layers.length > n) { const l = layers.at(-1); if (l.guard && !l.guard()) { history.pushState({ n: layers.length }, ""); return; } layers.pop().hide(); } settle(); } });
 export const back = () => { if (layers.length) close(layers.at(-1)); }; export const closeAll = () => { if (layers.length) close(layers[0]); };
 export const top = () => layers.at(-1);
-const screens = () => layers.filter(l => l.kind === "screen");
+const screens = () => layers.filter(l => l.kind === "screen"); export const telas = () => screens();
 function settle() { const s = screens(); document.body.classList.toggle("deep", s.length > 0); document.body.classList.toggle("dark-top", Boolean(s.at(-1)?.dark)); s.forEach((l, i) => l.el.classList.toggle("under", i < s.length - 1)); $("#tabs")?.classList.toggle("under", s.length > 0 && !wide()); layers.filter(l => l.kind === "screen").at(-1)?.show?.(); if (!s.length) tabs[S.tab]?.show?.(); }
 const V = {}; export const view = (n, f, o = {}) => { V[n] = { f, o }; };
 export function go(n, p = {}, opt = {}) {
@@ -165,9 +165,12 @@ export const count = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "").repl
 export const mmss = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 export const rich = t => raw(esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//, "")}</a>`).replace(/(^|[\s(])@([a-z0-9_.]{3,30})/gi, (m, a, b) => `${a}<a data-a="user-at:${b}">@${b}</a>`));
 
+// ---------- logomarca: o anel com o arco, sempre girando ----------
+export const marca = (s = 40, c = "") => raw(`<span class="marca ${c}" style="--m:${s}px" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="10"/><g stroke-width="6.5" stroke-linecap="round"><path d="M73 50A23 23 0 0 1 50 73" opacity=".4"/><path d="M50 27A23 23 0 0 1 73 50"/></g></svg></span>`);
+export const casa = (s, c = "") => h`<button class="casa ${c}" data-a="tab:inicio" aria-label="Looply, início">${marca(s)}</button>`;
 // ---------- cabeçalho com título que encolhe ----------
-export const bar = (title, right = "", o = {}) => h`<header class="bar ${o.cls || ""}">${o.left ?? h`<button class="round glass" data-a="back" aria-label="Voltar">${ic("chevron_left")}</button>`}<h1 class="bar-t">${title}</h1><span class="bar-r">${right}</span></header>`;
-export const head = (title, right = "") => h`<header class="head"><h1 class="big">${title}</h1><span class="bar-r">${right}</span></header>`;
+export const bar = (title, right = "", o = {}) => h`<header class="bar ${o.cls || ""}">${o.left ?? h`<button class="round glass" data-a="back" aria-label="Voltar">${ic("chevron_left")}</button>`}<h1 class="bar-t">${casa(26)}<span>${title}</span></h1><span class="bar-r">${right}</span></header>`;
+export const head = (title, right = "") => h`<header class="head">${casa(38)}<h1 class="big">${title}</h1><span class="bar-r">${right}</span></header>`;
 export function shrink(el) { const sc = $(".scroll", el) || el; let on = false; sc.addEventListener("scroll", () => { const v = sc.scrollTop > 34; if (v !== on) { on = v; el.classList.toggle("scrolled", v); } }, { passive: true }); }
 export const empty = (i, t, b = "") => h`<div class="empty">${ic(i)}<p>${t}</p>${b}</div>`;
 export const pick = (accept, o = {}) => new Promise(done => { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.multiple = Boolean(o.many); if (o.camera) i.capture = o.camera; i.style.display = "none"; document.body.append(i); i.onchange = () => { done([...i.files]); i.remove(); }; i.oncancel = () => { done([]); i.remove(); }; i.click(); });

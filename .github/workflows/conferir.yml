@@ -1,4 +1,4 @@
-name: Conferir com fotos reais
+name: Conferir com internet de verdade
 on:
   push:
     branches: [conferencia]
@@ -7,16 +7,17 @@ permissions:
 jobs:
   conferir:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22, package-manager-cache: false }
-      - run: npm run build && cp conferir/efeitos.html dist/
-      - run: cd conferir && npm init -y >/dev/null && npm i playwright-core@latest && (google-chrome --version || true)
-      - run: cd conferir && node testar.mjs
+      - run: npm run build
+      - run: cd conferir && npm init -y >/dev/null && npm i playwright-core@latest >/dev/null && google-chrome --version
+      - run: cd conferir && timeout 1200 node testar.mjs
       - env: { CHAVE: "${{ github.token }}" }
         if: always()
         run: |
-          mkdir -p saida && mv conferir/*.jpg conferir/registro.txt saida/ 2>/dev/null || true
+          mkdir -p saida && mv conferir/*.jpg conferir/*.png conferir/registro.txt saida/ 2>/dev/null || true
+          cp conferir/registro.txt saida/ 2>/dev/null || true; echo "${GITHUB_SHA}" > saida/sha.txt
           cd saida && git init -q -b conferencia-resultado && git add -A && git -c user.name=teste -c user.email=actions@users.noreply.github.com commit -qm resultado && git push -qf "https://x-access-token:${CHAVE}@github.com/${GITHUB_REPOSITORY}.git" conferencia-resultado

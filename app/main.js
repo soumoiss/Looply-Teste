@@ -1,8 +1,8 @@
-import { S, $, $$, h, ic, paint, node, own, acts, openTab, resetTabs, closeAll, go, tab, view, onChange, changed, banner, buzz, person, nameOf, oops, top, toast, setSigner, wide, back, sheet, avatar, SPRING, calm } from "./core.js";
+import { S, marca, $, $$, h, ic, paint, node, own, acts, openTab, resetTabs, closeAll, go, tab, view, onChange, changed, banner, buzz, person, nameOf, oops, top, toast, setSigner, wide, back, sheet, avatar, SPRING, calm } from "./core.js";
 import { client, session, rpc, get, loadMe, loadPeople, list } from "./api.js";
-import { splash } from "./splash.js";
+import "./aparelho.js"; import { splash } from "./splash.js";
 import { authScreen } from "./entrada.js";
-import "./pessoas.js"; import "./feed.js"; import "./reels.js"; import "./stories.js"; import "./camera.js"; import "./chat.js"; import "./sala.js"; import "./jogos.js"; import "./cartas.js"; import "./musica.js"; import "./galeria.js"; import "./ajustes.js"; import "./adm.js";
+import "./pessoas.js"; import "./feed.js"; import "./reels.js"; import { abreAgora } from "./stories.js"; import "./camera.js"; import "./chat.js"; import "./sala.js"; import "./jogos.js"; import "./cartas.js"; import "./musica.js"; import "./galeria.js"; import "./ajustes.js"; import "./adm.js";
 import { lente } from "./vidro.js"; import { notices } from "./avisos.js"; import { incoming } from "./ligacao.js"; import { describe } from "./sala.js";
 
 const ABAS = [["inicio", "house", "Início"], ["reels", "play_rectangle", "Reels"], ["cartas", "envelope", "Cartas"], ["musica", "music_note_2", "Música"], ["galeria", "photo", "Galeria"]];
@@ -22,7 +22,7 @@ async function live() {
     const set = (n, v) => { const b = $(`[data-b="${n}"]`); if (b && b.textContent !== v) { b.textContent = v; if (v && !calm) b.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 380, easing: SPRING }); } }, rooms = new Set(msgs.map(m => m.conversation_id)); set("chat", rooms.size ? String(rooms.size) : ""); set("cartas", lets.length ? String(lets.length) : ""); S.unseen = nots.length; $$("[data-heart]").forEach(e => e.classList.toggle("dot", nots.length > 0));
     const ids = new Set([...msgs, ...nots, ...lets].map(x => x.id)); if (known) { const t = top(), here = t?.name === "sala" ? t.p.id : null, m = msgs.find(x => !known.has(x.id) && x.conversation_id !== here), n = nots.find(x => !known.has(x.id)), c = lets.find(x => !known.has(x.id));
       if (m && !S.quiet) { const [msg] = await get("chat_messages", { select: "id,sender_id,body,conversation_id", id: "eq." + m.message_id }), [pref] = await get("chat_ultra_preferences", { select: "is_muted", conversation_id: "eq." + m.conversation_id }); if (msg && !pref?.is_muted) { const p = person(msg.sender_id); banner(p, nameOf(p), describe(msg.body), () => { openTab("chat"); go("sala", { id: m.conversation_id }); }); } }
-      else if (c) banner(person(c.sender_id), nameOf(person(c.sender_id)), "Mandou uma carta", () => { openTab("cartas"); go("carta", { id: c.letter_id }); }); else if (n && !S.quiet) banner(person(n.actor_id), nameOf(person(n.actor_id)), n.preview.replace(/^comentou: |^respondeu: /, ""), () => go("atividade")); }
+      else if (c) banner(person(c.sender_id), nameOf(person(c.sender_id)), "Mandou uma carta", () => { openTab("cartas"); go("carta", { id: c.letter_id }); }); else if (n && !S.quiet && n.kind !== "story_view") banner(person(n.actor_id), nameOf(person(n.actor_id)), n.preview.replace(/^comentou: |^respondeu: /, ""), () => go("atividade")); }
     known = ids;
   } catch (e) { if (e.status === 401 || e.code === "PGRST301") return leave(true); console.warn(e); } finally { busy = false; if (again) { again = false; live(); } }
 }
@@ -32,10 +32,10 @@ acts({ sair: () => leave() }); window.addEventListener("looply:sair", () => leav
 // ---------- endereços ----------
 async function route(hash) {
   const [, a, b] = decodeURIComponent(hash || "").split("/"); if (!a) return; history.replaceState(history.state, "", location.pathname + location.search);
-  if (a === "u") { const p = [...S.people.values()].find(x => x.username === b?.toLowerCase()); if (p) go("perfil", { id: p.id }); } else if (a === "p") go("post", { id: b }); else if (a === "c") { openTab("chat"); go("sala", { id: b }); } else if (["reels", "cartas", "musica", "galeria", "chat"].includes(a)) openTab(a); else if (a === "atividade" || a === "ajustes") go(a); else if (a === "adm" && S.admin) go("adm");
+  if (a === "u") { const p = [...S.people.values()].find(x => x.username === b?.toLowerCase()); if (p) go("perfil", { id: p.id }); } else if (a === "p") go("post", { id: b }); else if (a === "agora") abreAgora(b); else if (a === "c") { openTab("chat"); go("sala", { id: b }); } else if (["reels", "cartas", "musica", "galeria", "chat"].includes(a)) openTab(a); else if (a === "atividade" || a === "ajustes") go(a); else if (a === "adm" && S.admin) go("adm");
 }
 export async function start() {
-  await session(); await loadMe(); await loadPeople(); const [fl, inv] = await Promise.all([get("looply_admin_feature_flags", { select: "feature,enabled" }).catch(() => []), rpc("v60_invites_state").catch(() => ({}))]); S.feat = Object.fromEntries(fl.map(f => [f.feature, f.enabled])); S.adminId = inv.admin_id; const m = S.admin ? null : await rpc("looply_maintenance_status").catch(() => null); if (m?.blocked) { $("#auth")?.remove(); $("#app").append(node(h`<section id="auth" class="off"><div class="auth-in"><h1 class="logo">Looply</h1><p class="mut">Voltamos já</p><button class="btn soft" data-a="sair">Sair</button></div></section>`)); return; }
+  await session(); await loadMe(); await loadPeople(); const [fl, inv] = await Promise.all([get("looply_admin_feature_flags", { select: "feature,enabled" }).catch(() => []), rpc("v60_invites_state").catch(() => ({}))]); S.feat = Object.fromEntries(fl.map(f => [f.feature, f.enabled])); S.adminId = inv.admin_id; const m = S.admin ? null : await rpc("looply_maintenance_status").catch(() => null); if (m?.blocked) { $("#auth")?.remove(); $("#app").append(node(h`<section id="auth" class="off"><div class="auth-in"><h1 class="logo">${marca(66)}<span>Looply</span></h1><p class="mut">Voltamos já</p><button class="btn soft" data-a="sair">Sair</button></div></section>`)); return; }
   if (location.hash.startsWith("#/convite/")) history.replaceState(history.state, "", location.pathname + location.search);
   $("#auth")?.remove(); dock(); S.tab = ""; openTab("inicio"); requestAnimationFrame(() => { blob(); $$(".lens").forEach(e => lente(e)); }); rpc("v28_register_app_open").catch(() => {}); live(); T_presence(); setTimeout(() => notices().catch(() => {}), 3600); if (pendente) { const p = pendente; pendente = ""; route(p); }
 }

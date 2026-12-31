@@ -17,3 +17,8 @@ supabase/.temp/
 config.local.js
 
 
+android/.gradle/
+android/app/build/
+android/build/
+Looply-Teste.apk
+provas/
