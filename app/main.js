@@ -29,6 +29,9 @@ async function live() {
 export async function leave(kicked) { if (!S.me) return; S.me = null; known = null; closeAll(); $("#over").innerHTML = ""; resetTabs(); $("#dock").hidden = true; if (!kicked) await client.auth.signOut(); authScreen(start); }
 acts({ sair: () => leave() }); window.addEventListener("looply:sair", () => leave());
 
+// no computador, Esc volta um passo, igual ao botão voltar do celular
+addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && top()) { e.preventDefault(); document.activeElement?.blur?.(); history.back(); } });
+
 // ---------- endereços ----------
 async function route(hash) {
   const [, a, b] = decodeURIComponent(hash || "").split("/"); if (!a) return; history.replaceState(history.state, "", location.pathname + location.search);

@@ -91,8 +91,12 @@ def recebe():
     sh(f"am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{u[-1]} --grant-read-uri-permission"); ok("recebe foto de outro aplicativo", P.espera("document.querySelector('.sheet .adi img')?.naturalWidth", 20)); foto("17-foto-recebida"); P.toca(".sheet [data-a=wn]"); ok("foto recebida abre no Why Now", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth", 15)); foto("18-foto-no-why-now")
 
 diz(adb("install", "-r", "-g", "Looply-Teste.apk").decode()); sh("pm revoke com.looply.teste android.permission.CAMERA")
-sh("am start -n com.looply.teste/.MainActivity"); time.sleep(12); foto("1-abriu"); ok("depurador", P.liga())
-diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v)"), "aparelho:", P.js("[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent].join(' ')"))
+sh("svc wifi enable; svc data enable")
+for _ in range(60):
+    if "1 received" in sh("ping -c 1 -W 2 soumoiss.github.io"): break
+    time.sleep(2)
+sh("am start -n com.looply.teste/.MainActivity"); time.sleep(12); foto("1-abriu"); ok("depurador", P.liga()); ok("página carregou", P.espera("Boolean(window.LooplyTeste&&document.querySelector('.quick'))", 60))
+diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v).catch(e=>String(e))"), "aparelho:", P.js("[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent].join(' ')"))
 P.js("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(this instanceof Audio&&!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
 ok("entra", P.toca(".quick button", 1, 40)); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 30); time.sleep(4); foto("2-inicio")
 for f in [camera, desenho, figurinhas, musica, lambda: publica("a foto"), lambda: assiste("a foto"), video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), recebe]:

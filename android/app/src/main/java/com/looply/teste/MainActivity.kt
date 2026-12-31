@@ -8,6 +8,9 @@ import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -61,6 +64,8 @@ class MainActivity : Activity() {
     private var baixandoSaida: FileOutputStream? = null
     private var recebidos: JSONObject? = null
     private val chegaram = ArrayList<Triple<File, String, String>>()
+    private var semRede: AlertDialog? = null
+    private var esperaRede: ConnectivityManager.NetworkCallback? = null
     private var topo = 0
     private var base = 0
 
@@ -178,7 +183,7 @@ class MainActivity : Activity() {
             }
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) = recebido(r.url)
             override fun onPageCommitVisible(v: WebView, u: String) = margens()
-            override fun onPageFinished(v: WebView, u: String) = margens()
+            override fun onPageFinished(v: WebView, u: String) { margens(); if (semRede == null) v.visibility = View.VISIBLE }
             override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
                 if (r.isForMainFrame) semConexao()
             }
@@ -358,8 +363,27 @@ class MainActivity : Activity() {
     private fun tem(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
 
-    private fun semConexao() = AlertDialog.Builder(this).setTitle("Sem conexão").setCancelable(false)
-        .setPositiveButton("Tentar de novo") { _, _ -> web.loadUrl(INICIO) }.setNegativeButton("Sair") { _, _ -> finish() }.show()
+    // sem internet, a tela espera e continua sozinha quando a conexão volta
+    private fun semConexao() {
+        if (semRede != null || isFinishing) return
+        web.visibility = View.INVISIBLE
+        semRede = AlertDialog.Builder(this).setTitle("Sem conexão").setMessage("Assim que a internet voltar, o Looply abre.").setCancelable(false)
+            .setPositiveButton("Tentar de novo") { _, _ -> deNovo() }.setNegativeButton("Sair") { _, _ -> finish() }.show()
+        val rede = getSystemService(ConnectivityManager::class.java)
+        esperaRede = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) {
+                if (c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) runOnUiThread { deNovo() }
+            }
+        }.also { rede.registerDefaultNetworkCallback(it) }
+    }
+    private fun deNovo() {
+        esperaRede?.let { try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } catch (_: Exception) {} }
+        esperaRede = null
+        val aberto = semRede ?: return
+        semRede = null
+        aberto.dismiss()
+        web.loadUrl(INICIO)
+    }
 
     private fun voltar() {
         if (cheia != null) web.webChromeClient?.onHideCustomView()
@@ -372,7 +396,7 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(s: Bundle) { super.onSaveInstanceState(s); web.saveState(s) }
     override fun onResume() { super.onResume(); web.onResume() }
     override fun onPause() { web.onPause(); super.onPause() }
-    override fun onDestroy() { entregar(null); raiz.removeAllViews(); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { esperaRede?.let { try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } catch (_: Exception) {} }; semRede?.dismiss(); entregar(null); raiz.removeAllViews(); web.destroy(); super.onDestroy() }
 
     companion object {
         const val ORIGEM = "https://soumoiss.github.io"
