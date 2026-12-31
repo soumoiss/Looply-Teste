@@ -1,5 +1,5 @@
 // Teclado de emojis e figurinhas das conversas. O catálogo é o mesmo do Why Now.
-import { S, $, h, ic, paint, own, buzz, empty, node } from "./core.js";
+import { S, $, h, ic, paint, own, buzz, empty, node, sheet } from "./core.js";
 import { catalog, figurinhas, stickerPath, stickerUrl, emojis, fold, lembrar, daAba, procura, celula, abas, acoesFig, pacotes } from "./figuras.js";
 export { catalog, stickerPath, stickerUrl };
 let ultima = "";
@@ -15,3 +15,5 @@ export async function emojiPanel(el, o = {}) {
   };
   draw(); emojis().then(x => { E = x; draw(); }).catch(() => {}); if (t !== "emoji") catalog().then(() => { if (!daAba(a).length) a = "tudo"; draw(); }); return { draw };
 }
+// um emoji qualquer, para reagir
+export const emojiDe = () => new Promise(done => { let out = null; const s = sheet(h`<div class="ek" data-keep="1"></div>`, { title: "Reagir", full: true, onClose: () => done(out) }); emojiPanel($(".ek", s.body), { emoji: e => { out = e; s.close(); } }); });

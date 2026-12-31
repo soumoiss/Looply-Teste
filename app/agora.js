@@ -45,6 +45,8 @@ export function agora(o = {}) {
       ver: i => { s.close(); go("stories", { id: S.me.id, i: Number(i) }); } } });
   return s;
 }
+// gravar um Reels com a câmera, os efeitos e o estúdio do Why Now
+export const gravarReels = () => go("camera", { modo: "video", only: f => setTimeout(() => go("publicar", { video: true, files: [f] }), 160) });
 acts({ agora: () => { buzz(5); agora(); }, "todos-agora": () => go("agora") });
 
 // ---------- texto que acompanha: motivo, legenda, música e duração (mesmo formato do Looply original) ----------
