@@ -23,7 +23,8 @@ jobs:
       - name: Conferir que nada aponta para fora do teste
         run: |
           test -s dist/teste/ambiente.js
-          for pagina in dist/*.html; do grep -q 'teste/ambiente.js' "$pagina" || { echo "Sem simulador: $pagina"; exit 1; }; done
+          grep -q 'teste/ambiente.js' dist/index.html
+          grep -q 'window.LooplyTeste' dist/a/*/servidor.js
           ! grep -rq 'esm.sh/@neondatabase' dist
       # O site publicado é o ramo gh-pages (só arquivos prontos, sem histórico).
       - name: Enviar para o ramo gh-pages
