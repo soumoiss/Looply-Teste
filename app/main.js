@@ -29,6 +29,8 @@ async function live() {
 export async function leave(kicked) { if (!S.me) return; S.me = null; known = null; closeAll(); $("#over").innerHTML = ""; resetTabs(); $("#dock").hidden = true; if (!kicked) await client.auth.signOut(); authScreen(start); }
 acts({ sair: () => leave() }); window.addEventListener("looply:sair", () => leave());
 
+// a opção escolhida numa faixa que rola fica sempre à vista
+document.addEventListener("click", e => { const b = e.target.closest?.(".chips>.pill"), f = b?.parentElement; if (b) setTimeout(() => b.isConnected && f.scrollTo({ left: b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" }), 50); });
 // no computador, Esc volta um passo, igual ao botão voltar do celular
 addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && top()) { e.preventDefault(); document.activeElement?.blur?.(); history.back(); } });
 
