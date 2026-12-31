@@ -73,7 +73,7 @@ history.replaceState({ n: 0 }, "");
 function open(l) { layers.push(l); const n = layers.length; if (free) { free--; history.replaceState({ n }, ""); } else if (pend) later.push(() => history.pushState({ n }, "")); else history.pushState({ n }, ""); return l; }
 export const layer = l => open(l);
 export function close(l) { const i = l ? layers.indexOf(l) : layers.length - 1; if (i < 0) return; const out = layers.splice(i); out.reverse().forEach(x => x.hide()); free += out.length; clearTimeout(timer); timer = setTimeout(() => { if (free) { const k = free; free = 0; pend = true; history.go(-k); } }, 0); settle(); }
-addEventListener("popstate", e => { pend = false; later.splice(0).forEach(f => f()); const n = e.state?.n || 0; if (later.length) return; if (layers.length > n && !e.state?.x) { while (layers.length > n) { const l = layers.at(-1); if (l.guard && !l.guard()) { history.pushState({ n: layers.length }, ""); return; } layers.pop().hide(); } settle(); } });
+addEventListener("popstate", e => { pend = false; if (later.length) { later.splice(0).forEach(f => f()); return; } const n = e.state?.n || 0; if (layers.length > n && !e.state?.x) { while (layers.length > n) { const l = layers.at(-1); if (l.guard && !l.guard()) { history.pushState({ n: layers.length }, ""); return; } layers.pop().hide(); } settle(); } });
 export const back = () => { if (layers.length) close(layers.at(-1)); }; export const closeAll = () => { if (layers.length) close(layers[0]); };
 export const top = () => layers.at(-1);
 const screens = () => layers.filter(l => l.kind === "screen");
