@@ -127,6 +127,7 @@ const TIPO = {
 };
 const vivo = i => i.t === "texto" ? i.anim : i.t === "musica" ? (i.estilo || 0) === 0 || i.estilo === 2 : i.t === "conta";
 export const mede = (i, song) => i._ = TIPO[i.t].mede(i, song);
+export const pintaItem = (g, i, song, tempo = Infinity, toca = true) => TIPO[i.t].pinta(g, i, song, tempo, toca);
 // guarda só o que precisa ser gravado
 export const limpa = i => Object.fromEntries(Object.entries(i).filter(([k]) => k[0] !== "_"));
 export const fontes = Promise.allSettled([...FONTES.map(([, f, p]) => document.fonts.load(`${p} 40px "${f}"`)), document.fonts.load("800 40px Figtree")]);
@@ -140,11 +141,17 @@ export class Palco {
     this.tela = document.createElement("canvas"); this.tela.className = "ce-d"; el.append(this.tela); this.ro = new ResizeObserver(() => this.ajusta()); this.ro.observe(el); fontes.then(() => this.refaz()); this.ajusta();
   }
   define(itens, tracos) { this.itens = itens; const v = new Set(itens.map(i => i.id)); for (const [id, n] of this.no) if (!v.has(id)) { n.remove(); this.no.delete(id); } if (tracos) { this.tracos = tracos; this.risco(); } this.refaz(); }
-  ajusta() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const k = w / LARG; if (k === this.k && this._h === h) return; this.k = k; this._h = h; const d = Math.min(3, devicePixelRatio || 1), t = this.tela, W = Math.round(Math.min(1440, w * d)); if (t.width !== W || t.height !== Math.round(W * h / w)) { t.width = W; t.height = Math.round(W * h / w); this.risco(); } this.refaz(); this.o.mudou?.(); }
+  // enquanto o palco muda de tamanho só se move o que já está pintado; a nitidez volta quando ele para
+  ajusta() {
+    const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const k = w / LARG; if (k === this.k && this._h === h) return; const pronto = Boolean(this._h); this.k = k; this._h = h;
+    if (pronto) { this.itens.forEach(i => this.poe(i)); clearTimeout(this._t); this._t = setTimeout(() => this.nitido(), 140); } else this.nitido(); this.o.mudou?.();
+  }
+  nitido() { const w = this.el.clientWidth, h = this.el.clientHeight, d = Math.min(3, devicePixelRatio || 1), t = this.tela, W = Math.round(Math.min(1440, w * d)); if (!w) return; if (t.width !== W || t.height !== Math.round(W * h / w)) { t.width = W; t.height = Math.round(W * h / w); this.risco(); } this.refaz(); this.o.mudou?.(); }
   risco() { if (this.tela.width) tudo(this.tela, this.tracos, LARG); }
   refaz() { for (const i of this.itens) this.poe(i, true); this.anda(); }
   // cria ou atualiza o elemento de um item
   poe(i, novo) {
+    if (i.yr != null && this._h) { i.y = i.yr * this._h / this.k; if (!this.o.vivo) delete i.yr; }
     if (i.t === "musica" && i.estilo === 4) { this.no.get(i.id)?.remove(); this.no.delete(i.id); return; }
     let n = this.no.get(i.id); const fig = i.t === "fig";
     if (!n) { n = document.createElement("div"); n.className = "ci ci-" + i.t; n.dataset.id = i.id; n.append(fig ? Object.assign(new Image(), { alt: "", draggable: false }) : document.createElement("canvas")); this.no.set(i.id, n); novo = true; if ((i.m || i.t === "mencao") && !pronta(i._u)) busca(i).then(() => this.poe(i, true)).catch(() => {}); }
@@ -159,7 +166,7 @@ export class Palco {
   // repinta quem se mexe
   anda() { const v = this.itens.some(vivo); if (!v) { cancelAnimationFrame(this.raf); this.raf = 0; return; } if (this.raf) return; const f = t => { this.raf = requestAnimationFrame(f); if (t - this.quadro < 30 || document.hidden) return; this.quadro = t; for (const i of this.itens) if (vivo(i) && i._ && this.no.has(i.id)) this.pinta(i); }; this.raf = requestAnimationFrame(f); }
   item(id) { return this.itens.find(i => i.id === id); }
-  fim() { cancelAnimationFrame(this.raf); this.raf = 0; this.ro.disconnect(); this.no.forEach(n => n.remove()); this.no.clear(); this.tela.remove(); }
+  fim() { clearTimeout(this._t); cancelAnimationFrame(this.raf); this.raf = 0; this.ro.disconnect(); this.no.forEach(n => n.remove()); this.no.clear(); this.tela.remove(); }
 }
 // quem se mexe precisa de tempo correndo ao exportar vídeo
 export const temVida = c => c.itens.some(vivo);
@@ -170,5 +177,5 @@ export function porCima(g, w, c, tempo = Infinity) {
   if (c.tracos?.length) { const k = g._tr ||= document.createElement("canvas"); if (k.width !== g.canvas.width || k._n !== c.tracos.length) { k.width = g.canvas.width; k.height = g.canvas.height; k._n = c.tracos.length; tudo(k, c.tracos, LARG); } g.drawImage(k, 0, 0); }
   const k = w / LARG; for (const i of c.itens) { if (i.t === "musica" && i.estilo === 4) continue; g.save(); g.translate(i.x * k, i.y * k); g.rotate(i.r || 0); g.scale((i.s || 1) * k, (i.s || 1) * k); TIPO[i.t].pinta(g, i, c.musica?.song, tempo, true); g.restore(); }
 }
-export async function assa(midia, w, h, c) { await prepara(c); const t = document.createElement("canvas"); t.width = Math.round(w); t.height = Math.round(h); const g = t.getContext("2d"); pintar(g, midia, t.width, t.height, c.filtro); porCima(g, t.width, c); return t; }
+export async function assa(midia, w, h, c) { c.itens.forEach(i => { if (i.yr != null) i.y = i.yr * LARG * h / w; }); await prepara(c); const t = document.createElement("canvas"); t.width = Math.round(w); t.height = Math.round(h); const g = t.getContext("2d"); pintar(g, midia, t.width, t.height, c.filtro); porCima(g, t.width, c); return t; }
 export const nomeDe = id => nameOf(person(id));

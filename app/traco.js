@@ -37,7 +37,7 @@ function carimba(g, t, e, de) {
   const n = N(t), giz = t.p === "giz", passo = giz ? Math.max(1.2, t.w * .16) : t.w * 1.55; e.d ??= 0; e.k ??= 0; e.prox ??= 0; g.fillStyle = t.c;
   const solta = (x, y) => {
     const k = e.k++;
-    if (giz) { for (let j = 0; j < 5; j++) { const a = seme(t.s, k * 11 + j) * 6.283, r = Math.sqrt(seme(t.s, k * 13 + j + 5)) * t.w * .56, q = t.w * (.05 + seme(t.s, k * 17 + j) * .13); g.globalAlpha = .35 + seme(t.s, k * 19 + j) * .55; g.fillRect(x + Math.cos(a) * r, y + Math.sin(a) * r, q, q); } return; }
+    if (giz) { for (let j = 0; j < 9; j++) { const a = seme(t.s, k * 11 + j) * 6.283, r = Math.sqrt(seme(t.s, k * 13 + j + 5)) * t.w * .72, q = t.w * (.07 + seme(t.s, k * 17 + j) * .17); g.globalAlpha = .42 + seme(t.s, k * 19 + j) * .58; g.fillRect(x + Math.cos(a) * r, y + Math.sin(a) * r, q, q); } return; }
     const q = seme(t.s, k * 3), r = t.w * (.62 + seme(t.s, k * 7) * .5); g.save(); g.translate(x + (seme(t.s, k * 5) - .5) * t.w * .9, y + (seme(t.s, k * 9) - .5) * t.w * .9); g.rotate((q - .5) * 1.3); g.fillStyle = mistura(t.c, (seme(t.s, k * 23) - .45) * .5); forma(g, t.p, r); g.fill(); g.restore();
   };
   if (n === 1 && !de) { solta(t.x[0], t.x[1]); e.prox = passo; return; }

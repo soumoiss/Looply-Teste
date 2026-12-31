@@ -1,8 +1,8 @@
 import { S, marca, $, $$, h, ic, paint, node, own, acts, openTab, resetTabs, closeAll, go, tab, view, onChange, changed, banner, buzz, person, nameOf, oops, top, toast, setSigner, wide, back, sheet, avatar, SPRING, calm } from "./core.js";
 import { client, session, rpc, get, loadMe, loadPeople, list } from "./api.js";
-import "./aparelho.js"; import { splash } from "./splash.js";
+import "./aparelho.js"; import "./atual.js"; import { splash } from "./splash.js";
 import { authScreen } from "./entrada.js";
-import "./pessoas.js"; import "./feed.js"; import "./reels.js"; import { abreAgora } from "./stories.js"; import "./camera.js"; import "./chat.js"; import "./sala.js"; import "./jogos.js"; import "./cartas.js"; import "./musica.js"; import "./galeria.js"; import "./ajustes.js"; import "./adm.js";
+import "./pessoas.js"; import "./feed.js"; import "./reels.js"; import { abreAgora } from "./stories.js"; import "./camera.js"; import "./estudio.js"; import "./chat.js"; import "./sala.js"; import "./jogos.js"; import "./cartas.js"; import "./musica.js"; import "./galeria.js"; import "./ajustes.js"; import "./adm.js";
 import { lente } from "./vidro.js"; import { notices } from "./avisos.js"; import { incoming } from "./ligacao.js"; import { describe } from "./sala.js";
 
 const ABAS = [["inicio", "house", "Início"], ["reels", "play_rectangle", "Reels"], ["cartas", "envelope", "Cartas"], ["musica", "music_note_2", "Música"], ["galeria", "photo", "Galeria"]];
