@@ -28,11 +28,11 @@ class Pagina:
     def liga(s):
         import websocket
         pid = sh("pidof com.looply.teste").split(); adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid[0]}")
-        for _ in range(20):
+        for _ in range(6):
             try:
                 l = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json", timeout=5)) if x["type"] == "page" and "Looply-Teste" in x["url"]]
                 if l:
-                    s.ws = websocket.create_connection(l[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
+                    s.ws = websocket.create_connection(l[0]["webSocketDebuggerUrl"], timeout=25, suppress_origin=True)
                     for m in ("Runtime.enable", "Log.enable"): s.n += 1; s.ws.send(json.dumps({"id": s.n, "method": m}))
                     return True
             except Exception as e: erro = e
@@ -47,7 +47,9 @@ class Pagina:
                     if m == "Runtime.exceptionThrown": s.erros.append(str(q["exceptionDetails"].get("exception", {}).get("description") or q["exceptionDetails"].get("text"))[:500])
                     elif m == "Log.entryAdded" and q["entry"]["level"] == "error": s.erros.append((q["entry"]["text"] + " " + q["entry"].get("url", ""))[:300])
                     if r.get("id") == s.n: return r["result"].get("result", {}).get("value", r["result"].get("exceptionDetails", {}).get("exception", {}).get("description"))
-            except Exception as e: diz("religando", str(e)[:80]); s.liga()
+            except Exception as e:
+                diz("religando", str(e)[:80], "em:", c[:70])
+                if time.time() > LIMITE or not s.liga(): return None
     def espera(s, c, t=25):
         fim = time.time() + t
         while time.time() < fim:
@@ -70,6 +72,7 @@ class Pagina:
         diz("não achei na página", sel); return False
     def ritmo(s, nome): diz("quadros em ms,", nome + ":", s.js("(async()=>{const t=[];let a=performance.now();for(let i=0;i<16;i++){await new Promise(requestAnimationFrame);const b=performance.now();t.push(Math.round(b-a));a=b}return t.join(' ')})()"))
 P = Pagina()
+LIMITE = time.time() + 20 * 60 # a prova inteira cabe nesse tempo; o que faltar fica anotado
 MUSICA = "(()=>(window.__m||[]).some(a=>!a.paused&&a.currentTime>.3&&!a.muted))()"
 
 def camera():
@@ -97,6 +100,9 @@ def efeitos():
     ok("câmera com efeitos", P.espera("document.querySelector('.camera video')?.videoWidth", 30)); ok("efeitos de rosto carregam", P.espera("document.querySelector('.cam-n')?.textContent===''", 60), P.js("document.querySelector('.cam-n')?.textContent")); time.sleep(3); foto("19-efeitos"); P.ritmo("câmera com efeito")
     P.toca(".cam-m [data-a='modo:boom']"); time.sleep(1); r = P.ponto(".shut"); sh(f"input tap {int(r[0]+r[2]/2)} {int(r[1]+r[3]/2)}"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=3)
     ok("boomerang", P.espera("document.querySelector('.estudio video.es-m')?.videoWidth", 60)); time.sleep(1); foto("20-boomerang"); guarda("o boomerang"); publica("o boomerang")
+def voltar():
+    P.toca("#dock [data-tab=musica]"); time.sleep(1.5); sh("input keyevent 4"); ok("voltar em outra aba leva ao início", P.espera("document.body.dataset.tab==='inicio'", 8)); time.sleep(1); sh("input keyevent 4"); time.sleep(2); t = topo(); ok("voltar no início sai do aplicativo", not any("looply" in x for x in t), t)
+    sh("am start -n com.looply.teste/.MainActivity"); time.sleep(3); ok("reabre onde estava", P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 12))
 def musica():
     P.toca(".es-f [data-a=musica]"); ok("lista de músicas", P.espera("document.querySelectorAll('.mu-i').length>3", 30), P.js("document.querySelectorAll('.mu-i').length")); time.sleep(1); foto("11-musicas"); P.toca('.sheet [data-a^="usa:"]'); ok("música toca no estúdio", P.espera(MUSICA, 25)); foto("12-com-musica"); P.toca(".estudio [data-a=pronto]", t=8); ok("música no momento", P.espera("Boolean(document.querySelector('.es-f [data-a=musica].tem'))", 8))
 def publica(nome):
@@ -112,7 +118,7 @@ def recebe():
     sh("am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Olha https://youtu.be/aqz-KE-bpKQ'"); ok("recebe link de outro aplicativo", P.espera("Boolean(document.querySelector('.rcb'))", 15)); foto("16-link-recebido"); P.toca("[data-a=sheet-x]"); time.sleep(1)
     adb("push", "provas/7-editor.png", "/sdcard/Pictures/teste.png"); sh("content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(3); u = re.findall(r"_id=(\d+)", sh("content query --uri content://media/external/images/media --projection _id"))
     if not ok("há foto na galeria do aparelho", u): return
-    sh(f"am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -d content://media/external/images/media/{u[-1]} -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{u[-1]} --grant-read-uri-permission"); ok("recebe foto de outro aplicativo", P.espera("document.querySelector('.sheet .adi img')?.naturalWidth", 20)); foto("17-foto-recebida"); P.toca(".sheet [data-a=wn]"); ok("foto recebida abre no Why Now", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth", 15)); foto("18-foto-no-why-now")
+    sh(f"am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -d content://media/external/images/media/{u[-1]} -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{u[-1]} --grant-read-uri-permission"); ok("recebe foto de outro aplicativo", P.espera("document.querySelector('.sheet .adi img')?.naturalWidth", 20)); foto("17-foto-recebida"); P.toca(".sheet [data-a=wn]"); ok("foto recebida abre no Why Now", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth", 15)); foto("18-foto-no-why-now"); sh("input keyevent 4"); time.sleep(1.5)
 
 diz(adb("install", "-r", "-g", "Looply-Teste.apk").decode()); sh("pm revoke com.looply.teste android.permission.CAMERA")
 sh("svc wifi enable; svc data enable")
@@ -124,8 +130,11 @@ diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v).
 P.js("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(this instanceof Audio&&!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
 P.js("(()=>{window.__ev=[];for(const n of ['pointerdown','pointerup','pointercancel','click','contextmenu'])addEventListener(n,e=>__ev.push([Math.round(performance.now()),n,String(e.target.closest?.('[data-a],[data-x]')?.outerHTML||e.target.outerHTML||'').slice(0,60)]),true)})()")
 ok("entra", P.toca(".quick button", 1, 40)); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 30); time.sleep(4); foto("2-inicio")
-for f in [camera, desenho, figurinhas, musica, lambda: guarda("a foto"), lambda: publica("a foto"), lambda: assiste("a foto"), video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), efeitos, recebe]:
+for f in [camera, desenho, figurinhas, musica, lambda: guarda("a foto"), lambda: publica("a foto"), lambda: assiste("a foto"), recebe, video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), voltar, efeitos]:
+    if time.time() > LIMITE: ok(getattr(f, "__name__", "passo"), False, "sem tempo"); continue
+    t0 = time.time()
     try: f()
     except Exception as e: ok(getattr(f, "__name__", "passo"), False, repr(e)[:300]); foto("erro-" + getattr(f, "__name__", "passo").strip("<>"))
+    diz(f"      ({time.time() - t0:.0f} s)")
 diz("erros da página:", P.erros[:12] or "nenhum"); diz("FALHAS:", FALHAS or "nenhuma"); LOG.write(adb("logcat", "-d", "-t", "400", "*:E").decode(errors="ignore")[-8000:]); LOG.close()
 raise SystemExit(1 if FALHAS else 0)

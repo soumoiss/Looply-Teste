@@ -13,7 +13,6 @@ import { escolherLugar } from "./lugares.js";
 import { escreve, fundoTexto, FUNDOS_TEXTO, MOTIVOS, moldura } from "./agora.js";
 import { cropSheet, mimeRec, blobDe, tela, par, taxa, SEG } from "./camera.js";
 
-ICONS.figura = '<g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M31.5 49.2H17.6A10.8 10.8 0 0 1 6.8 38.4V17.6A10.8 10.8 0 0 1 17.6 6.8h20.8a10.8 10.8 0 0 1 10.8 10.8v13.9z"/><path d="M49.2 31.5H40a8.5 8.5 0 0 0-8.5 8.5v9.2"/><path d="M18.4 30.4c2.2 4.4 5.3 6.5 9 6.5"/></g><circle cx="20.4" cy="21.6" r="2.7"/><circle cx="35.6" cy="21.6" r="2.7"/>';
 ICONS.borracha = '<g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M32.6 8.3 47.7 23.4a5 5 0 0 1 0 7.1L30.4 47.8H20.1L8.3 36a5 5 0 0 1 0-7.1L28.9 8.3a2.6 2.6 0 0 1 3.7 0z"/><path d="m18.4 18.8 18.8 18.8M12 47.8h34"/></g>';
 ICONS.desfazer ??= ICONS.arrow_uturn_left; ICONS.refazer ??= ICONS.arrow_uturn_right;
 const MAX = 4096, PROX = () => "looply.proximos." + S.me.id;

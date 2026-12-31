@@ -43,7 +43,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back virtualscene -camera-front emulated
-          script: python3 android/prova.py
+          script: timeout 1500 python3 android/prova.py
       - name: Guardar as provas
         if: always()
         run: ls provas && gh release upload apk provas/* --clobber || true

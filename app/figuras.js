@@ -2,6 +2,8 @@
 import { S, $, $$, h, ic, raw, paint, node, sheet, menu, ask, toast, pick, buzz, link, empty, clamp, calm, wait, EASE } from "./core.js";
 import { get, ins, del, upload, newId } from "./api.js";
 import { forma } from "./traco.js";
+import { ICONS } from "./icones.js";
+ICONS.figura = '<g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M31.5 49.2H17.6A10.8 10.8 0 0 1 6.8 38.4V17.6A10.8 10.8 0 0 1 17.6 6.8h20.8a10.8 10.8 0 0 1 10.8 10.8v13.9z"/><path d="M49.2 31.5H40a8.5 8.5 0 0 0-8.5 8.5v9.2"/><path d="M18.4 30.4c2.2 4.4 5.3 6.5 9 6.5"/></g><circle cx="20.4" cy="21.6" r="2.7"/><circle cx="35.6" cy="21.6" r="2.7"/>';
 export const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 let cat = null, fav = new Set(), indo = null;
 export const stickerPath = x => "looply-stickers|" + x.storage_path, stickerUrl = x => link(stickerPath(x));
@@ -75,7 +77,16 @@ export const moldar = file => new Promise(async done => {
   const d = () => { s.paint(h`<div class="ml-a"><canvas data-keep="1"></canvas><canvas class="ml-p" data-keep="2"></canvas>${ocupado ? h`<div class="spin"></div>` : ""}</div><div class="ml-m">${MOLDES.map(([k, i, t]) => h`<button data-a="m:${k}" class="${m === k ? "on" : ""}"><i>${ic(i)}</i>${t}</button>`)}</div><button class="pill ml-b ${borda ? "on" : ""}" data-a="borda">Contorno</button>`); const [a, b] = $$("canvas", s.body); if (!a._ok) { a._ok = 1; a.width = src.width; a.height = src.height; a.getContext("2d").drawImage(src, 0, 0); a.addEventListener("click", e => { const r = a.getBoundingClientRect(); pt = [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; buzz(8); const n = node(`<i class="ml-x" style="left:${e.clientX - r.left + a.offsetLeft}px;top:${e.clientY - r.top + a.offsetTop}px"></i>`); a.parentElement.append(n); setTimeout(() => n.remove(), 500); if (m === "recorte") corta(); else d(); }); } const c = monta(); b.hidden = !c; if (c) { b.width = c.width; b.height = c.height; b.getContext("2d").drawImage(c, 0, 0); } };
   d(); corta();
 });
+const animada = async b => { const t = new TextDecoder("latin1").decode(new Uint8Array(await b.slice(0, 64).arrayBuffer())); return /^RIFF....WEBP/s.test(t) && t.includes("ANIM") || /^GIF8/.test(t); };
+// várias de uma vez: imagens soltas ou um .zip; as animadas continuam animadas
+export async function importarFigurinhas(fs, pacote) {
+  let l = []; for (const f of fs) if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) l.push(...(await (await import("./exportar.js")).abreZip(f)).filter(x => /\.(webp|png|jpe?g|gif)$/i.test(x.nome)).map(x => new File([x.blob], x.nome, { type: "image/" + x.nome.split(".").pop().toLowerCase().replace("jpg", "jpeg") }))); else if (f.type.startsWith("image/")) l.push(f);
+  if (!l.length) { toast("Nenhuma imagem", "photo"); return null; } let n = 0, ruim = 0, x = null; const s = sheet("", { title: "Importar", sujo: () => n + ruim < l.length }), d = () => s.paint(h`<div class="imp"><b>${n}</b><span>de ${l.length}</span><div class="adi-p"><i style="width:${Math.max(4, (n + ruim) / l.length * 100)}%"></i></div></div>`); d(); let vivo = true; s.offs.push(() => { vivo = false; });
+  for (const f of l) { if (!vivo) break; try { let b = f; if (!await animada(f) || f.size > 2e6) { const i = await createImageBitmap(f), k = Math.min(1, 512 / Math.max(i.width, i.height)), c = tela(i.width * k, i.height * k), g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height); i.close(); b = await new Promise(r => c.toBlob(r, "image/webp", .9)); }
+      const id = newId(), path = `stickers/${S.me.id}/${id}.${b.type === "image/gif" ? "gif" : "webp"}`; await upload("looply-stickers", path, b.type ? b : new Blob([b], { type: "image/webp" })); x = await ins("sticker_catalog", { slug: "fig-" + id.slice(0, 12), title: f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").slice(0, 60) || "Figurinha", storage_path: path, owner_id: S.me.id, byte_size: b.size, is_shared: true, source_name: pacote || "Minhas" }); n++; } catch (e) { console.warn(e); ruim++; } d(); }
+  s.close(); await catalog(true); toast(ruim ? `${n} de ${l.length} importadas` : n === 1 ? "1 figurinha" : n + " figurinhas", "sparkles"); buzz(14); return x;
+}
 export async function criarFigurinha() {
-  const [f] = await pick("image/*"); if (!f) return null; const r = await moldar(f); if (!r) return null; const t = await ask({ title: "Nome da figurinha", input: "Nome", ok: "Salvar", cancel: "Sem nome" });
+  const fs = await pick("image/*,.zip,application/zip", { many: true }), [f] = fs; if (!f) return null; if (fs.length > 1 || !f.type.startsWith("image/") || await animada(f)) return importarFigurinhas(fs); const r = await moldar(f); if (!r) return null; const t = await ask({ title: "Nome da figurinha", input: "Nome", ok: "Salvar", cancel: "Sem nome" });
   const id = newId(), path = `stickers/${S.me.id}/${id}.webp`; await upload("looply-stickers", path, r.blob); const x = await ins("sticker_catalog", { slug: "fig-" + id.slice(0, 12), title: t || "Figurinha", storage_path: path, owner_id: S.me.id, byte_size: r.blob.size, is_shared: true, source_name: "Minhas" }); await catalog(true); toast("Figurinha criada", "sparkles"); buzz(14); return x;
 }
