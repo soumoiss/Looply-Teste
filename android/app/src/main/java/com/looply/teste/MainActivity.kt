@@ -1,0 +1,313 @@
+package com.looply.teste
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ContentValues
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import android.provider.Settings
+import android.util.Base64
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+
+/** Looply Teste: o site em tela cheia, com a câmera, a galeria, o microfone e os arquivos do aparelho. */
+class MainActivity : Activity() {
+    private lateinit var raiz: FrameLayout
+    private lateinit var web: WebView
+    private var cheia: View? = null
+    private var arquivos: ValueCallback<Array<Uri>>? = null
+    private var tipoCamera: String? = null
+    private var fotoUri: Uri? = null
+    private var fotoArquivo: File? = null
+    private var pedidoWeb: PermissionRequest? = null
+    private var pedidoLocal: Pair<String, GeolocationPermissions.Callback>? = null
+    private var baixando: File? = null
+    private var baixandoSaida: FileOutputStream? = null
+    private var topo = 0
+    private var base = 0
+
+    override fun onCreate(salvo: Bundle?) {
+        super.onCreate(salvo)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        raiz = FrameLayout(this)
+        raiz.setBackgroundColor(getColor(R.color.tinta))
+        setContentView(raiz)
+        ViewCompat.setOnApplyWindowInsetsListener(raiz) { _, i ->
+            val barras = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val teclado = i.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val d = resources.displayMetrics.density
+            topo = Math.round(barras.top / d)
+            base = if (teclado > 0) 0 else Math.round(barras.bottom / d)
+            raiz.setPadding(barras.left, 0, barras.right, teclado)
+            margens()
+            WindowInsetsCompat.CONSUMED
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { voltar() }
+        }
+        criar()
+        if (salvo == null || web.restoreState(salvo) == null) web.loadUrl(INICIO)
+    }
+
+    @Suppress("SetJavaScriptEnabled")
+    private fun criar() {
+        web = WebView(this)
+        web.setBackgroundColor(Color.TRANSPARENT)
+        web.overScrollMode = View.OVER_SCROLL_NEVER
+        web.isVerticalScrollBarEnabled = false
+        raiz.addView(web, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+            textZoom = 100
+            setSupportZoom(false)
+            userAgentString = "$userAgentString LooplyTeste/${packageManager.getPackageInfo(packageName, 0).versionName}"
+        }
+        // Só o próprio site fala com o aplicativo; vídeos incorporados não têm acesso.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(web, "LooplyApp", setOf(ORIGEM)) { _, m, _, principal, _ ->
+                if (principal) try { recado(JSONObject(m.data ?: "{}")) } catch (e: Exception) { aviso("Não foi possível concluir") }
+            }
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                if (!r.isForMainFrame || r.url.toString().startsWith(INICIO)) return false
+                fora(r.url)
+                return true
+            }
+            override fun onPageCommitVisible(v: WebView, u: String) = margens()
+            override fun onPageFinished(v: WebView, u: String) = margens()
+            override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
+                if (r.isForMainFrame) semConexao()
+            }
+            override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
+                raiz.removeView(v); v.destroy(); criar(); web.loadUrl(INICIO)
+                return true
+            }
+        }
+        web.webChromeClient = Janela()
+    }
+
+    private inner class Janela : WebChromeClient() {
+        // Foto e Vídeo do Right Now pedem "capture": abre o aplicativo de câmera do aparelho.
+        override fun onShowFileChooser(v: WebView, c: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+            arquivos?.onReceiveValue(null)
+            arquivos = c
+            val aceita = p.acceptTypes.flatMap { it.split(",") }.map { it.trim().substringBefore(";").lowercase() }
+            if (p.isCaptureEnabled && p.mode == FileChooserParams.MODE_OPEN) {
+                val tipo = if (aceita.any { it.startsWith("video/") } && aceita.none { it.startsWith("image/") }) "video" else "image"
+                if (tem(Manifest.permission.CAMERA)) camera(tipo) else {
+                    tipoCamera = tipo
+                    requestPermissions(arrayOf(Manifest.permission.CAMERA), PEDE_CAMERA)
+                }
+                return true
+            }
+            val tipos = aceita.filter { it.contains("/") }.distinct().toTypedArray()
+            val varios = p.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+            val escolher = Intent(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = if (tipos.size == 1) tipos[0] else "*/*"
+                if (tipos.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, tipos)
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, varios)
+            }
+            val fotos = tipos.isNotEmpty() && tipos.all { it.startsWith("image/") || it.startsWith("video/") }
+            val opcoes = mutableListOf<Intent>()
+            if (fotos && Build.VERSION.SDK_INT >= 33) opcoes += Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                if (tipos.size == 1) type = tipos[0]
+                if (varios) putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 20)
+            }
+            opcoes += escolher
+            for (i in opcoes) try { startActivityForResult(i, VOLTA_ARQUIVO); return true } catch (_: Exception) {}
+            entregar(null)
+            aviso("Nenhum aplicativo para escolher arquivos")
+            return true
+        }
+
+        override fun onPermissionRequest(r: PermissionRequest) = runOnUiThread {
+            val falta = r.resources.mapNotNull {
+                when (it) {
+                    PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Manifest.permission.CAMERA
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Manifest.permission.RECORD_AUDIO
+                    else -> null
+                }
+            }
+            if (r.origin.toString().trimEnd('/') != ORIGEM || falta.size != r.resources.size) r.deny()
+            else if (falta.all { tem(it) }) r.grant(r.resources)
+            else { pedidoWeb?.deny(); pedidoWeb = r; requestPermissions(falta.toTypedArray(), PEDE_WEB) }
+        }
+
+        override fun onGeolocationPermissionsShowPrompt(o: String, c: GeolocationPermissions.Callback) {
+            if (o.trimEnd('/') != ORIGEM) return c.invoke(o, false, false)
+            if (tem(Manifest.permission.ACCESS_FINE_LOCATION) || tem(Manifest.permission.ACCESS_COARSE_LOCATION)) return c.invoke(o, true, false)
+            pedidoLocal = o to c
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), PEDE_LOCAL)
+        }
+
+        override fun onShowCustomView(v: View, c: CustomViewCallback) {
+            onHideCustomView(); cheia = v; v.setBackgroundColor(Color.BLACK); raiz.addView(v)
+        }
+        override fun onHideCustomView() { cheia?.let { raiz.removeView(it) }; cheia = null }
+    }
+
+    // ---------- câmera do aparelho, em resolução cheia ----------
+    private fun camera(tipo: String) {
+        val video = tipo == "video"
+        try {
+            val pasta = File(cacheDir, "right-now-camera").apply { mkdirs() }
+            pasta.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86_400_000 }?.forEach { it.delete() }
+            val f = File.createTempFile("right_now_", if (video) ".mp4" else ".jpg", pasta)
+            val u = FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
+            val i = Intent(if (video) MediaStore.ACTION_VIDEO_CAPTURE else MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra(MediaStore.EXTRA_OUTPUT, u)
+                if (video) putExtra(MediaStore.EXTRA_DURATION_LIMIT, 90)
+                clipData = ClipData.newUri(contentResolver, "Right Now", u)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            }
+            fotoArquivo = f
+            fotoUri = u
+            startActivityForResult(i, VOLTA_ARQUIVO)
+        } catch (e: Exception) {
+            fotoArquivo?.delete(); fotoArquivo = null; fotoUri = null
+            entregar(null)
+            aviso("Não foi possível abrir a câmera")
+        }
+    }
+
+    private fun entregar(u: Array<Uri>?) { arquivos?.onReceiveValue(u); arquivos = null }
+
+    @Deprecated("Usado para funcionar em todas as versões do Android")
+    override fun onActivityResult(pedido: Int, resultado: Int, dados: Intent?) {
+        super.onActivityResult(pedido, resultado, dados)
+        if (pedido != VOLTA_ARQUIVO) return
+        val u = fotoUri
+        val f = fotoArquivo
+        fotoUri = null
+        fotoArquivo = null
+        if (u != null && f != null) {
+            if (resultado == RESULT_OK && f.length() > 0) return entregar(arrayOf(u))
+            f.delete()
+        }
+        if (resultado != RESULT_OK || dados == null) return entregar(null)
+        val l = linkedSetOf<Uri>()
+        dados.data?.let { l += it }
+        dados.clipData?.let { c -> for (n in 0 until c.itemCount) c.getItemAt(n).uri?.let { l += it } }
+        entregar(l.toTypedArray().takeIf { it.isNotEmpty() })
+    }
+
+    override fun onRequestPermissionsResult(pedido: Int, nomes: Array<out String>, r: IntArray) {
+        super.onRequestPermissionsResult(pedido, nomes, r)
+        val sim = r.isNotEmpty() && r.all { it == PackageManager.PERMISSION_GRANTED }
+        when (pedido) {
+            PEDE_CAMERA -> { val t = tipoCamera; tipoCamera = null; if (sim && t != null) camera(t) else { entregar(null); bloqueada(nomes) } }
+            PEDE_WEB -> { val p = pedidoWeb; pedidoWeb = null; if (sim) p?.grant(p.resources) else { p?.deny(); bloqueada(nomes) } }
+            PEDE_LOCAL -> { val p = pedidoLocal; pedidoLocal = null; p?.second?.invoke(p.first, r.any { it == PackageManager.PERMISSION_GRANTED }, false) }
+        }
+    }
+
+    private fun bloqueada(nomes: Array<out String>) {
+        if (nomes.isEmpty() || nomes.any { shouldShowRequestPermissionRationale(it) }) return
+        AlertDialog.Builder(this).setTitle("Permissão bloqueada").setMessage("Libere a câmera e o microfone nas configurações do aparelho.")
+            .setNegativeButton("Agora não", null)
+            .setPositiveButton("Abrir") { _, _ -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }.show()
+    }
+
+    // ---------- recados do site: salvar, compartilhar e cor da barra ----------
+    private fun recado(m: JSONObject) {
+        when (m.optString("t")) {
+            "barra" -> WindowCompat.getInsetsController(window, raiz).apply {
+                isAppearanceLightStatusBars = !m.optBoolean("escura"); isAppearanceLightNavigationBars = !m.optBoolean("escura")
+            }
+            "compartilhar" -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"; putExtra(Intent.EXTRA_TEXT, listOf(m.optString("texto"), m.optString("url")).filter { it.isNotBlank() }.joinToString("\n"))
+            }, null))
+            "inicio" -> { baixandoSaida?.close(); baixando = File.createTempFile("salvar", null, cacheDir); baixandoSaida = FileOutputStream(baixando) }
+            "parte" -> baixandoSaida?.write(Base64.decode(m.getString("d"), Base64.DEFAULT))
+            "fim" -> { baixandoSaida?.close(); baixandoSaida = null; baixando?.let { guardar(it, m.getString("nome"), m.optString("tipo")) }; baixando = null }
+        }
+    }
+
+    private fun guardar(f: File, nome: String, tipo: String) {
+        val limpo = nome.replace(Regex("[^\\w. -]"), "_").takeLast(80)
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                val (onde, pasta) = when {
+                    tipo.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI to Environment.DIRECTORY_PICTURES
+                    tipo.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI to Environment.DIRECTORY_MOVIES
+                    else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI to Environment.DIRECTORY_DOWNLOADS
+                }
+                val u = contentResolver.insert(onde, ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, limpo)
+                    if (tipo.isNotBlank()) put(MediaStore.MediaColumns.MIME_TYPE, tipo)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "$pasta/Looply")
+                }) ?: throw IllegalStateException()
+                contentResolver.openOutputStream(u)!!.use { s -> f.inputStream().use { it.copyTo(s) } }
+            } else {
+                val d = File(getExternalFilesDir(null), "Looply").apply { mkdirs() }
+                f.copyTo(File(d, limpo), true)
+            }
+        } finally { f.delete() }
+    }
+
+    private fun margens() = web.evaluateJavascript(
+        "(function(s){s.setProperty('--st','${topo}px');s.setProperty('--sb','${base}px')})(document.documentElement.style)", null)
+
+    private fun fora(u: Uri) { try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) { aviso("Nenhum aplicativo abre este link") } }
+    private fun tem(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
+
+    private fun semConexao() = AlertDialog.Builder(this).setTitle("Sem conexão").setCancelable(false)
+        .setPositiveButton("Tentar de novo") { _, _ -> web.loadUrl(INICIO) }.setNegativeButton("Sair") { _, _ -> finish() }.show()
+
+    private fun voltar() {
+        if (cheia != null) web.webChromeClient?.onHideCustomView()
+        else if (web.canGoBack()) web.goBack()
+        else moveTaskToBack(true)
+    }
+    @Deprecated("Usado antes do Android 13")
+    override fun onBackPressed() = voltar()
+
+    override fun onSaveInstanceState(s: Bundle) { super.onSaveInstanceState(s); web.saveState(s) }
+    override fun onResume() { super.onResume(); web.onResume() }
+    override fun onPause() { web.onPause(); super.onPause() }
+    override fun onDestroy() { entregar(null); raiz.removeAllViews(); web.destroy(); super.onDestroy() }
+
+    companion object {
+        const val ORIGEM = "https://soumoiss.github.io"
+        const val INICIO = "$ORIGEM/Looply-Teste/"
+        const val VOLTA_ARQUIVO = 1
+        const val PEDE_CAMERA = 2
+        const val PEDE_WEB = 3
+        const val PEDE_LOCAL = 4
+    }
+}
