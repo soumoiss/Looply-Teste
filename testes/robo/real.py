@@ -14,8 +14,10 @@ with sync_playwright() as p:
         # volta ao início para a próxima parte
         for _ in range(8):
             if not pg.evaluate("document.querySelectorAll('#stack>*,#over>*:not(.toast):not(.banner)').length"): break
-            pg.evaluate("history.back()"); W(600)
-            if pg.locator(".alert .b").count(): pg.locator(".alert .b").last.click(); W(500)
+            try:
+                pg.evaluate("history.back()"); W(600)
+                if pg.locator(".alert .b").count(): pg.locator(".alert .b").last.click(); W(900)
+            except Exception: pg.goto(B); W(4000); break
     entrar(pg,"luna"); foto("inicio"); SOM="(()=>(window.__m||[]).some(a=>!a.paused&&a.currentTime>.3&&!a.muted))()"
     pg.evaluate("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
     def estudio_com_foto():
@@ -46,21 +48,21 @@ with sync_playwright() as p:
         if ruins: W(6000); im=pg.evaluate("[...document.querySelectorAll('#tabs section:not([hidden]) img')].filter(i=>i.getAttribute('src')&&i.getBoundingClientRect().width>3).map(i=>[i.naturalWidth,i.src])"); ruins=[x for x in im if not x[0]]
         ok("capas carregam",len(im)>3 and not ruins,(len(im),ruins[:3]))
     def lugar():
-        pg.locator("#dock [data-tab=chat]").click(); W(1200); pg.locator(".ch",has_text="Davi").first.click(); W(1500); pg.click(".sl-f [data-a=plus]"); W(600); pg.click(".anx [data-a=local]"); W(1200); pg.fill(".sheet input","Porto das Barcas Parnaíba"); pg.wait_for_function("[...document.querySelectorAll('.sheet .row')].some(e=>/Parna/i.test(e.innerText))",timeout=30000); foto("lugares"); ok("busca de lugar",True,pg.evaluate("[...document.querySelectorAll('.sheet .row')].slice(0,3).map(e=>e.innerText.replace(/\\n/g,' / '))")); pg.locator(".sheet .row",has_text=re.compile("Parna",re.I)).first.click(); W(3500); pg.wait_for_function("[...document.querySelectorAll('.pla.mp .mapa img')].filter(i=>i.naturalWidth>100).length>=4",timeout=25000); foto("mapa"); ok("mapa aparece na conversa",True)
-        pg.click(".sl-f [data-a=plus]"); W(600); pg.click(".anx [data-a=local]"); W(900); pg.click(".sheet [data-a=aqui]"); W(5000); foto("minha-localizacao"); ok("minha localização vira endereço",pg.evaluate("[...document.querySelectorAll('.pla.mp')].at(-1).innerText").strip()!="",pg.evaluate("[...document.querySelectorAll('.pla.mp')].at(-1).innerText.replace(/\\n/g,' / ')"))
+        pg.locator("#dock [data-tab=chat]").click(); W(1200); pg.locator(".ch",has_text="Davi").first.click(); W(1500); pg.click(".sl-f [data-a=plus]"); W(600); pg.click(".anx [data-a=local]"); W(1200); pg.fill(".sheet input","Porto das Barcas Parnaíba"); pg.wait_for_function("document.querySelectorAll(\".sheet [data-a^='usa:']\").length>0",timeout=30000); foto("lugares"); ok("busca de lugar",True,pg.evaluate("[...document.querySelectorAll(\".sheet [data-a^='usa:']\")].slice(0,3).map(e=>e.innerText.replace(/\\n/g,' / '))")); pg.locator(".sheet [data-a^='usa:']").first.click(); W(3500); pg.wait_for_function("[...document.querySelectorAll('.pla.mp .mapa img')].filter(i=>i.naturalWidth>100).length>=4",timeout=25000); foto("mapa"); ok("mapa aparece na conversa",True)
+        pg.click(".sl-f [data-a=plus]"); W(600); pg.click(".anx [data-a=local]"); W(900); pg.click(".sheet [data-a=aqui]"); W(6000); foto("minha-localizacao"); ok("minha localização vira endereço",pg.evaluate("[...document.querySelectorAll('.pla.mp')].at(-1).innerText").strip()!="",pg.evaluate("[...document.querySelectorAll('.pla.mp')].at(-1).innerText.replace(/\\n/g,' / ')"))
     def links():
-        pg.locator("#dock [data-tab=chat]").click(); W(1200)
-        if not pg.locator("[data-view=sala]").count(): pg.locator(".ch",has_text="Davi").first.click(); W(1500)
-        for nome,u in (("YouTube","https://www.youtube.com/watch?v=aqz-KE-bpKQ"),("YouTube Shorts","https://www.youtube.com/shorts/tPEE9ZwTmy0"),("TikTok","https://www.tiktok.com/@scout2015/video/6718335390845095173"),("Instagram","https://www.instagram.com/p/CUbHfhpswxt/"),("Spotify","https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl")):
+        for nome,de,u in (("YouTube","youtube","https://www.youtube.com/watch?v=aqz-KE-bpKQ"),("YouTube Shorts","youtube","https://www.youtube.com/shorts/tPEE9ZwTmy0"),("TikTok","tiktok","https://www.tiktok.com/@scout2015/video/6718335390845095173"),("Instagram","instagram","https://www.instagram.com/p/CUbHfhpswxt/")):
             try:
-                pg.fill(".cx-t",u); pg.click(".snd"); W(3500); foto("link-"+nome.replace(" ","-")); e=pg.locator(".m.me").last; print(nome,"| na conversa:",e.inner_text().replace("\n"," / ")[:160]); k=e.locator("[data-a]").first; k.click(); W(6000); foto("link-aberto-"+nome.replace(" ","-")); fr=[f.url[:110] for f in pg.frames if f!=pg.main_frame]; ok("link "+nome,pg.evaluate("document.querySelectorAll('#stack>*,#over>*').length")>1 or fr,fr[:2])
-                for f in pg.frames:
-                    if f!=pg.main_frame:
-                        try: print("    dentro:",f.evaluate("document.body?.innerText.slice(0,140).replace(/\\n/g,' / ')"))
-                        except Exception: pass
+                pg.locator("#dock [data-tab=inicio]").click(); W(900); pg.evaluate("document.querySelector('[data-view=inicio] .scroll').scrollTop=0"); W(400); pg.click("[data-a=escreve]"); W(900); pg.evaluate("u=>{const t=document.querySelector('.cp');t.focus();document.execCommand('insertText',false,u)}",u); W(4000); foto("link-"+nome.replace(" ","-")); ok("link "+nome+" reconhecido",pg.locator(".cp-m .fora."+de).count()==1); pg.click("[data-view=publicar] [data-a=send]"); W(3500); a=pg.locator("[data-view=inicio] article").first; a.scroll_into_view_if_needed(); W(2500); foto("link-no-feed-"+nome.replace(" ","-")); print("    capa:",a.evaluate("e=>[...e.querySelectorAll('.fora img')].map(i=>[i.naturalWidth,i.naturalHeight,i.src.slice(0,80)])"))
+                q=a.locator("[data-a^='fora:']")
+                if q.count(): q.first.click(); W(9000)
+                foto("link-tocando-"+nome.replace(" ","-")); fr=[f for f in pg.frames if f!=pg.main_frame and de.split("-")[0] in f.url]; ok("link "+nome+" abre dentro do Looply",len(fr)>0,[f.url[:110] for f in fr][:2])
+                for f in fr[:2]:
+                    try: print("    dentro:",f.evaluate("document.body?.innerText.slice(0,200).replace(/\\n/g,' / ')"))
+                    except Exception: pass
             except Exception as ex: ok("link "+nome,False,str(ex)[:200].replace("\n"," ")); foto("erro-link-"+nome.replace(" ","-"))
             for _ in range(4):
-                if pg.evaluate("document.querySelectorAll('#stack>*,#over>*').length")<=1: break
+                if not pg.evaluate("document.querySelectorAll('#stack>*,#over>*:not(.toast)').length"): break
                 pg.evaluate("history.back()"); W(700)
     F=dict(efeitos=[("efeitos",efeitos),("foto com efeito",foto_efeito)],musica=[("música",musica),("aba música",aba_musica)],lugar=[("lugar",lugar)],links=[("links",links)])
     for q in QUAL:

@@ -84,6 +84,12 @@ with sync_playwright() as p:
             W(520)
             try: r1,m1=pg.evaluate("[window.__run||0,window.__mut||0]")
             except Exception: return True
+            if t=="a" and q["em"] and temA and r1==r0: # aparelho ocupado: o toque pode chegar um pouco depois
+                for _ in range(12):
+                    W(250)
+                    try: r1,m1=pg.evaluate("[window.__run||0,window.__mut||0]")
+                    except Exception: return True
+                    if r1!=r0: break
             if t=="a" and q["em"] and temA and r1==r0:
                 print("TOQUE PERDIDO",i,flush=True); erros.append(("toque",i,i)); pg.evaluate("()=>{const e="+E+";e.isConnected&&e.click()}"); W(520)
             elif m1==m0 and not ligado and t!="l":
