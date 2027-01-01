@@ -55,7 +55,8 @@ with sync_playwright() as p:
             try:
                 pg.locator("#dock [data-tab=inicio]").click(); W(900); pg.evaluate("document.querySelector('[data-view=inicio] .scroll').scrollTop=0"); W(400); pg.click("[data-a=escreve]"); W(900); pg.evaluate("u=>{const t=document.querySelector('.cp');t.focus();document.execCommand('insertText',false,u)}",u); W(4000); foto("link-"+nome.replace(" ","-")); ok("link "+nome+" reconhecido",pg.locator(".cp-m .fora."+de).count()==1); pg.click("[data-view=publicar] [data-a=send]"); W(3500); a=pg.locator("[data-view=inicio] article").first; a.scroll_into_view_if_needed(); W(2500); foto("link-no-feed-"+nome.replace(" ","-")); print("    capa:",a.evaluate("e=>[...e.querySelectorAll('.fora img')].map(i=>[i.naturalWidth,i.naturalHeight,i.src.slice(0,80)])"))
                 q=a.locator("[data-a^='fora:']")
-                if q.count(): q.first.click(); W(9000)
+                if q.count() and not a.locator("iframe").count(): q.first.click(); W(9000)
+                else: W(6000); cd=c.new_cdp_session(pg); z="document.querySelector('[data-view=inicio] .scroll').scrollTop"; t0=pg.evaluate(z); b_=a.locator(".fora").bounding_box(); pg.screenshot(path=f"{SAI}/real-insta-antes.jpg",type="jpeg",quality=70); R0=min(b_["y"]+b_["height"]*.5,620); ev=lambda t,pts: cd.send("Input.dispatchTouchEvent",{"type":t,"touchPoints":[{"x":x,"y":y} for x,y in pts]}); ev("touchStart",[(206,R0)]); W(16); [(ev("touchMove",[(206,R0-k*20)]),W(14)) for k in range(1,15)]; ev("touchEnd",[]); W(1200); t1=pg.evaluate(z); ok("rolar o feed com o dedo em cima do Instagram",t1>t0+120,(round(t0),round(t1))); a.scroll_into_view_if_needed(); W(1500)
                 foto("link-tocando-"+nome.replace(" ","-")); fr=[f for f in pg.frames if f!=pg.main_frame and de.split("-")[0] in f.url]; ok("link "+nome+" abre dentro do Looply",len(fr)>0,[f.url[:110] for f in fr][:2])
                 for f in fr[:2]:
                     try: print("    dentro:",f.evaluate("document.body?.innerText.slice(0,200).replace(/\\n/g,' / ')"))
@@ -64,11 +65,18 @@ with sync_playwright() as p:
             for _ in range(4):
                 if not pg.evaluate("history.state?.n||0"): break
                 pg.evaluate("history.back()"); W(700)
+    def dedo(x,y0,y1,n=16):
+        ev=lambda t,pts: cd.send("Input.dispatchTouchEvent",{"type":t,"touchPoints":[{"x":x,"y":y} for x,y in pts]})
+        ev("touchStart",[(x,y0)]); W(16)
+        for k in range(1,n+1): ev("touchMove",[(x,y0+(y1-y0)*k/n)]); W(14)
+        ev("touchEnd",[]); W(1500)
     def reels():
-        cd=c.new_cdp_session(pg); pg.locator("#dock [data-tab=reels]").click(); W(9000)
+        global cd
+        cd=c.new_cdp_session(pg); pg.evaluate("location.hash=''"); pg.locator("#dock [data-tab=reels]").click(); W(9000)
         for k in range(5):
             r=pg.evaluate("(()=>{const q=document.querySelector('.rl'),h=q.clientHeight,i=Math.round(q.scrollTop/h),s=[...q.querySelectorAll('.r')][i],y=s?.querySelector('.ryt'),f=s?.querySelector('iframe'),v=s?.querySelector('video');return {i,de:y?y.className:v?'video':'?',quadro:f?f.src.slice(0,70):'',toca:v?!v.paused:null,total:q.querySelectorAll('.r').length}})()"); foto(f"reels-{k}"); print("    ",r); t0=pg.evaluate("document.querySelector('.rl').scrollTop")
-            cd.send("Input.synthesizeScrollGesture",dict(x=LARG//2,y=ALT//2,yDistance=-int(ALT*.7),speed=1600,gestureSourceType="touch" if CEL else "mouse")); W(7000); t1=pg.evaluate("document.querySelector('.rl').scrollTop"); ok(f"deslizar por cima do Reels {k+1} ({r['de'].split(' ')[1] if ' ' in r['de'] else r['de']})",t1>t0+200 or r["i"]==r["total"]-1,(round(t0),round(t1)))
+            dedo(LARG//2,int(ALT*.5) if k%2 else int(ALT*.74),int(ALT*.12)); W(6500); t1=pg.evaluate("document.querySelector('.rl').scrollTop"); ok(f"deslizar por cima do Reels {k+1} ({r['de'].split(' ')[1] if ' ' in r['de'] else r['de']}, {'no meio' if k%2 else 'embaixo'})",t1>t0+200 or r["i"]==r["total"]-1,(round(t0),round(t1)))
+        print("    tiktok responde:",pg.evaluate("fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent('https://www.tiktok.com/@scout2015/video/6718335390845095173'),{credentials:'omit'}).then(async r=>[r.status,(await r.text()).slice(0,120)]).catch(e=>'sem resposta: '+e.message)"))
     F=dict(efeitos=[("efeitos",efeitos),("foto com efeito",foto_efeito)],musica=[("música",musica),("aba música",aba_musica)],lugar=[("lugar",lugar)],links=[("links",links),("reels",reels)])
     for q in QUAL:
         for n,f in F[q]: passo(n,f)
