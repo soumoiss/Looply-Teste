@@ -1,0 +1,64 @@
+# funções que dependem da internet de verdade: efeitos de rosto, músicas, lugares e links de outros sites
+import sys,os,json,re,time
+from comum import *
+from playwright.sync_api import sync_playwright
+SAI=os.environ.get("SAI",AQUI+"/saida"); os.makedirs(SAI,exist_ok=True); QUAL=(sys.argv[1] if len(sys.argv)>1 else "efeitos,musica,lugar,links").split(","); R=[]
+def ok(n,v,x=""): R.append((n,bool(v))); print("ok   " if v else "FALHA",n,str(x)[:260],flush=True)
+with sync_playwright() as p:
+    b,c=abrir(p); pg=c.new_page(); pg.set_default_timeout(12000); W=pg.wait_for_timeout; log=[]
+    pg.on("pageerror",lambda e:(log.append(str(e)[:300]),print("ERRO pagina",str(e)[:300],flush=True))); pg.on("console",lambda m:print("AVISO",m.type,m.text[:260],flush=True) if m.type=="error" and "soumoiss.github.io" in (m.location.get("url") or "soumoiss.github.io") and "ERR_" not in m.text else None)
+    def foto(n): pg.screenshot(path=f"{SAI}/real-{n}.jpg",type="jpeg",quality=70)
+    def passo(n,f):
+        try: f()
+        except Exception as e: ok(n,False,str(e)[:300].replace("\n"," ")); foto("erro-"+n)
+        # volta ao início para a próxima parte
+        for _ in range(8):
+            if not pg.evaluate("document.querySelectorAll('#stack>*,#over>*').length"): break
+            pg.evaluate("history.back()"); W(600)
+            if pg.locator(".alert .b").count(): pg.locator(".alert .b").last.click(); W(500)
+    entrar(pg,"luna"); foto("inicio"); SOM="(()=>(window.__m||[]).some(a=>!a.paused&&a.currentTime>.3&&!a.muted))()"
+    pg.evaluate("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
+    def estudio_com_foto():
+        pg.locator(".sts button").first.click(); W(900)
+        with pg.expect_file_chooser() as fc: pg.click(".ag [data-a=galeria]")
+        fc.value.set_files(M+"foto.jpg"); pg.wait_for_selector(".estudio .es-m"); W(1500)
+    def efeitos():
+        pg.locator(".sts button").first.click(); W(900); pg.click(".ag [data-a=efeitos]"); pg.wait_for_function("document.querySelector('.camera video')?.videoWidth",timeout=40000); n=pg.locator(".cam-e button").count(); print("efeitos:",n); ok("câmera aberta",n>5,pg.evaluate("(()=>{const v=document.querySelector('.camera video');return [v.videoWidth,v.videoHeight]})()"))
+        pg.evaluate("document.querySelector(\".cam-e [data-a='fx:1']\").click()")
+        pg.wait_for_function("window.__lente?.L?.length>0",timeout=90000); ok("rosto encontrado pelo modelo de verdade",True,pg.evaluate("document.querySelector('.cam-n').textContent")); W(1200); nomes=[]
+        for i in range(1,n):
+            pg.evaluate("i=>document.querySelector(`.cam-e [data-a='fx:${i}']`).click()",i); W(1500); nm=pg.evaluate("i=>document.querySelector(`.cam-e [data-a='fx:${i}']`).ariaLabel",i); nomes.append(nm); foto(f"efeito-{i:02d}")
+        ok("todos os efeitos passam sem erro",not log,nomes); q=pg.evaluate("(async()=>{const t=[];let a=performance.now();for(let i=0;i<20;i++){await new Promise(requestAnimationFrame);const b=performance.now();t.push(Math.round(b-a));a=b}return t.join(' ')})()"); print("quadros (ms):",q)
+        pg.evaluate("document.querySelector(\".cam-e [data-a='fx:2']\").click()"); W(1200)
+        pg.locator(".cam-m [data-a='modo:boom']").click(); W(900); pg.locator(".shut").click(); pg.wait_for_function("document.querySelector('.estudio video.es-m')?.videoWidth",timeout=60000); W(1500); foto("boomerang"); ok("boomerang",True,pg.evaluate("(()=>{const v=document.querySelector('.estudio video.es-m');return [v.videoWidth,v.videoHeight,v.duration]})()"))
+        n0=pg.evaluate("LooplyTeste.db().stories.length"); pg.click(".es-p [data-a=pub]"); pg.wait_for_function("n=>LooplyTeste.db().stories.length>n",arg=n0,timeout=90000); ok("publica o boomerang",True); W(1500)
+    def foto_efeito():
+        pg.locator(".sts button").first.click(); W(900); pg.click(".ag [data-a=efeitos]"); pg.wait_for_function("document.querySelector('.camera video')?.videoWidth",timeout=40000); pg.evaluate("document.querySelector(\".cam-e [data-a='fx:3']\").click()"); pg.wait_for_function("window.__lente?.L?.length>0",timeout=90000); W(1500); pg.locator(".shut").click(); pg.wait_for_selector(".estudio .es-m",timeout=40000); W(2000); foto("foto-com-efeito"); r=pg.evaluate("(()=>{const m=document.querySelector('.es-m'),s=document.querySelector('.es-s').getBoundingClientRect(),w=m.naturalWidth||m.videoWidth||m.width,h=m.naturalHeight||m.videoHeight||m.height;return [w,h,s.width/s.height]})()"); ok("foto com efeito, proporção igual",abs(r[0]/r[1]-r[2])<.02,r)
+    def musica():
+        estudio_com_foto(); pg.click(".es-f [data-a=musica]"); pg.wait_for_function("document.querySelectorAll('.mu-i').length>3",timeout=40000); W(1500); foto("musicas-em-alta"); ok("músicas em alta",True,pg.evaluate("[...document.querySelectorAll('.mu-i')].slice(0,4).map(e=>e.innerText.replace(/\\n/g,' / '))"))
+        pg.fill(".sheet input[type=search]","Oceano Djavan"); pg.wait_for_function("[...document.querySelectorAll('.mu-i')].some(e=>/djavan/i.test(e.innerText))",timeout=30000); W(1200); foto("musicas-busca"); ok("busca de música",True,pg.evaluate("[...document.querySelectorAll('.mu-i')].slice(0,4).map(e=>e.innerText.replace(/\\n/g,' / '))"))
+        pg.locator('.sheet [data-a^="usa:"]').first.click(); pg.wait_for_function(SOM,timeout=30000); ok("música toca no estúdio",True); W(1500); foto("musica-no-estudio"); pg.locator(".estudio [data-a=pronto]").first.click(); W(900)
+        n0=pg.evaluate("LooplyTeste.db().stories.length"); pg.click(".es-p [data-a=pub]"); pg.wait_for_function("n=>LooplyTeste.db().stories.length>n",arg=n0,timeout=90000); ok("publica com música",True); W(1500); pg.evaluate("window.__m=[];location.hash='#/agora/'+LooplyTeste.db().stories.at(-1).id"); pg.wait_for_function(SOM,timeout=30000); foto("musica-ao-assistir"); ok("música toca ao assistir",True)
+    def aba_musica():
+        pg.locator("#dock [data-tab=musica]").click(); W(1500); pg.wait_for_function("document.querySelectorAll('[data-view=musica] img,#tabs section:not([hidden]) img').length>3",timeout=30000); W(2500); foto("aba-musica"); im=pg.evaluate("[...document.querySelectorAll('#tabs section:not([hidden]) img')].filter(i=>i.getAttribute('src')&&i.getBoundingClientRect().width>3).map(i=>[i.naturalWidth,i.src.slice(0,90)])"); ruins=[x for x in im if not x[0]]; ok("capas carregam",len(im)>3 and not ruins,(len(im),ruins[:3]))
+    def lugar():
+        pg.locator("#dock [data-tab=chat]").click(); W(1200); pg.locator(".ch",has_text="Davi").first.click(); W(1500); pg.click(".sl-f [data-a=plus]"); W(600); pg.click(".anx [data-a=local]"); W(1200); pg.fill(".sheet input","Porto das Barcas Parnaíba"); pg.wait_for_function("[...document.querySelectorAll('.sheet .row')].some(e=>/Parna/i.test(e.innerText))",timeout=30000); foto("lugares"); ok("busca de lugar",True,pg.evaluate("[...document.querySelectorAll('.sheet .row')].slice(0,3).map(e=>e.innerText.replace(/\\n/g,' / '))")); pg.locator(".sheet .row",has_text=re.compile("Parna",re.I)).first.click(); W(3500); pg.wait_for_function("[...document.querySelectorAll('.pla.mp .mapa img')].filter(i=>i.naturalWidth>100).length>=4",timeout=25000); foto("mapa"); ok("mapa aparece na conversa",True)
+        pg.click(".sl-f [data-a=plus]"); W(600); pg.click(".anx [data-a=local]"); W(900); pg.click(".sheet [data-a=aqui]"); W(5000); foto("minha-localizacao"); ok("minha localização vira endereço",pg.evaluate("[...document.querySelectorAll('.pla.mp')].at(-1).innerText").strip()!="",pg.evaluate("[...document.querySelectorAll('.pla.mp')].at(-1).innerText.replace(/\\n/g,' / ')"))
+    def links():
+        pg.locator("#dock [data-tab=chat]").click(); W(1200)
+        if not pg.locator("[data-view=sala]").count(): pg.locator(".ch",has_text="Davi").first.click(); W(1500)
+        for nome,u in (("YouTube","https://www.youtube.com/watch?v=aqz-KE-bpKQ"),("YouTube Shorts","https://www.youtube.com/shorts/tPEE9ZwTmy0"),("TikTok","https://www.tiktok.com/@scout2015/video/6718335390845095173"),("Instagram","https://www.instagram.com/p/CUbHfhpswxt/"),("Spotify","https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl")):
+            try:
+                pg.fill(".cx-t",u); pg.click(".snd"); W(3500); foto("link-"+nome.replace(" ","-")); e=pg.locator(".m.me").last; print(nome,"| na conversa:",e.inner_text().replace("\n"," / ")[:160]); k=e.locator("[data-a]").first; k.click(); W(6000); foto("link-aberto-"+nome.replace(" ","-")); fr=[f.url[:110] for f in pg.frames if f!=pg.main_frame]; ok("link "+nome,pg.evaluate("document.querySelectorAll('#stack>*,#over>*').length")>1 or fr,fr[:2])
+                for f in pg.frames:
+                    if f!=pg.main_frame:
+                        try: print("    dentro:",f.evaluate("document.body?.innerText.slice(0,140).replace(/\\n/g,' / ')"))
+                        except Exception: pass
+            except Exception as ex: ok("link "+nome,False,str(ex)[:200].replace("\n"," ")); foto("erro-link-"+nome.replace(" ","-"))
+            for _ in range(4):
+                if pg.evaluate("document.querySelectorAll('#stack>*,#over>*').length")<=1: break
+                pg.evaluate("history.back()"); W(700)
+    F=dict(efeitos=[("efeitos",efeitos),("foto com efeito",foto_efeito)],musica=[("música",musica),("aba música",aba_musica)],lugar=[("lugar",lugar)],links=[("links",links)])
+    for q in QUAL:
+        for n,f in F[q]: passo(n,f)
+    print("FALHAS:",[n for n,v in R if not v] or "nenhuma"); b.close()

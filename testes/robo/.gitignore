@@ -1,0 +1,5 @@
+marcado/
+saida/
+*.pem
+midia/rosto.mjpeg
+__pycache__/

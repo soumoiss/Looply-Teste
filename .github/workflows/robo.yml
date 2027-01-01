@@ -1,0 +1,64 @@
+name: Robôs que apertam tudo
+on:
+  push:
+    branches: [main]
+    paths: ["testes/**", ".github/workflows/robo.yml"]
+  workflow_dispatch:
+concurrency:
+  group: robo
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: luna-inicio, c: "robo.py luna inicio luna-inicio", min: 18 }
+          - { n: luna-reels, c: "robo.py luna reels luna-reels", min: 12 }
+          - { n: luna-cartas, c: "robo.py luna cartas luna-cartas", min: 18 }
+          - { n: luna-musica, c: "robo.py luna musica luna-musica", min: 18 }
+          - { n: luna-galeria, c: "robo.py luna galeria luna-galeria", min: 18 }
+          - { n: luna-chat, c: "robo.py luna chat luna-chat", min: 20 }
+          - { n: luna-ajustes, c: "robo.py luna #/ajustes,#/atividade,#/buscar,#/u/davi luna-ajustes", min: 18 }
+          - { n: adm, c: "robo.py peixinho #/adm adm", min: 24 }
+          - { n: davi-chat, c: "robo.py davi chat davi-chat", min: 18 }
+          - { n: davi-inicio, c: "robo.py davi inicio davi-inicio", min: 18 }
+          - { n: sofia-galeria, c: "robo.py sofia galeria,cartas sofia-galeria", min: 20 }
+          - { n: largo-inicio, c: "robo.py luna inicio,reels largo-inicio", min: 18, tela: 1366x768 }
+          - { n: largo-chat, c: "robo.py luna chat largo-chat", min: 18, tela: 1366x768 }
+          - { n: largo-galeria, c: "robo.py luna galeria,musica largo-galeria", min: 20, tela: 1366x768 }
+          - { n: largo-cartas, c: "robo.py luna cartas,#/ajustes largo-cartas", min: 18, tela: 1366x768 }
+          - { n: largo-adm, c: "robo.py peixinho #/adm largo-adm", min: 20, tela: 1366x768 }
+          - { n: real-efeitos, c: "real.py efeitos", min: 10 }
+          - { n: real-rede, c: "real.py musica,lugar,links", min: 10 }
+    env:
+      NAVEGADOR: chrome
+      TELA: ${{ matrix.tela || '412x892' }}
+      MIN: ${{ matrix.min }}
+      TAREFA: ${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: pip install playwright
+      - run: testes/robo/prepara.sh
+      - name: Apertar
+        run: cd testes/robo && (timeout 2000 python3 ${{ matrix.c }} > "saida/${{ matrix.n }}.txt" 2>&1; echo "fim $?" >> "saida/${{ matrix.n }}.txt"); tail -40 "saida/${{ matrix.n }}.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.n }}", path: testes/robo/saida }
+  junta:
+    needs: robo
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: tudo, merge-multiple: true }
+      - name: Guardar
+        run: |
+          cd tudo && git init -q -b robos && git add -A && git -c user.name=Looply -c user.email=looply@users.noreply.github.com commit -q -m "O que os robôs viram"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" robos
