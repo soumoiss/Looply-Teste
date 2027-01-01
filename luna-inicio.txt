@@ -1,0 +1,27 @@
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|post-menu|1
+  sumiu menu|n|Apagar|1
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|post-menu|1
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|user|1
+TOQUE PERDIDO stories|a|user|1 | stories | embaixo: <img class="st-foto" alt="" data-m="looply-media|stories/b0000000-0000-4000-8004-000000000 | foco: <body data-tab="inicio" aria-current="true" class="deep dark | pointerdown tab:inicio 50,848, pointerup tab:inicio 50,848, click tab:inicio 49,847, pointerdown story:a0000000-0000-4000-8000-000000000003 145,158, pointerup story:a0000000-0000-4000-8000-000000000003 145,158, click story:a0000000-0000-4000-8000-000000000003 145,158, pointerdown st-foto 80,494, pointerup screen story 80,494, click st-foto 80,494
+  sumiu sala|l|hold|1
+SEM EFEITO aviso:Denunciar|v|Enviar|1
+TOQUE PERDIDO sala|a|plus|1 | stories>perfil>sala | embaixo: <form class="cx" data-s="send"><button type="button" class="round glass" data-a="plus" ari | foco: <textarea class="cx-t" rows="1" placeholder="Mensagem" aria- | click story:a0000000-0000-4000-8000-000000000004 145,158, pointerdown user:a0000000-0000-4000-8000-000000000004 74,43, pointerup user:a0000000-0000-4000-8000-000000000004 74,43, click user:a0000000-0000-4000-8000-000000000004 74,43, pointerdown chat:a0000000-0000-4000-8000-000000000004 302,342, pointerup chat:a0000000-0000-4000-8000-000000000004 302,342, click chat:a0000000-0000-4000-8000-000000000004 302,342, pointerdown cx-t 58,861, pointerup cx-t 58,861, click cx-t 64,861
+TOQUE PERDIDO sala|a|plus|1 | stories>perfil>sala | embaixo: <form class="cx" data-s="send"><button type="button" class="round glass" data-a="plus" ari | foco: <textarea class="cx-t" rows="1" placeholder="Mensagem" aria- | click story:a0000000-0000-4000-8000-000000000004 145,158, pointerdown user:a0000000-0000-4000-8000-000000000004 74,43, pointerup user:a0000000-0000-4000-8000-000000000004 74,43, click user:a0000000-0000-4000-8000-000000000004 74,43, pointerdown chat:a0000000-0000-4000-8000-000000000004 302,342, pointerup chat:a0000000-0000-4000-8000-000000000004 302,342, click chat:a0000000-0000-4000-8000-000000000004 302,342, pointerdown cx-t 58,861, pointerup cx-t 58,861, click cx-t 64,861
+TOQUE PERDIDO sala|a|plus|1 | stories>perfil>sala | embaixo: <textarea class="cx-t" rows="1" placeholder="Mensagem" aria-label="Mensagem" data-i="type" | foco: <textarea class="cx-t" rows="1" placeholder="Mensagem" aria- | click story:a0000000-0000-4000-8000-000000000004 145,158, pointerdown user:a0000000-0000-4000-8000-000000000004 74,43, pointerup user:a0000000-0000-4000-8000-000000000004 74,43, click user:a0000000-0000-4000-8000-000000000004 74,43, pointerdown chat:a0000000-0000-4000-8000-000000000004 302,342, pointerup chat:a0000000-0000-4000-8000-000000000004 302,342, click chat:a0000000-0000-4000-8000-000000000004 302,342, pointerdown cx-t 87,861, pointerup cx-t 87,861, click cx-t 87,861
+SEM EFEITO aviso:Bilhete|v|Enviar|1
+TOQUE PERDIDO sala|a|plus|1 | stories>perfil>sala | embaixo: <textarea class="cx-t" rows="1" placeholder="Mensagem" aria-label="Mensagem" data-i="type" | foco: <textarea class="cx-t" rows="1" placeholder="Mensagem" aria- | click story:a0000000-0000-4000-8000-000000000004 145,158, pointerdown user:a0000000-0000-4000-8000-000000000004 74,43, pointerup user:a0000000-0000-4000-8000-000000000004 74,43, click user:a0000000-0000-4000-8000-000000000004 74,43, pointerdown chat:a0000000-0000-4000-8000-000000000004 302,342, pointerup chat:a0000000-0000-4000-8000-000000000004 302,342, click chat:a0000000-0000-4000-8000-000000000004 302,342, pointerdown cx-t 105,861, pointerup cx-t 105,861, click cx-t 105,861
+TOQUE PERDIDO sala|a|plus|1 | stories>perfil>sala | embaixo: <form class="cx" data-s="send"><button type="button" class="round glass" data-a="plus" ari | foco: <textarea class="cx-t" rows="1" placeholder="Mensagem" aria- | click story:a0000000-0000-4000-8000-000000000004 145,158, pointerdown user:a0000000-0000-4000-8000-000000000004 74,43, pointerup user:a0000000-0000-4000-8000-000000000004 74,43, click user:a0000000-0000-4000-8000-000000000004 74,43, pointerdown chat:a0000000-0000-4000-8000-000000000004 302,342, pointerup chat:a0000000-0000-4000-8000-000000000004 302,342, click chat:a0000000-0000-4000-8000-000000000004 302,342, pointerdown cx-t 58,861, pointerup cx-t 58,861, click cx-t 64,861
+SEM EFEITO velha|a|cell|1
+SEM EFEITO velha|a|cell|2
+  sumiu veil |a|v:undefined|1
+  sumiu sala|l|opc|1
+SEM EFEITO aviso:Para Sofia|v|Enviar|1
+== inicio: 303 ações, 6 erros, 1080 s
+total 303 ações, 881 toques, erros 6
+fim 0

@@ -1,0 +1,23 @@
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|post-menu|1
+  sumiu menu|n|Apagar|1
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|post-menu|1
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|user|1
+SEM EFEITO aviso:Denunciar|v|Enviar|1
+  sumiu editor|a|figuras|1
+SEM EFEITO aviso:Para Sofia|v|Enviar|1
+SEM EFEITO Comentários|a|em|2
+  sumiu Comentários|l|opc|1
+  sumiu Why Now|a|galeria|1
+SEM EFEITO publicar|a|send|1
+  sumiu publicar|a|crop|1
+SEM EFEITO aviso:YouTube, Instagram ou TikTok|v|Adicionar|1
+== inicio: 341 ações, 0 erros, 1080 s
+== reels: 341 ações, 0 erros, 1083 s
+total 341 ações, 851 toques, erros 0
+fim 0

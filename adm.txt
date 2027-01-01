@@ -1,0 +1,17 @@
+SEM EFEITO conversa|a|mudo|1
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|post-menu|1
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|user|1
+SEM EFEITO conexoes|a|f:a0000000-0000-4000-8000-000000000003|1
+SEM EFEITO aviso:Novo álbum|v|Criar|1
+SEM EFEITO aviso:Nova senha|v|Trocar|1
+SEM EFEITO aviso:Excluir conta?|v|Excluir|1
+SEM EFEITO aviso:Novo convite|v|Criar|1
+SEM EFEITO Comentários|a|em|2
+  sumiu Comentários|l|opc|1
+== #/adm: 372 ações, 0 erros, 1441 s
+total 372 ações, 1125 toques, erros 0
+fim 0

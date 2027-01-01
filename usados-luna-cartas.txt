@@ -1,0 +1,105 @@
+entrada.js|authScreen|acao|quick|30:11
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|s?.favorite ? "Tirar das favoritas" : "Favoritar"|26:233
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|view escrever|acao|ver|88:305
+cartas.js|view escrever|acao|envia|89:11
+cartas.js|view escrever|acao|para|88:582
+pessoas.js|pickPeople|folha|p|17:321
+core.js|sheet|acao|sheet-done|161:142
+pessoas.js|pickPeople|pronto|onDone|17:208
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|view escrever|acao|para|88:582
+pessoas.js|pickPeople|folha|tds|17:443
+pessoas.js|pickPeople|folha|q|17:282
+cartas.js|view escrever|acao|p|88:1176
+cartas.js|view escrever|acao|font|88:1292
+cartas.js|view escrever|acao|fmt|88:727
+cartas.js|view escrever|acao|ink|88:1319
+cartas.js|view escrever|acao|anexo|88:1442
+cartas.js|view escrever|menu|"Fotos e vídeos"|88:1625
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|view escrever|acao|anexo|88:1442
+cartas.js|view escrever|menu|"Gravar áudio"|88:1829
+gravador.js|gravarAudio|folha|grava|8:11
+gravador.js|gravarAudio|folha|para|10:10
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|view escrever|acao|anexo|88:1442
+cartas.js|view escrever|menu|"Arquivo"|88:1946
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|view escrever|acao|anexo|88:1442
+cartas.js|view escrever|menu|"Tirar foto"|88:1726
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|view escrever|acao|anexo|88:1442
+cartas.js|view escrever|acao|tranca|88:2064
+cartas.js|view escrever|folha|ok|88:2502
+cartas.js|view escrever|acao|hora|88:2709
+cartas.js|view escrever|folha|ok|88:3154
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|view escrever|acao|hora|88:2709
+cartas.js|view escrever|acao|unica|88:1047
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Responder"|26:350
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|"Marcar como lida"|26:515
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|menu|s?.favorite ? "Tirar das favoritas" : "Favoritar"|26:233
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|acao|vem|25:1793
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|view carta|acao|vai|46:9
+cartas.js|view carta|acao|mais|47:64
+cartas.js|view carta|menu|"Copiar texto"|47:560
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|view carta|acao|mais|47:64
+cartas.js|view carta|menu|"Salvar como imagem"|47:678
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|view carta|acao|mais|47:64
+cartas.js|view carta|acao|reag|47:964
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|view carta|acao|reag|47:964
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|view carta|acao|reag|47:964
+cartas.js|view carta|acao|fav|45:1026
+cartas.js|view carta|acao|resp|45:963
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|view carta|acao|resp|45:963
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|view carta|acao|senha|45:19
+cartas.js|tab cartas|acao|lupa|25:223
+cartas.js|tab cartas|acao|cal|25:381
+cartas.js|tab cartas|folha|mes|25:588
+cartas.js|tab cartas|folha|d|25:644
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|cal|25:381
+cartas.js|tab cartas|acao|nova|25:1939
+cartas.js|tab cartas|acao|t|25:153
+cartas.js|tab cartas|acao|antiga|25:1717
+cartas.js|tab cartas|acao|sub|25:323
+core.js||global|tab|222:32
+cartas.js|tab cartas|acao|t|25:153

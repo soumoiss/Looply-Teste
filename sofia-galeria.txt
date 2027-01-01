@@ -1,0 +1,9 @@
+SEM EFEITO aviso:Novo álbum|v|Criar|1
+SEM EFEITO Comentários|a|em|2
+SEM EFEITO perfil|a|follow|1
+  sumiu galeria|a|pes|1
+== galeria: 250 ações, 0 erros, 757 s
+  sumiu cartas|a|ag|1
+== cartas: 297 ações, 0 erros, 879 s
+total 297 ações, 701 toques, erros 0
+fim 0

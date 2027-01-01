@@ -1,0 +1,9 @@
+efeitos: 15
+ok    câmera aberta [960, 1280]
+ok    todos os filtros passam sem erro ['Velvet', 'Noir', 'Golden', 'Nova', 'Dream', 'Lume', 'Maré', 'Rosé', 'Menta', 'Filme', 'Névoa', 'Carta', 'Neon', 'Grafite']
+quadros (ms): 26 8 33 20 22 8 34 16 26 7 34 17 27 6 36 18 26 4 37 13
+ok    boomerang [720, 960, 1.658711]
+ok    publica o boomerang 
+ok    foto com filtro, proporção igual [960, 1280, 0.7500071109594106]
+FALHAS: nenhuma
+fim 0

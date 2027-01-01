@@ -1,0 +1,4 @@
+== cartas: 62 ações, 0 erros, 177 s
+== #/ajustes: 238 ações, 0 erros, 468 s
+total 238 ações, 448 toques, erros 0
+fim 0

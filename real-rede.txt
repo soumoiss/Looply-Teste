@@ -1,0 +1,41 @@
+ok    músicas em alta ['Resenha 011 / DG e Batidão Stronda', 'Pós (Ao Vivo) / Felipe e Rodrigo', 'BATE COXA / PEDRO SAMPAIO', 'Postinho de Gasolina / João Gustavo e Murilo']
+ok    busca de música ['Oceano / Djavan', 'Oceano Ao Vivo / Djavan', 'Tanta Saudade (De "Tanta Saudade") / Djavan', 'Oceano - Releitura Djavan / Lauren Mor']
+ok    música toca no estúdio 
+ok    publica com música 
+ok    música toca ao assistir 
+ok    capas carregam (8, [])
+ok    busca de lugar ['Porto das Barcas / Rua Merval Veras, Nossa Senhora do Carmo, Parnaíba']
+ok    mapa aparece na conversa 
+ok    minha localização vira endereço © OpenStreetMap / Rua Benjamim Constant, Centro, Piauí
+ok    link YouTube reconhecido 
+    capa: [[480, 360, 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg']]
+ok    link YouTube abre dentro do Looply ['https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&mute=0&playsinline=1&loop=1&playlist=aqz-KE-bpKQ']
+    dentro: Faça login para confirmar que você não é um bot / Isso ajuda a proteger nossa comunidade / Fazer login / Saiba mais
+ok    link YouTube Shorts reconhecido 
+    capa: [[480, 360, 'https://i.ytimg.com/vi/tPEE9ZwTmy0/hqdefault.jpg']]
+ok    link YouTube Shorts abre dentro do Looply ['https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&mute=0&playsinline=1&loop=1&playlist=aqz-KE-bpKQ', 'https://www.youtube-nocookie.com/embed/tPEE9ZwTmy0?autoplay=1&mute=0&playsinline=1&loop=1&playlist=tPEE9ZwTmy0']
+    dentro: Faça login para confirmar que você não é um bot / Isso ajuda a proteger nossa comunidade / Fazer login / Saiba mais
+    dentro: Faça login para confirmar que você não é um bot / Isso ajuda a proteger nossa comunidade / Fazer login / Saiba mais
+ok    link TikTok reconhecido 
+    capa: [[0, 0, '']]
+ok    rolar o feed com o dedo em cima do Instagram (283, 597)
+ok    link TikTok abre dentro do Looply ['https://www.tiktok.com/player/v1/6718335390845095173?autoplay=0&muted=0&loop=1&rel=0&description=0&music_info=']
+    dentro: Scout, Suki & Stella / scout2015 / 00:00/00:10 / 35.6K / 5692 / 2312
+ok    link Instagram reconhecido 
+    capa: []
+ok    rolar o feed com o dedo em cima do Instagram (215, 489)
+ok    link Instagram abre dentro do Looply ['https://www.instagram.com/p/CUbHfhpswxt/embed/']
+    dentro: everydayastronaut / Verificado / Space Center Houston / Ver perfil / everydayastronaut / Verificado / 516 posts · 304K seguidores / Ver mais no Instagram / Curtir / Comentar / Compartilhar / Salvar / 6.762 curtidas / Adicione 
+     {'i': 0, 'de': 'ryt instagram ig-p ', 'quadro': 'https://www.instagram.com/p/CUbHfhpswxt/embed/', 'toca': None, 'total': 14}
+ok    deslizar por cima do Reels 1 (instagram, embaixo) (0, 892)
+     {'i': 1, 'de': 'ryt tiktok  ', 'quadro': 'https://www.tiktok.com/player/v1/6718335390845095173?autoplay=1&muted=', 'toca': None, 'total': 14}
+ok    deslizar por cima do Reels 2 (tiktok, no meio) (892, 1784)
+     {'i': 2, 'de': 'ryt youtube  ', 'quadro': 'https://www.youtube-nocookie.com/embed/tPEE9ZwTmy0?autoplay=1&mute=1&p', 'toca': None, 'total': 14}
+ok    deslizar por cima do Reels 3 (youtube, embaixo) (1784, 2676)
+     {'i': 3, 'de': 'ryt youtube  lg', 'quadro': 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&mute=1&p', 'toca': None, 'total': 14}
+ok    deslizar por cima do Reels 4 (youtube, no meio) (2676, 3568)
+     {'i': 4, 'de': 'video', 'quadro': '', 'toca': True, 'total': 14}
+ok    deslizar por cima do Reels 5 (video, embaixo) (3568, 4460)
+    tiktok responde: [200, '{"version":"1.0","type":"video","width":"325","height":"578","html":"<iframe height=\\"578\\" width=\\"325\\" src=\\"https://']
+FALHAS: nenhuma
+fim 0

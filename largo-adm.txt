@@ -1,0 +1,13 @@
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|post-menu|1
+  sumiu post|a|user|1
+  sumiu perfil|a|item|1
+  sumiu post|a|user|1
+SEM EFEITO aviso:Novo álbum|v|Criar|1
+SEM EFEITO aviso:Novo convite|v|Criar|1
+SEM EFEITO Comentários|a|em|2
+  sumiu Comentários|l|opc|1
+== #/adm: 335 ações, 0 erros, 1201 s
+total 335 ações, 1029 toques, erros 0
+fim 0

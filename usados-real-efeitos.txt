@@ -1,0 +1,6 @@
+entrada.js|authScreen|acao|quick|30:11
+agora.js||global|agora|50:14
+agora.js|agora|folha|efeitos|42:137
+camera.js|view camera|acao|fx|78:225
+camera.js|view camera|acao|modo|78:35
+estudio.js|view editor|acao|pub|255:9

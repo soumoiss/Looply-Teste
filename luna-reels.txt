@@ -1,0 +1,11 @@
+SEM EFEITO perfil|a|conn|2
+SEM EFEITO aviso:Denunciar|v|Enviar|1
+SEM EFEITO aviso:Bilhete|v|Enviar|1
+SEM EFEITO velha|a|cell|1
+SEM EFEITO velha|a|cell|2
+  sumiu veil |a|v:undefined|1
+  sumiu sala|l|opc|1
+SEM EFEITO aviso:Para Caio|v|Enviar|1
+== reels: 168 ações, 0 erros, 720 s
+total 168 ações, 662 toques, erros 0
+fim 0

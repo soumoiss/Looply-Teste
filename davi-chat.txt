@@ -1,0 +1,8 @@
+SEM EFEITO perfil|a|item|1
+SEM EFEITO conexoes|a|f:a0000000-0000-4000-8000-000000000002|1
+SEM EFEITO aviso:Para Bia|v|Enviar|1
+SEM EFEITO Comentários|a|em|2
+SEM EFEITO aviso:Denunciar|v|Enviar|1
+== chat: 219 ações, 0 erros, 659 s
+total 219 ações, 509 toques, erros 0
+fim 0

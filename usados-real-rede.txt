@@ -1,0 +1,19 @@
+entrada.js|authScreen|acao|quick|30:11
+agora.js||global|agora|50:14
+agora.js|agora|folha|galeria|42:171
+estudio.js|view editor|acao|musica|curto
+trilha.js|escolher|folha|q|83:7
+trilha.js|escolher|folha|usa|86:9
+estudio.js|view editor>musica|acao|pronto|173:665
+estudio.js|view editor|acao|pub|255:9
+core.js||global|tab|222:32
+chat.js|tab chat|acao|open|27:793
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|local|79:1614
+lugares.js|escolherLugar|folha|q|15:7
+lugares.js|escolherLugar|folha|usa|17:9
+lugares.js|escolherLugar|folha|aqui|18:10
+feed.js|tab inicio|acao|escreve|81:576
+feed.js|view publicar|acao|cola|96:416
+feed.js|view publicar|acao|send|97:10
+feed.js||global|fora|37:8

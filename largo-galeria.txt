@@ -1,0 +1,34 @@
+  sumiu Comentários|a|user|2
+  sumiu Comentários|a|user|2
+SEM EFEITO aviso:Novo álbum|v|Criar|1
+SEM EFEITO Comentários|a|em|2
+  sumiu galeria|a|alb|1
+  sumiu album|l|hold|1
+  sumiu galeria|a|alb|1
+  sumiu galeria|a|pes|1
+  sumiu album|a|abre|2
+  sumiu viewer|a|gp|1
+  sumiu Na foto|a|user|1
+  sumiu galeria|a|pes|1
+  sumiu album|a|abre|2
+  sumiu viewer|a|gp|1
+  sumiu galeria|a|pes|1
+  sumiu album|a|abre|2
+  sumiu galeria|a|pes|1
+  sumiu galeria|a|alb|2
+  sumiu album|a|mais|1
+  sumiu menu|n|Adicionar fotos|1
+  sumiu galeria|a|alb|2
+  sumiu album|a|mais|1
+  sumiu galeria|a|alb|2
+  sumiu galeria|a|pes|2
+== galeria: 282 ações, 0 erros, 1005 s
+TOQUE PERDIDO editor|a|previa|1 | camera>editor | embaixo: <div class="es-w"><div class="es-s" style="--r: 0.75;"><img class="es-m" alt="" draggable= | foco: <body data-tab="musica" aria-current="true" class="deep dark | click foto 517,346, pointerdown fx:0 729,640, pointerup fx:0 729,640, click fx:0 729,640, pointerdown fx:1 807,640, pointerup fx:1 807,640, click fx:1 807,640, pointerdown es-w 1115,32, pointerup es-w 1115,32, click es-w 1115,32
+  sumiu editor|a|tr-troca|1
+  sumiu editor|a|figuras|1
+  sumiu Figurinhas|l|opc|1
+  sumiu editor|a|figuras|1
+ERRO pagina Cannot read properties of undefined (reading 'replace') || at t.normalizeContentType (https://embed.music.apple.com/build/p-ea4fe5f3.entry.js:1:2922) < at st (https://embed.music.apple.com/build/p-ea4fe5f3.entry.js:1:183920) < at qa.componentWillLoad (https://embed.music.apple.com/build/p | em: menu|n|Ouvir inteira|1
+== musica: 377 ações, 2 erros, 1200 s
+total 377 ações, 1004 toques, erros 2
+fim 0

@@ -1,0 +1,736 @@
+adm.js|bloco|folha|abre|19:125
+adm.js|bloco|folha|m|19:147
+adm.js|bloco|menu|"Apagar"|19:519
+adm.js|bloco|menu|x.moderated ? "Mostrar" : "Ocultar"|19:305
+adm.js|lista|folha|novo|42:114
+adm.js|lista|folha|x|42:244
+adm.js|novaConta|folha|cop|12:1366
+adm.js|novaConta|folha|cria|12:434
+adm.js|novaConta|folha|env|12:1275
+adm.js|novaConta|folha|mais|12:1477
+adm.js|novaConta|folha|nome|12:102
+adm.js|novaConta|folha|user|12:310
+adm.js|novaConta|folha|whats|12:1391
+adm.js|novoAviso|folha|foto|34:491
+adm.js|novoAviso|folha|ok|34:605
+adm.js|novoPush|folha|ok|36:207
+adm.js|novoPush|folha|quem|36:94
+adm.js|novoPush|folha|todos|36:177
+adm.js|tela adm-antigas|folha|e|25:97
+adm.js|tela adm-antigas|folha|novo|26:12
+adm.js|tela adm-antigas|folha|ok|26:1204
+adm.js|tela adm-antigas|folha|ok|26:500
+adm.js|tela adm-antigas|folha|quem|26:1078
+adm.js|tela adm-antigas|folha|refaz|25:775
+adm.js|tela adm-antigas|folha|rm|26:1718
+adm.js|tela adm-avisos|folha|novo|35:119
+adm.js|tela adm-avisos|folha|quem|35:150
+adm.js|tela adm-avisos|folha|tira|35:651
+adm.js|tela adm-chamadas|folha|x|32:88
+adm.js|tela adm-convites|folha|env|15:538
+adm.js|tela adm-convites|folha|novo|15:293
+adm.js|tela adm-convites|folha|on|15:195
+adm.js|tela adm-convites|folha|x|15:591
+adm.js|tela adm-denuncias|folha|no|30:184
+adm.js|tela adm-denuncias|folha|ok|30:93
+adm.js|tela adm-exportar|folha|x|47:77
+adm.js|tela adm-figs|folha|mais|27:374
+adm.js|tela adm-figs|folha|x|27:206
+adm.js|tela adm-funcoes|folha|dia|41:164
+adm.js|tela adm-funcoes|folha|f|41:1119
+adm.js|tela adm-funcoes|folha|m|41:1214
+adm.js|tela adm-funcoes|folha|ok|41:964
+adm.js|tela adm-funcoes|folha|txt|41:548
+adm.js|tela adm-grupos|folha|m|29:85
+adm.js|tela adm-grupos|menu|"Renomear"|29:178
+adm.js|tela adm-grupos|menu|g.archived_at ? "Reabrir" : "Encerrar"|29:442
+adm.js|tela adm-jogos|folha|f|31:82
+adm.js|tela adm-pessoas|folha|novo|13:157
+adm.js|tela adm-pessoa|folha|apaga|14:1964
+adm.js|tela adm-pessoa|folha|bio|14:719
+adm.js|tela adm-pessoa|folha|nome|14:426
+adm.js|tela adm-pessoa|folha|senha|14:1018
+adm.js|tela adm-pessoa|folha|sess|14:1664
+adm.js|tela adm-pessoa|folha|susp|14:1371
+adm.js|tela adm-pessoa|folha|vip|14:1268
+adm.js|tela adm-push|folha|novo|37:90
+adm.js|tela adm-secretas|folha|novo|38:115
+adm.js|tela adm-secretas|folha|x|38:399
+adm.js|tela adm-sessoes|folha|x|16:91
+adm.js|tela|acao|q|7:413
+adm.js|view adm|acao|aviso|9:123
+adm.js|view adm|acao|convite|9:175
+adm.js|view adm|acao|novo|9:97
+adm.js|view adm|acao|push|9:148
+adm.js||folha|abre|23:468
+adm.js||folha|ok|23:1647
+adm.js||folha|ok|23:621
+agora.js|agora|folha|efeitos|42:137
+agora.js|agora|folha|escrever|43:16
+agora.js|agora|folha|foto|42:12
+agora.js|agora|folha|galeria|42:171
+agora.js|agora|folha|musica|44:14
+agora.js|agora|folha|ver|45:11
+agora.js|agora|folha|video|42:73
+agora.js|view agora|acao|abre|78:52
+agora.js|view agora|acao|t|78:15
+agora.js|view agora|acao|velho|78:136
+agora.js||global|agora|50:14
+agora.js||global|todos-agora|50:58
+ajustes.js|senha|folha|ok|7:440
+ajustes.js|view ajustes|acao|apk|5:232
+ajustes.js|view ajustes|acao|at|5:128
+ajustes.js|view ajustes|acao|senha|5:186
+ajustes.js|view ajustes|acao|teste|5:208
+ajustes.js|view ajustes|acao|versao|5:64
+ajustes.js|view aparencia|acao|ef|19:52
+ajustes.js|view aparencia|acao|foto|19:254
+ajustes.js|view aparencia|acao|fx|19:149
+ajustes.js|view aparencia|acao|icone|19:455
+ajustes.js|view aparencia|acao|letra|19:429
+ajustes.js|view aparencia|acao|m|19:386
+ajustes.js|view aparencia|acao|s|19:477
+ajustes.js|view aparencia|acao|t|19:15
+ajustes.js|view bloqueados|acao|d|8:64
+ajustes.js|view icone|acao|i|42:15
+ajustes.js|view letra|acao|e|36:93
+ajustes.js|view letra|acao|f|36:164
+ajustes.js|view letra|acao|o|36:45
+ajustes.js|view teste|acao|c|46:45
+ajustes.js|view teste|acao|msg|46:167
+ajustes.js|view teste|acao|nova|46:366
+ajustes.js|view teste|acao|vid|46:298
+ajustes.js|view teste|acao|voz|46:231
+ajustes.js|view teste|acao|zera|46:432
+avisos.js|notices|folha|ok|9:413
+camera.js|cropSheet|folha|ratio|85:489
+camera.js|cropSheet|folha|rot|85:590
+camera.js|cropSheet|pronto|onDone|85:108
+camera.js|view camera|acao|file|79:544
+camera.js|view camera|acao|flash|78:575
+camera.js|view camera|acao|flip|78:330
+camera.js|view camera|acao|formato|79:13
+camera.js|view camera|acao|fx|78:225
+camera.js|view camera|acao|mais|79:166
+camera.js|view camera|acao|modo|78:35
+camera.js|view camera|acao|nat|79:571
+camera.js|view camera|acao|timer|78:775
+camera.js|view camera|acao|x|78:15
+camera.js|view camera|acao|zoom|78:288
+camera.js|view camera|menu|"Espelhar selfie"|79:399
+camera.js|view camera|menu|"Grade"|79:264
+camera.js|view camera|menu|"Som no vídeo"|79:490
+cartas.js|destranca|folha|ok|38:348
+cartas.js|tab cartas|acao|abrir|25:1616
+cartas.js|tab cartas|acao|ag|25:1965
+cartas.js|tab cartas|acao|antiga|25:1717
+cartas.js|tab cartas|acao|cal|25:381
+cartas.js|tab cartas|acao|hold|26:10
+cartas.js|tab cartas|acao|lupa|25:223
+cartas.js|tab cartas|acao|nova|25:1939
+cartas.js|tab cartas|acao|q|25:181
+cartas.js|tab cartas|acao|sub|25:323
+cartas.js|tab cartas|acao|t|25:153
+cartas.js|tab cartas|acao|vem|25:1793
+cartas.js|tab cartas|folha|d|25:644
+cartas.js|tab cartas|folha|mes|25:588
+cartas.js|tab cartas|menu|"Apagar"|26:849
+cartas.js|tab cartas|menu|"Cancelar envio"|25:2215
+cartas.js|tab cartas|menu|"Editar"|25:2124
+cartas.js|tab cartas|menu|"Editar"|26:782
+cartas.js|tab cartas|menu|"Marcar como lida"|26:515
+cartas.js|tab cartas|menu|"Responder"|26:350
+cartas.js|tab cartas|menu|s?.favorite ? "Tirar das favoritas" : "Favoritar"|26:233
+cartas.js|view carta>trocaSenha|folha|ok|49:484
+cartas.js|view carta|acao|baixar|47:1492
+cartas.js|view carta|acao|dica|47:10
+cartas.js|view carta|acao|fav|45:1026
+cartas.js|view carta|acao|foto|47:1219
+cartas.js|view carta|acao|mais|47:64
+cartas.js|view carta|acao|reag|47:964
+cartas.js|view carta|acao|resp|45:963
+cartas.js|view carta|acao|senha|45:19
+cartas.js|view carta|acao|vai|46:9
+cartas.js|view carta|menu|"Adicionar dica"|47:404
+cartas.js|view carta|menu|"Apagar da lista"|47:770
+cartas.js|view carta|menu|"Copiar texto"|47:560
+cartas.js|view carta|menu|"Editar"|47:220
+cartas.js|view carta|menu|"Salvar como imagem"|47:678
+cartas.js|view escrever|acao|anexo|88:1442
+cartas.js|view escrever|acao|envia|89:11
+cartas.js|view escrever|acao|fmt|88:727
+cartas.js|view escrever|acao|font|88:1292
+cartas.js|view escrever|acao|hora|88:2709
+cartas.js|view escrever|acao|ink|88:1319
+cartas.js|view escrever|acao|paper|88:1347
+cartas.js|view escrever|acao|para|88:582
+cartas.js|view escrever|acao|p|88:1176
+cartas.js|view escrever|acao|rmv|88:539
+cartas.js|view escrever|acao|rm|88:1402
+cartas.js|view escrever|acao|seal|88:1376
+cartas.js|view escrever|acao|tam|88:901
+cartas.js|view escrever|acao|tranca|88:2064
+cartas.js|view escrever|acao|unica|88:1047
+cartas.js|view escrever|acao|ver|88:305
+cartas.js|view escrever|acao|x|88:15
+cartas.js|view escrever|folha|ok|88:2502
+cartas.js|view escrever|folha|ok|88:3154
+cartas.js|view escrever|folha|tira|88:2648
+cartas.js|view escrever|folha|tira|88:3308
+cartas.js|view escrever|menu|"Arquivo"|88:1946
+cartas.js|view escrever|menu|"Descartar"|88:221
+cartas.js|view escrever|menu|"Fotos e vídeos"|88:1625
+cartas.js|view escrever|menu|"Gravar áudio"|88:1829
+cartas.js|view escrever|menu|"Guardar rascunho"|88:151
+cartas.js|view escrever|menu|"Tirar foto"|88:1726
+chat.js|newChat|folha|grupo|37:199
+chat.js|newChat|folha|p|37:144
+chat.js|newChat|folha|q|37:105
+chat.js|roomMenu|menu|"Apagar"|23:1007
+chat.js|roomMenu|menu|r.fav ? "Tirar das favoritas" : "Favoritar"|23:356
+chat.js|roomMenu|menu|r.pref.is_archived ? "Desarquivar" : "Arquivar"|23:905
+chat.js|roomMenu|menu|r.pref.is_muted ? "Ativar som" : "Silenciar"|23:476
+chat.js|roomMenu|menu|r.pref.is_pinned ? "Desafixar" : "Fixar"|23:203
+chat.js|roomMenu|menu|r.unread ? "Marcar como lida" : "Marcar como não lida"|23:640
+chat.js|tab chat|acao|at|27:873
+chat.js|tab chat|acao|f|27:579
+chat.js|tab chat|acao|hold|27:825
+chat.js|tab chat|acao|lidas|27:972
+chat.js|tab chat|acao|liga|27:644
+chat.js|tab chat|acao|novo|27:948
+chat.js|tab chat|acao|open|27:793
+chat.js|tab chat|acao|q|27:265
+core.js|sheet|acao|sheet-done|161:142
+core.js|sheet|acao|sheet-x|161:114
+core.js||global|back|222:13
+core.js||global|tab|222:32
+entrada.js|authScreen|acao|code|30:114
+entrada.js|authScreen|acao|eye|29:126
+entrada.js|authScreen|acao|have|29:61
+entrada.js|authScreen|acao|join|32:10
+entrada.js|authScreen|acao|login|29:19
+entrada.js|authScreen|acao|name|31:10
+entrada.js|authScreen|acao|quick|30:11
+entrada.js|authScreen|acao|user|31:219
+entrada.js|inviteSheet|folha|copy|39:156
+entrada.js|inviteSheet|folha|drop|39:401
+entrada.js|inviteSheet|folha|new|39:9
+entrada.js|inviteSheet|folha|pick|39:344
+entrada.js|inviteSheet|folha|share|39:85
+entrada.js|inviteSheet|folha|whats|39:213
+entrada.js|usernameSheet|folha|save|47:10
+entrada.js|usernameSheet|folha|user|46:109
+entrada.js||global|invite|43:15
+estudio.js|view editor>cortar|acao|pronto|179:604
+estudio.js|view editor>destino|folha|c|244:634
+estudio.js|view editor>destino|folha|feed|244:592
+estudio.js|view editor>destino|folha|lista|244:542
+estudio.js|view editor>destino|folha|q|244:712
+estudio.js|view editor>destino|folha|vai|244:750
+estudio.js|view editor>destino|folha|v|244:177
+estudio.js|view editor>filtros|acao|aju|155:465
+estudio.js|view editor>filtros|acao|aj|155:304
+estudio.js|view editor>filtros|acao|fi-aba|155:507
+estudio.js|view editor>filtros|acao|fi-zera|155:542
+estudio.js|view editor>filtros|acao|fi|155:17
+estudio.js|view editor>filtros|acao|forca|155:202
+estudio.js|view editor>filtros|acao|pronto|155:599
+estudio.js|view editor>folha|pronto|onDone|189:122
+estudio.js|view editor>musica|acao|pronto|173:665
+estudio.js|view editor>musica|acao|tr-est|173:543
+estudio.js|view editor>musica|acao|tr-fora|173:231
+estudio.js|view editor>musica|acao|tr-seg|173:278
+estudio.js|view editor>musica|acao|tr-som|173:455
+estudio.js|view editor>musica|acao|tr-toca|173:24
+estudio.js|view editor>musica|acao|tr-troca|173:181
+estudio.js|view editor>musica|acao|tr-vol|173:383
+estudio.js|view editor>porque|folha|mt|198:291
+estudio.js|view editor>porque|folha|m|198:188
+estudio.js|view editor>porque|pronto|onDone|198:123
+estudio.js|view editor|acao|cortar|curto
+estudio.js|view editor|acao|desenhar|curto
+estudio.js|view editor|acao|desfaz|249:66
+estudio.js|view editor|acao|destino|curto
+estudio.js|view editor|acao|figuras|curto
+estudio.js|view editor|acao|filtros|curto
+estudio.js|view editor|acao|fundo|250:93
+estudio.js|view editor|acao|i-copia|252:98
+estudio.js|view editor|acao|i-edita|252:15
+estudio.js|view editor|acao|i-estilo|252:61
+estudio.js|view editor|acao|i-fora|252:434
+estudio.js|view editor|acao|i-frente|252:240
+estudio.js|view editor|acao|legenda|253:13
+estudio.js|view editor|acao|mais|254:10
+estudio.js|view editor|acao|marcar|253:55
+estudio.js|view editor|acao|musica|curto
+estudio.js|view editor|acao|porque|curto
+estudio.js|view editor|acao|previa|curto
+estudio.js|view editor|acao|prox|255:40
+estudio.js|view editor|acao|pub|255:9
+estudio.js|view editor|acao|recortar|251:14
+estudio.js|view editor|acao|refaz|curto
+estudio.js|view editor|acao|send|256:10
+estudio.js|view editor|acao|som|250:9
+estudio.js|view editor|acao|texto|249:95
+estudio.js|view editor|acao|use|256:234
+estudio.js|view editor|acao|x|249:15
+estudio.js|view editor|menu|"Limpar tudo"|254:636
+estudio.js|view editor|menu|"Publicar no feed"|254:287
+estudio.js|view editor|menu|"Salvar"|254:71
+estudio.js|view editor|menu|"Tirar o último"|254:533
+exportar.js|exportar|folha|d|22:87
+exportar.js|exportar|folha|tudo|22:152
+exportar.js|exportar|folha|txt|22:128
+feed.js|comments|folha|em|46:127
+feed.js|comments|folha|foto|50:10
+feed.js|comments|folha|hold|49:10
+feed.js|comments|folha|kb|50:299
+feed.js|comments|folha|like|47:10
+feed.js|comments|folha|no|46:93
+feed.js|comments|folha|post|52:10
+feed.js|comments|folha|quem|48:10
+feed.js|comments|folha|reply|46:11
+feed.js|comments|folha|tem|46:191
+feed.js|comments|folha|tira|50:230
+feed.js|comments|folha|ver|51:9
+feed.js|comments|menu|"Apagar"|49:812
+feed.js|comments|menu|"Baixar"|49:366
+feed.js|comments|menu|"Copiar"|49:290
+feed.js|comments|menu|"Editar"|49:527
+feed.js|comments|menu|"Responder"|49:192
+feed.js|createMenu|menu|"Carta"|84:358
+feed.js|createMenu|menu|"Link de vídeo"|84:262
+feed.js|createMenu|menu|"Publicação"|84:74
+feed.js|createMenu|menu|"Reels"|84:185
+feed.js|createMenu|menu|"Why Now"|84:130
+feed.js|sendPost|folha|ext|40:507
+feed.js|sendPost|folha|go|40:265
+feed.js|sendPost|folha|link|40:461
+feed.js|sendPost|folha|msg|40:231
+feed.js|sendPost|folha|p|40:158
+feed.js|sendPost|folha|q|40:119
+feed.js|tab inicio|acao|dia|81:933
+feed.js|tab inicio|acao|escreve|81:576
+feed.js|tab inicio|acao|f|81:245
+feed.js|tab inicio|acao|lupa|81:311
+feed.js|tab inicio|acao|mos|81:462
+feed.js|tab inicio|acao|mystory|81:156
+feed.js|tab inicio|acao|new|81:122
+feed.js|tab inicio|acao|novas|81:605
+feed.js|tab inicio|acao|oi-x|81:20
+feed.js|tab inicio|acao|q|81:421
+feed.js|tab inicio|acao|recado|81:836
+feed.js|tab inicio|acao|topo|81:747
+feed.js|view atividade|acao|f|107:514
+feed.js|view atividade|acao|limpar|107:633
+feed.js|view atividade|acao|open|107:18
+feed.js|view publicar|acao|add|96:17
+feed.js|view publicar|acao|cam|96:35
+feed.js|view publicar|acao|cola|96:416
+feed.js|view publicar|acao|crop|96:106
+feed.js|view publicar|acao|link|96:333
+feed.js|view publicar|acao|nolink|96:640
+feed.js|view publicar|acao|rm|96:65
+feed.js|view publicar|acao|send|97:10
+feed.js|view publicar|acao|vis|96:674
+feed.js|view publicar|menu|t|96:745
+feed.js||folha|f|35:338
+feed.js||folha|q|35:302
+feed.js||global|comments|37:259
+feed.js||global|fora|37:8
+feed.js||global|likers|35:10
+feed.js||global|like|33:8
+feed.js||global|post-menu|38:15
+feed.js||global|post|36:8
+feed.js||global|react|33:183
+feed.js||global|save-post|36:200
+feed.js||global|segue|34:9
+feed.js||global|send|37:285
+feed.js||global|sound|36:41
+feed.js||menu|"Abrir no " + fora(p).nome|38:888
+feed.js||menu|"Apagar"|38:1471
+feed.js||menu|"Baixar"|38:998
+feed.js||menu|"Compartilhar"|38:788
+feed.js||menu|"Copiar link"|38:699
+feed.js||menu|"Editar"|38:1138
+feed.js||menu|"Ocultar para todos"|38:1878
+feed.js||menu|"Quem curtiu"|38:271
+feed.js||menu|"Responder em particular"|38:387
+feed.js||menu|"Ver perfil"|38:169
+figuras.js|acoesFig|menu|"Apagar"|31:299
+figuras.js|acoesFig|menu|fav.has(id) ? "Tirar dos favoritos" : "Favoritar"|31:166
+figuras.js|bandeja|folha|aba|43:81
+figuras.js|bandeja|folha|emo|43:334
+figuras.js|bandeja|folha|fig|43:197
+figuras.js|bandeja|folha|q|43:7
+figuras.js|bandeja|folha|tipo|43:163
+figuras.js|moldar|folha|borda|71:430
+figuras.js|moldar|folha|m|71:342
+figuras.js|moldar|pronto|onDone|71:101
+galeria.js|abre|folha|ga|15:2087
+galeria.js|abre|folha|gc|15:2040
+galeria.js|abre|folha|gl|15:1463
+galeria.js|abre|folha|gp|15:1752
+galeria.js|abre|folha|gs|15:2063
+galeria.js|acesso|folha|v|20:591
+galeria.js|adicionar|folha|ab|50:163
+galeria.js|adicionar|folha|leg|49:277
+galeria.js|adicionar|folha|mais|49:105
+galeria.js|adicionar|folha|ps|50:8
+galeria.js|adicionar|folha|tira|49:10
+galeria.js|adicionar|folha|vis|49:312
+galeria.js|adicionar|menu|"Novo álbum"|50:215
+galeria.js|adicionar|menu|a.name|50:504
+galeria.js|adicionar|menu|t|49:381
+galeria.js|adicionar|pronto|onDone|48:207
+galeria.js|ajusta|folha|f|26:513
+galeria.js|ajusta|folha|l|26:620
+galeria.js|ajusta|folha|r|26:554
+galeria.js|ajusta|folha|volta|26:744
+galeria.js|ajusta|folha|z|26:687
+galeria.js|ajusta|pronto|onDone|26:78
+galeria.js|coment|folha|post|40:10
+galeria.js|coment|folha|pub|39:9
+galeria.js|coment|folha|rm|41:8
+galeria.js|coment|menu|"Apagar"|41:421
+galeria.js|coment|menu|"Copiar"|41:99
+galeria.js|coment|menu|"Responder"|41:199
+galeria.js|coment|menu|t|39:113
+galeria.js|detalhes|folha|desc|22:91
+galeria.js|detalhes|folha|limpa|22:710
+galeria.js|maisFoto|menu|"Ajustar"|17:173
+galeria.js|maisFoto|menu|"Apagar"|17:1842
+galeria.js|maisFoto|menu|"Baixar"|17:1393
+galeria.js|maisFoto|menu|"Detalhes"|17:1327
+galeria.js|maisFoto|menu|"Legenda"|17:1004
+galeria.js|maisFoto|menu|"Pessoas na foto"|17:268
+galeria.js|maisFoto|menu|"Quem vê"|17:1484
+galeria.js|maisFoto|menu|"Recortar uma cópia"|17:377
+galeria.js|maisFoto|menu|PN.has(x.id) ? "Tirar do topo" : "Destacar"|17:1580
+galeria.js|maisFoto|menu|PV.has(x.id) ? "Tirar das privadas" : "Guardar em privadas"|17:708
+galeria.js|noAlbum|folha|a|33:73
+galeria.js|noAlbum|folha|n|33:344
+galeria.js|tab galeria|acao|abre|63:771
+galeria.js|tab galeria|acao|add|63:141
+galeria.js|tab galeria|acao|alb|63:1472
+galeria.js|tab galeria|acao|filme|63:1433
+galeria.js|tab galeria|acao|hold|63:938
+galeria.js|tab galeria|acao|novoalb|63:1548
+galeria.js|tab galeria|acao|pes|63:1506
+galeria.js|tab galeria|acao|sela|63:1982
+galeria.js|tab galeria|acao|selb|63:2236
+galeria.js|tab galeria|acao|seld|63:2369
+galeria.js|tab galeria|acao|selp|63:2047
+galeria.js|tab galeria|acao|sels|63:1905
+galeria.js|tab galeria|acao|selt|63:1783
+galeria.js|tab galeria|acao|selx|63:1746
+galeria.js|tab galeria|acao|t|63:15
+galeria.js|tab galeria|folha|com|70:379
+galeria.js|tab galeria|folha|fix|70:628
+galeria.js|tab galeria|folha|juntas|70:583
+galeria.js|tab galeria|folha|limpa|70:669
+galeria.js|tab galeria|folha|ordem|70:307
+galeria.js|tab galeria|folha|quem|70:419
+galeria.js|tab galeria|folha|tipo|70:251
+galeria.js|tab galeria|menu|"Arquivos"|63:676
+galeria.js|tab galeria|menu|"Comentar"|63:1166
+galeria.js|tab galeria|menu|"Enviar"|63:1220
+galeria.js|tab galeria|menu|"Fotos e vídeos"|63:255
+galeria.js|tab galeria|menu|"Gravar vídeo"|63:460
+galeria.js|tab galeria|menu|"Gravar áudio"|63:561
+galeria.js|tab galeria|menu|"Pôr em álbum"|63:1297
+galeria.js|tab galeria|menu|"Selecionar"|63:1364
+galeria.js|tab galeria|menu|"Tirar foto"|63:354
+galeria.js|tab galeria|menu|meuLike(i) ? "Descurtir" : "Curtir"|63:1050
+galeria.js|tab galeria|menu|t|70:2035
+galeria.js|view album>escolhe|folha|p|77:302
+galeria.js|view album>escolhe|pronto|onDone|77:121
+galeria.js|view album|acao|abre|76:282
+galeria.js|view album|acao|filme|76:362
+galeria.js|view album|acao|hold|76:511
+galeria.js|view album|acao|mais|76:756
+galeria.js|view album|menu|"Adicionar fotos"|76:852
+galeria.js|view album|menu|"Apagar álbum"|76:1167
+galeria.js|view album|menu|"Renomear"|76:904
+galeria.js|view album|menu|"Tirar do álbum"|76:592
+galeria.js|view filme|acao|mudo|84:689
+gravador.js|gravarAudio|folha|grava|8:11
+gravador.js|gravarAudio|folha|para|10:10
+gravador.js|gravarAudio|folha|refaz|10:145
+gravador.js|gravarAudio|folha|toca|10:96
+gravador.js|gravarAudio|folha|usa|10:313
+jogos.js|pickGame|folha|g|4:641
+jogos.js|pickGame|folha|v|4:573
+jogos.js|view gartic|acao|cat|34:93
+jogos.js|view gartic|acao|chama|34:212
+jogos.js|view gartic|acao|chute|34:956
+jogos.js|view gartic|acao|cic|34:168
+jogos.js|view gartic|acao|cor|34:738
+jogos.js|view gartic|acao|cria|34:18
+jogos.js|view gartic|acao|denovo|34:356
+jogos.js|view gartic|acao|desf|34:653
+jogos.js|view gartic|acao|dica|34:555
+jogos.js|view gartic|acao|dur|34:124
+jogos.js|view gartic|acao|entra|34:250
+jogos.js|view gartic|acao|esp|34:852
+jogos.js|view gartic|acao|limpa|34:696
+jogos.js|view gartic|acao|nao|34:276
+jogos.js|view gartic|acao|sai|34:445
+jogos.js|view gartic|acao|tool|34:818
+jogos.js|view gartic|acao|vai|34:328
+jogos.js|view gartic|acao|voz|34:1581
+jogos.js|view velha|acao|aceita|11:393
+jogos.js|view velha|acao|cell|11:18
+jogos.js|view velha|acao|convida|11:329
+jogos.js|view velha|acao|denovo|11:543
+jogos.js|view velha|acao|recusa|11:455
+ligacao.js|cria|acao|alto|13:740
+ligacao.js|cria|acao|cam|curto
+ligacao.js|cria|acao|desl|13:589
+ligacao.js|cria|acao|maxi|curto
+ligacao.js|cria|acao|mic|13:629
+ligacao.js|cria|acao|mini|curto
+ligacao.js|cria|acao|msg|13:815
+ligacao.js|cria|acao|nao|13:547
+ligacao.js|cria|acao|sim|13:534
+ligacao.js|cria|acao|vira|curto
+lugares.js|escolherLugar|folha|acha|16:10
+lugares.js|escolherLugar|folha|aqui|18:10
+lugares.js|escolherLugar|folha|digita|17:43
+lugares.js|escolherLugar|folha|q|15:7
+lugares.js|escolherLugar|folha|usa|17:9
+main.js||global|de-novo|60:18
+main.js||global|sair|27:13
+midia.js|view viewer|acao|vw-more|53:90
+midia.js|view viewer|acao|vw-play|53:139
+midia.js|view viewer|acao|vw-save|53:55
+midia.js|view viewer|acao|vw-x|53:20
+musica.js|faixaCom|folha|post|35:507
+musica.js|faixaCom|folha|rm|35:149
+musica.js|faixaCom|menu|"Apagar"|35:286
+musica.js|ficha|folha|cat|26:949
+musica.js|ficha|folha|ok|26:1168
+musica.js|mini|acao|fecha|14:202
+musica.js|mini|acao|full|14:149
+musica.js|mini|acao|nx|14:180
+musica.js|mini|acao|pp|14:167
+musica.js|opcoes|menu|"Compartilhar"|24:390
+musica.js|opcoes|menu|"Dedicar"|24:154
+musica.js|opcoes|menu|"Enviar no chat"|24:233
+musica.js|opcoes|menu|"Ouvir inteira"|24:297
+musica.js|opcoes|menu|"Postar no Why Now"|24:63
+musica.js|tab musica|acao|add|29:614
+musica.js|tab musica|acao|c|29:391
+musica.js|tab musica|acao|ded|29:520
+musica.js|tab musica|acao|d|29:421
+musica.js|tab musica|acao|hold|29:754
+musica.js|tab musica|acao|lista|29:548
+musica.js|tab musica|acao|mural|29:587
+musica.js|tab musica|acao|q|29:70
+musica.js|tab musica|acao|rm|29:633
+musica.js|tab musica|acao|r|29:361
+musica.js|tab musica|acao|tudo|29:462
+musica.js|tab musica|menu|"Editar"|29:890
+musica.js|tab musica|menu|"Guardar"|29:710
+musica.js|tab musica|menu|"Tirar"|29:973
+musica.js|tab musica|menu|"Tocar"|29:829
+musica.js|view dedicar|acao|ok|46:340
+musica.js|view dedicar|acao|qual|46:265
+musica.js|view dedicar|acao|quem|46:250
+musica.js|view dedicatoria|acao|com|47:414
+musica.js|view dedicatoria|acao|hc|47:754
+musica.js|view dedicatoria|acao|mais|47:1329
+musica.js|view dedicatoria|acao|play|47:384
+musica.js|view dedicatoria|acao|so|47:633
+musica.js|view dedicatoria|menu|"Apagar"|47:1227
+musica.js|view dedicatoria|menu|"Apagar"|47:1828
+musica.js|view dedicatoria|menu|"Copiar"|47:875
+musica.js|view dedicatoria|menu|"Editar recado"|47:1520
+musica.js|view dedicatoria|menu|"Guardar"|47:1378
+musica.js|view dedicatoria|menu|x.visibility === "private" ? "Compartilhar" : "Deixar só par|47:1032
+musica.js|view playlist|acao|c|43:1803
+musica.js|view playlist|acao|m|43:1906
+musica.js|view playlist|acao|q|43:1652
+musica.js|view playlist|acao|troca|43:2605
+musica.js|view playlist|acao|v|43:1691
+musica.js|view playlist|menu|"Abrir no YouTube"|43:2543
+musica.js|view playlist|menu|"Comentar"|43:2366
+musica.js|view playlist|menu|"Guardar"|43:2419
+musica.js|view playlist|menu|"Tocar aqui"|43:2304
+musica.js|view tocador|acao|ded|17:214
+musica.js|view tocador|acao|mais|17:256
+musica.js|view tocador|acao|nx|17:29
+musica.js|view tocador|acao|pp|17:16
+musica.js|view tocador|acao|pv|17:48
+musica.js|view tocador|acao|seek|17:70
+musica.js|view tocador|menu|"Guardar"|17:305
+pessoas.js|pickPeople|folha|p|17:321
+pessoas.js|pickPeople|folha|q|17:282
+pessoas.js|pickPeople|folha|tds|17:443
+pessoas.js|pickPeople|pronto|onDone|17:208
+pessoas.js|view buscar|acao|q|49:39
+pessoas.js|view conexoes|acao|f|36:65
+pessoas.js|view editar|acao|at|40:414
+pessoas.js|view editar|acao|photo|40:57
+pessoas.js|view editar|acao|save|41:10
+pessoas.js|view editar|menu|"Escolher foto"|40:119
+pessoas.js|view editar|menu|"Remover"|40:254
+pessoas.js|view editar|menu|"Tirar foto"|40:170
+pessoas.js|view perfil|acao|conn|24:255
+pessoas.js|view perfil|acao|edit|24:293
+pessoas.js|view perfil|acao|follow|24:81
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|acao|item|25:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|acao|parte|24:11
+pessoas.js|view perfil|acao|photo|25:1449
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|menu|"Bloquear"|24:689
+pessoas.js|view perfil|menu|"Compartilhar"|24:384
+pessoas.js|view perfil|menu|"Compartilhar"|25:427
+pessoas.js|view perfil|menu|"Dedicar música"|24:587
+pessoas.js|view perfil|menu|"Escrever carta"|24:497
+pessoas.js|view perfil|menu|"Legenda"|25:560
+pessoas.js|view perfil|menu|"Sair desta foto"|25:1249
+pessoas.js|view perfil|menu|"Tirar menções"|25:934
+pessoas.js||global|chat|13:179
+pessoas.js||global|go|34:11
+pessoas.js||global|user-at|13:52
+pessoas.js||global|user|13:13
+receber.js|receber|folha|carta|20:349
+receber.js|receber|folha|chat|22:10
+receber.js|receber|folha|gal|20:248
+receber.js|receber|folha|pub|20:9
+receber.js|receber|folha|reels|20:110
+receber.js|receber|folha|wn|21:8
+reels.js|tab reels|acao|like2|8:298
+reels.js|tab reels|acao|novo|8:671
+reels.js|tab reels|acao|seguir|8:553
+reels.js|tab reels|acao|som|8:17
+reels.js|tab reels|menu|"Galeria"|8:782
+reels.js|tab reels|menu|"Link de vídeo"|8:927
+sala.js|view conversa|acao|add|100:699
+sala.js|view conversa|acao|arq|97:839
+sala.js|view conversa|acao|bloq|99:198
+sala.js|view conversa|acao|busca|97:894
+sala.js|view conversa|acao|capa|100:10
+sala.js|view conversa|acao|cor|98:9
+sala.js|view conversa|acao|den|99:484
+sala.js|view conversa|acao|exp|99:733
+sala.js|view conversa|acao|favo|97:803
+sala.js|view conversa|acao|fixo|97:753
+sala.js|view conversa|acao|limpar|99:12
+sala.js|view conversa|acao|mb|100:980
+sala.js|view conversa|acao|mudo|97:705
+sala.js|view conversa|acao|nome|97:18
+sala.js|view conversa|acao|papel|98:126
+sala.js|view conversa|acao|sair|100:1454
+sala.js|view conversa|acao|salvas|98:866
+sala.js|view conversa|acao|some|98:590
+sala.js|view conversa|acao|tinta|98:46
+sala.js|view conversa|acao|ver|97:957
+sala.js|view conversa|folha|ir|98:1432
+sala.js|view conversa|menu|"Remover"|100:1329
+sala.js|view conversa|menu|"Tornar dono"|100:1128
+sala.js|view conversa|menu|"Ver perfil"|100:1034
+sala.js|view conversa|menu|t|98:697
+sala.js|view sala>agenda|folha|ok|84:266
+sala.js|view sala>agenda|folha|x|84:773
+sala.js|view sala>anexos|folha|agendar|79:2018
+sala.js|view sala>anexos|folha|arquivo|79:981
+sala.js|view sala>anexos|folha|bilhete|79:1791
+sala.js|view sala>anexos|folha|camera|79:909
+sala.js|view sala>anexos|folha|carta|79:1666
+sala.js|view sala>anexos|folha|contato|79:1367
+sala.js|view sala>anexos|folha|enquete|79:1962
+sala.js|view sala>anexos|folha|figura|79:1722
+sala.js|view sala>anexos|folha|foto|79:805
+sala.js|view sala>anexos|folha|jogo|79:2070
+sala.js|view sala>anexos|folha|local|79:1614
+sala.js|view sala>anexos|folha|musica|79:1088
+sala.js|view sala>apaga|folha|all|68:934
+sala.js|view sala>apaga|folha|mim|68:1001
+sala.js|view sala>cartinha|folha|p|82:588
+sala.js|view sala>cartinha|folha|s|82:626
+sala.js|view sala>cartinha|pronto|onDone|82:215
+sala.js|view sala>enquete|folha|ok|83:249
+sala.js|view sala>enquete|folha|o|83:134
+sala.js|view sala>enquete|folha|q|83:103
+sala.js|view sala|acao|cam|71:363
+sala.js|view sala|acao|carta|74:570
+sala.js|view sala|acao|down|71:54
+sala.js|view sala|acao|fd|76:525
+sala.js|view sala|acao|file|73:656
+sala.js|view sala|acao|fq|76:211
+sala.js|view sala|acao|fu|76:434
+sala.js|view sala|acao|fx|76:630
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|acao|info|71:18
+sala.js|view sala|acao|jogar|71:544
+sala.js|view sala|acao|jump|71:79
+sala.js|view sala|acao|kb|71:248
+sala.js|view sala|acao|nada|71:128
+sala.js|view sala|acao|oi|71:99
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala|acao|quem|74:881
+sala.js|view sala|acao|recs|71:420
+sala.js|view sala|acao|recx|71:394
+sala.js|view sala|acao|rex|71:155
+sala.js|view sala|acao|seld|76:172
+sala.js|view sala|acao|self|76:127
+sala.js|view sala|acao|selx|76:82
+sala.js|view sala|acao|sel|76:9
+sala.js|view sala|acao|send|curto
+sala.js|view sala|acao|tocar|74:380
+sala.js|view sala|acao|type|72:10
+sala.js|view sala|acao|unblock|71:568
+sala.js|view sala|acao|ver|73:9
+sala.js|view sala|acao|video|71:515
+sala.js|view sala|acao|voto|74:10
+sala.js|view sala|acao|voz|71:486
+sala.js|view sala|folha|fw|73:508
+sala.js|view sala|folha|rr|73:586
+sala.js|view sala|menu|"Apagar"|75:1040
+sala.js|view sala|menu|"Copiar"|75:409
+sala.js|view sala|menu|"Editar"|75:587
+sala.js|view sala|menu|"Encaminhar"|75:484
+sala.js|view sala|menu|"Responder"|75:294
+sala.js|view sala|menu|"Selecionar"|75:950
+sala.js|view sala|menu|f.pinned ? "Desafixar" : "Fixar"|75:767
+sala.js|view sala|menu|f.saved ? "Tirar das salvas" : "Salvar"|75:879
+stories.js|view stories>faixa|folha|dedica|64:1072
+stories.js|view stories>faixa|folha|guarda|64:729
+stories.js|view stories>faixa|folha|inteira|64:1160
+stories.js|view stories>faixa|folha|usar|64:650
+stories.js|view stories|acao|amei|73:10
+stories.js|view stories|acao|faixa|curto
+stories.js|view stories|acao|mais|77:10
+stories.js|view stories|acao|manda|72:235
+stories.js|view stories|acao|marcar|76:12
+stories.js|view stories|acao|novo|72:168
+stories.js|view stories|acao|rapido|74:12
+stories.js|view stories|acao|repost|76:252
+stories.js|view stories|acao|resp|74:140
+stories.js|view stories|acao|som|72:9
+stories.js|view stories|acao|vistos|75:12
+stories.js|view stories|folha|ir|60:215
+stories.js|view stories|folha|ir|60:408
+stories.js|view stories|menu|"Apagar"|77:615
+stories.js|view stories|menu|"Compartilhar"|77:346
+stories.js|view stories|menu|"Copiar link"|77:258
+stories.js|view stories|menu|"Ver perfil"|77:487
+stories.js||global|momento|11:16
+stories.js||global|story|11:44
+teclado.js|emojiPanel|acao|aba|9:272
+teclado.js|emojiPanel|acao|del|9:422
+teclado.js|emojiPanel|acao|e|9:170
+teclado.js|emojiPanel|acao|fig|9:328
+teclado.js|emojiPanel|acao|g|9:226
+teclado.js|emojiPanel|acao|q|9:131
+teclado.js|emojiPanel|acao|t|9:7
+trilha.js|escolher|folha|arq|87:9
+trilha.js|escolher|folha|denovo|84:173
+trilha.js|escolher|folha|g|84:7
+trilha.js|escolher|folha|ouvir|85:11
+trilha.js|escolher|folha|q|83:7
+trilha.js|escolher|folha|usa|86:9

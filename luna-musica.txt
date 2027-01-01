@@ -1,0 +1,11 @@
+SEM EFEITO Enquete|a|sheet-done|1
+SEM EFEITO Contagem|a|sheet-done|1
+SEM EFEITO Link|a|sheet-done|1
+ERRO pagina Cannot read properties of undefined (reading 'replace') || at t.normalizeContentType (https://embed.music.apple.com/build/p-ea4fe5f3.entry.js:1:2922) < at st (https://embed.music.apple.com/build/p-ea4fe5f3.entry.js:1:183920) < at qa.componentWillLoad (https://embed.music.apple.com/build/p | em: menu|n|Ouvir inteira|1
+  sumiu dedicatoria|l|hc|1
+TOQUE PERDIDO stories|a|som|1 | dedicatoria>perfil>post>perfil>sala>stories | embaixo: <div class="st-m" data-k="b0000000-0000-4000-8004-000000000001"><div class="st-q ok" style | foco: <body data-tab="musica" aria-current="true" class="deep dark | click user:a0000000-0000-4000-8000-000000000003 81,86, pointerdown chat:a0000000-0000-4000-8000-000000000003 302,342, pointerup chat:a0000000-0000-4000-8000-000000000003 302,342, click chat:a0000000-0000-4000-8000-000000000003 302,342, pointerdown momento:cf1d4b74-383c-4de7-b4b5-70d45d0e81e0 90,717, pointerup momento:cf1d4b74-383c-4de7-b4b5-70d45d0e81e0 90,717, click momento:cf1d4b74-383c-4de7-b4b5-70d45d0e81e0 90,717, pointerdown st-m 276,89, pointerup screen story 276,89, click screen story 276,89
+SEM EFEITO conversa|a|capa|1
+SEM EFEITO conversa|a|mudo|1
+== musica: 292 ações, 2 erros, 1084 s
+total 292 ações, 857 toques, erros 2
+fim 0

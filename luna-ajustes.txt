@@ -1,0 +1,13 @@
+== #/ajustes: 178 ações, 0 erros, 318 s
+  sumiu post|a|user|1
+  sumiu post|a|user|1
+  sumiu post|a|user|1
+  sumiu post|a|user|1
+  sumiu post|a|user|1
+  sumiu atividade|a|limpar|1
+== #/atividade: 230 ações, 0 erros, 491 s
+SEM EFEITO aviso:Denunciar|v|Enviar|1
+== #/buscar: 421 ações, 0 erros, 1081 s
+== #/u/davi: 421 ações, 0 erros, 1082 s
+total 421 ações, 1017 toques, erros 0
+fim 0

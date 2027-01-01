@@ -1,0 +1,4 @@
+SEM EFEITO aviso:Denunciar|v|Enviar|1
+== chat: 178 ações, 0 erros, 513 s
+total 178 ações, 389 toques, erros 0
+fim 0

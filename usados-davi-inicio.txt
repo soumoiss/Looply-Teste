@@ -1,0 +1,875 @@
+entrada.js|authScreen|acao|quick|30:11
+core.js||global|tab|222:32
+feed.js||global|react|33:183
+core.js||global|tab|222:32
+feed.js||global|react|33:183
+core.js||global|tab|222:32
+feed.js||global|react|33:183
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+pessoas.js|view perfil|menu|"Compartilhar"|25:427
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+pessoas.js|view perfil|menu|"Legenda"|25:560
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+pessoas.js|view perfil|menu|"Legenda"|25:560
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+pessoas.js|view perfil|menu|"Legenda"|25:560
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+pessoas.js|view perfil|menu|"Tirar menções"|25:934
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Ver perfil"|38:169
+pessoas.js||global|go|34:11
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Ver perfil"|38:169
+pessoas.js|view perfil|acao|photo|25:1449
+pessoas.js|view perfil|acao|conn|24:255
+pessoas.js|view perfil|acao|edit|24:293
+entrada.js||global|invite|43:15
+pessoas.js|view perfil|acao|parte|24:11
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Ver perfil"|38:169
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Quem curtiu"|38:271
+feed.js||global|likers|35:10
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Quem curtiu"|38:271
+feed.js||global|likers|35:10
+feed.js||global|segue|34:9
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Quem curtiu"|38:271
+feed.js||global|likers|35:10
+feed.js||global|segue|34:9
+feed.js||folha|f|35:338
+feed.js||folha|q|35:302
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Copiar link"|38:699
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Baixar"|38:998
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Editar"|38:1138
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Apagar"|38:1471
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Apagar"|38:1471
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||menu|"Apagar"|38:1471
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|post-menu|38:15
+feed.js||global|like|33:8
+feed.js||global|likers|35:10
+feed.js||folha|f|35:338
+feed.js||global|comments|37:259
+feed.js|comments|folha|hold|49:10
+feed.js|comments|menu|"Responder"|49:192
+feed.js|comments|folha|reply|46:11
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|comments|37:259
+feed.js|comments|folha|hold|49:10
+feed.js|comments|menu|"Copiar"|49:290
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|comments|37:259
+feed.js|comments|folha|hold|49:10
+feed.js|comments|folha|reply|46:11
+feed.js|comments|folha|like|47:10
+feed.js|comments|folha|quem|48:10
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|comments|37:259
+feed.js|comments|folha|reply|46:11
+feed.js|comments|folha|like|47:10
+feed.js|comments|folha|quem|48:10
+feed.js|comments|folha|no|46:93
+feed.js|comments|folha|em|46:127
+feed.js|comments|folha|foto|50:10
+feed.js|comments|folha|tira|50:230
+feed.js|comments|folha|kb|50:299
+teclado.js|emojiPanel|acao|fig|9:328
+feed.js|comments|folha|post|52:10
+feed.js|comments|folha|tem|46:191
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|comments|37:259
+feed.js||global|send|37:285
+feed.js|sendPost|folha|p|40:158
+feed.js|sendPost|folha|go|40:265
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+feed.js||global|send|37:285
+feed.js|sendPost|folha|link|40:461
+feed.js|sendPost|folha|ext|40:507
+feed.js|sendPost|folha|q|40:119
+feed.js||global|save-post|36:200
+feed.js||global|likers|35:10
+feed.js||global|comments|37:259
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+pessoas.js|view perfil|menu|"Abrir"|25:331
+pessoas.js|view perfil|acao|item|25:10
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+pessoas.js|view perfil|acao|hold|25:205
+core.js||global|tab|222:32
+pessoas.js||global|user|13:13
+stories.js||global|story|11:44
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|oi|71:99
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|menu|"Encaminhar"|75:484
+pessoas.js|pickPeople|folha|p|17:321
+core.js|sheet|acao|sheet-done|161:142
+pessoas.js|pickPeople|pronto|onDone|17:208
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|menu|"Encaminhar"|75:484
+pessoas.js|pickPeople|folha|tds|17:443
+pessoas.js|pickPeople|folha|q|17:282
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|menu|"Escrever carta"|24:497
+cartas.js|view escrever|acao|ver|88:305
+cartas.js|view escrever|acao|envia|89:11
+cartas.js|view escrever|acao|para|88:582
+cartas.js|view escrever|acao|p|88:1176
+cartas.js|view escrever|acao|font|88:1292
+cartas.js|view escrever|acao|fmt|88:727
+cartas.js|view escrever|acao|ink|88:1319
+cartas.js|view escrever|acao|anexo|88:1442
+cartas.js|view escrever|acao|tranca|88:2064
+cartas.js|view escrever|acao|hora|88:2709
+cartas.js|view escrever|acao|unica|88:1047
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|menu|"Escrever carta"|24:497
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|menu|"Dedicar música"|24:587
+musica.js|view dedicar|acao|ok|46:340
+musica.js|view dedicar|acao|qual|46:265
+musica.js|view dedicar|acao|quem|46:250
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|menu|"Dedicar música"|24:587
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|menu|"Bloquear"|24:689
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|menu|"Bloquear"|24:689
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+pessoas.js|view perfil|acao|more|24:319
+pessoas.js|view perfil|acao|follow|24:81
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|capa|100:10
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|nome|97:18
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|nome|97:18
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|nome|97:18
+sala.js|view conversa|acao|busca|97:894
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|mudo|97:705
+sala.js|view conversa|acao|fixo|97:753
+sala.js|view conversa|acao|favo|97:803
+sala.js|view conversa|acao|arq|97:839
+sala.js|view conversa|acao|cor|98:9
+sala.js|view conversa|acao|papel|98:126
+sala.js|view conversa|acao|salvas|98:866
+sala.js|view conversa|acao|some|98:590
+sala.js|view conversa|menu|t|98:697
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|some|98:590
+sala.js|view conversa|menu|t|98:697
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|some|98:590
+sala.js|view conversa|menu|t|98:697
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|some|98:590
+sala.js|view conversa|menu|t|98:697
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|some|98:590
+sala.js|view conversa|acao|exp|99:733
+exportar.js|exportar|folha|d|22:87
+exportar.js|exportar|folha|txt|22:128
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|exp|99:733
+exportar.js|exportar|folha|tudo|22:152
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|exp|99:733
+sala.js|view conversa|acao|bloq|99:198
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|bloq|99:198
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|bloq|99:198
+sala.js|view conversa|acao|den|99:484
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|den|99:484
+sala.js|view conversa|acao|limpar|99:12
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|limpar|99:12
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view conversa|acao|limpar|99:12
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|info|71:18
+sala.js|view sala|acao|voz|71:486
+ligacao.js|cria|acao|mini|curto
+ligacao.js|cria|acao|maxi|curto
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|voz|71:486
+ligacao.js|cria|acao|mini|curto
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|voz|71:486
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|video|71:515
+ligacao.js|cria|acao|mic|13:629
+ligacao.js|cria|acao|cam|curto
+ligacao.js|cria|acao|mini|curto
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|video|71:515
+ligacao.js|cria|acao|cam|curto
+ligacao.js|cria|acao|alto|13:740
+ligacao.js|cria|acao|mic|13:629
+ligacao.js|cria|acao|vira|curto
+ligacao.js|cria|acao|desl|13:589
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|video|71:515
+ligacao.js|cria|acao|alto|13:740
+ligacao.js|cria|acao|vira|curto
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|video|71:515
+ligacao.js|cria|acao|desl|13:589
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|video|71:515
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|menu|f.pinned ? "Desafixar" : "Fixar"|75:767
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|menu|f.pinned ? "Desafixar" : "Fixar"|75:767
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|menu|f.saved ? "Tirar das salvas" : "Salvar"|75:879
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|menu|"Selecionar"|75:950
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|menu|f.saved ? "Tirar das salvas" : "Salvar"|75:879
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|hold|75:10
+sala.js|view sala|acao|video|71:515
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|video|71:515
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|video|71:515
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|foto|79:805
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|texto|249:95
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|fig|43:197
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|fig|43:197
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|tipo|43:163
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|tipo|43:163
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|tipo|43:163
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|aba|43:81
+figuras.js|bandeja|folha|emo|43:334
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|q|43:7
+figuras.js|bandeja|folha|emo|43:334
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|tipo|43:163
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|tipo|43:163
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|tipo|43:163
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|foto|42:12
+estudio.js|view editor|acao|figuras|curto
+figuras.js|bandeja|folha|aba|43:81
+estudio.js|view editor|acao|desenhar|curto
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|video|42:73
+estudio.js|view editor|acao|filtros|curto
+estudio.js|view editor>filtros|acao|fi|155:17
+estudio.js|view editor>filtros|acao|fi-aba|155:507
+estudio.js|view editor>filtros|acao|aju|155:465
+estudio.js|view editor>filtros|acao|fi-zera|155:542
+estudio.js|view editor>filtros|acao|pronto|155:599
+estudio.js|view editor|acao|cortar|curto
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|efeitos|42:137
+camera.js|view camera|acao|fx|78:225
+estudio.js|view editor|acao|recortar|251:14
+estudio.js|view editor|acao|mais|254:10
+estudio.js|view editor|acao|send|256:10
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|efeitos|42:137
+camera.js|view camera|acao|fx|78:225
+camera.js|view camera|acao|flash|78:575
+camera.js|view camera|acao|timer|78:775
+camera.js|view camera|acao|formato|79:13
+camera.js|view camera|acao|mais|79:166
+camera.js|view camera|menu|"Grade"|79:264
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|efeitos|42:137
+camera.js|view camera|acao|mais|79:166
+camera.js|view camera|menu|"Espelhar selfie"|79:399
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|efeitos|42:137
+camera.js|view camera|acao|mais|79:166
+camera.js|view camera|menu|"Som no vídeo"|79:490
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|efeitos|42:137
+camera.js|view camera|acao|mais|79:166
+camera.js|view camera|acao|file|79:544
+camera.js|view camera|acao|modo|78:35
+camera.js|view camera|acao|flip|78:330
+camera.js|view camera|acao|zoom|78:288
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|galeria|42:171
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+agora.js|agora|folha|escrever|43:16
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|camera|79:909
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|arquivo|79:981
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|musica|79:1088
+trilha.js|escolher|folha|ouvir|85:11
+trilha.js|escolher|folha|usa|86:9
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|musica|79:1088
+trilha.js|escolher|folha|usa|86:9
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|musica|79:1088
+trilha.js|escolher|folha|ouvir|85:11
+trilha.js|escolher|folha|g|84:7
+trilha.js|escolher|folha|q|83:7
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|enquete|79:1962
+sala.js|view sala>enquete|folha|ok|83:249
+sala.js|view sala>enquete|folha|q|83:103
+sala.js|view sala>enquete|folha|o|83:134
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|local|79:1614
+lugares.js|escolherLugar|folha|aqui|18:10
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|local|79:1614
+lugares.js|escolherLugar|folha|q|15:7
+lugares.js|escolherLugar|folha|digita|17:43
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|local|79:1614
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|contato|79:1367
+pessoas.js|pickPeople|folha|p|17:321
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|contato|79:1367
+pessoas.js|pickPeople|folha|p|17:321
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|contato|79:1367
+pessoas.js|pickPeople|folha|q|17:282
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|carta|79:1666
+core.js|sheet|acao|sheet-done|161:142
+sala.js|view sala>cartinha|pronto|onDone|82:215
+sala.js|view sala>cartinha|folha|p|82:588
+sala.js|view sala>cartinha|folha|s|82:626
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|bilhete|79:1791
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|bilhete|79:1791
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|figura|79:1722
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|agendar|79:2018
+sala.js|view sala>agenda|folha|ok|84:266
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala>anexos|folha|jogo|79:2070
+jogos.js|pickGame|folha|v|4:573
+jogos.js|view velha|acao|cell|11:18
+jogos.js|view velha|acao|convida|11:329
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|plus|71:223
+sala.js|view sala|acao|ver|73:9
+midia.js|view viewer|acao|vw-save|53:55
+sala.js|view sala|folha|fw|73:508
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|ver|73:9
+sala.js|view sala|folha|rr|73:586
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|ver|73:9
+sala.js|view sala|acao|quem|74:881
+sala.js|view sala|acao|tocar|74:380
+core.js||global|tab|222:32
+stories.js||global|story|11:44
+pessoas.js||global|user|13:13
+pessoas.js||global|chat|13:179
+sala.js|view sala|acao|kb|71:248
+teclado.js|emojiPanel|acao|g|9:226
+sala.js|view sala|acao|cam|71:363
+teclado.js|emojiPanel|acao|t|9:7

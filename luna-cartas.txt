@@ -1,0 +1,3 @@
+== cartas: 62 ações, 0 erros, 175 s
+total 62 ações, 106 toques, erros 0
+fim 0
