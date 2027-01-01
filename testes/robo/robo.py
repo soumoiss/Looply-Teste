@@ -5,12 +5,12 @@ from playwright.sync_api import sync_playwright
 QUEM=sys.argv[1]; SEM=sys.argv[2].split(","); NOME=sys.argv[3] if len(sys.argv)>3 else QUEM+"-"+SEM[0].strip("#/").replace("/","-"); LIM=float(os.environ.get("MIN","12"))*60; T0=time.time(); SAI=os.environ.get("SAI",AQUI+"/saida"); os.makedirs(SAI,exist_ok=True)
 PULA={"sair","quick","teste","zera","apk","de-novo","tab","back","x","sheet-x","vw-x","login"}  # voltar e fechar são usados o tempo todo pelo próprio robô
 LISTA=r"""()=>{
- for(const t of 'alnicsxev')for(const e of document.querySelectorAll('[data-robo-'+t+']'))e.removeAttribute('data-robo-'+t);
+ window.__robo={};
  const vis=e=>{const r=e.getBoundingClientRect();if(r.width<3||r.height<3||e.disabled)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.pointerEvents!=='none'&&+s.opacity>.05&&!e.closest('[hidden]')};
  const over=[...document.querySelectorAll('#over>.veil,#over>.viewer,#over>.call')].filter(vis),pilha=[...document.querySelectorAll('#stack>*')],topo=over.at(-1)||pilha.at(-1)||document.querySelector('#auth')||document.querySelector('#tabs>section:not([hidden])');if(!topo)return {s:'?',l:[]};
  const nome=e=>e.classList.contains('menu-veil')?'menu':e.classList.contains('alert-veil')?'aviso:'+(e.querySelector('h3')?.textContent||''):e.dataset.view||(e.querySelector('.sheet-h h2,.sheet-h h1,h2')?.textContent||e.className).slice(0,24);
  const s=[document.body.dataset.tab,...pilha.map(nome),...over.map(nome)].join('>'),c=nome(topo),l=[],vistos={};
- const poe=(e,k,t)=>{const id=c+'|'+t+'|'+k;vistos[id]=(vistos[id]||0)+1;if(vistos[id]>2)return;e.setAttribute('data-robo-'+t,id+'|'+vistos[id]);const a=e.dataset.a||e.dataset.l||'';l.push([id+'|'+vistos[id],t,k,/:[0-9a-f-]{8,}|:\d+$/.test(a)?1:0])};
+ const poe=(e,k,t)=>{const id=c+'|'+t+'|'+k;vistos[id]=(vistos[id]||0)+1;if(vistos[id]>2)return;window.__robo[t+id+'|'+vistos[id]]=e;const a=e.dataset.a||e.dataset.l||'';l.push([id+'|'+vistos[id],t,k,/:[0-9a-f-]{8,}|:\d+$/.test(a)?1:0])};
  for(const e of topo.querySelectorAll('[data-a],[data-l],[data-n],[data-i],[data-c],form[data-s],.alert button,[data-x],[data-e]')){if(!vis(e))continue;const d=e.dataset;if(d.n!==undefined&&c==='menu')poe(e,(e.querySelector('span')?.textContent||d.n).slice(0,30),'n');else if(d.x!==undefined)poe(e,d.x.split(':')[0],'x');else if(d.e!==undefined&&!d.a)poe(e,'reacao','e');else if(c.startsWith('aviso'))poe(e,e.textContent||'campo','v');if(d.a)poe(e,d.a.split(':')[0]+(/^(go|t|f|fi|tr|v|modo|tipo|ordem|aba|m)$/.test(d.a.split(':')[0])?':'+d.a.split(':')[1]:''),'a');if(d.l)poe(e,d.l.split(':')[0],'l');if(d.i!==undefined&&d.a===undefined)poe(e,d.i.split(':')[0],'i');if(d.c!==undefined){if(/INPUT|SELECT|TEXTAREA/.test(e.tagName))poe(e,d.c.split(':')[0],'c');else if(d.a===undefined)poe(e,d.c[0]==='#'?'cor':d.c.split(':')[0],'x')}if(e.tagName==='FORM')poe(e,d.s.split(':')[0],'s')}
  const pr=[];const tx=(topo.innerText||'')+' '+[...topo.querySelectorAll('input,textarea')].map(i=>i.value+' '+i.placeholder).join(' ');for(const m of tx.match(/\b(undefined|NaN|null|Invalid Date|Infinity)\b|\[object \w+\]|\$\{/g)||[])pr.push('texto '+m+' em "'+tx.slice(Math.max(0,tx.indexOf(m)-40),tx.indexOf(m)+30).replace(/\s+/g,' ')+'"');
  if(document.documentElement.scrollWidth>innerWidth+1)pr.push('página mais larga que a tela '+document.documentElement.scrollWidth);
@@ -63,24 +63,21 @@ with sync_playwright() as p:
         return {"s":"?","c":"?","l":[]}
     def age(i,t,k):
         global passos
-        passos+=1; ult.append(i); e=pg.locator(f'[data-robo-{t}="{i}"]').first
-        for _ in range(5):
-            if pg.evaluate("([i,t])=>Boolean(document.querySelector(`[data-robo-${t}=\"${CSS.escape(i)}\"]`))",[i,t]): break
+        passos+=1; ult.append(i); q=None; E="window.__robo["+json.dumps(t+i)+"]"
+        for n in range(6):
+            try: q=pg.evaluate("([k,w,h])=>{const e=window.__robo?.[k];if(!e||!e.isConnected)return null;e.scrollIntoView({block:'nearest',inline:'nearest'});const r=e.getBoundingClientRect(),x=Math.min(Math.max(r.left+r.width/2,4),w-4),y=Math.min(Math.max(r.top+r.height/2,4),h-4),m=document.elementFromPoint(x,y);return {x,y,em:Boolean(m&&(m===e||e.contains(m)))}}",[t+i,LARG,ALT])
+            except Exception: q=None
+            if q: break
             W(260); est()
-        else: print("  sumiu",i); return False
+        if not q: print("  sumiu",i); return False
         try:
-            if t=="s": e.evaluate(PREENCHE); W(250); q=e.locator("button:not([type=button])"); (q.last if q.count() else e).evaluate("b=>b.tagName==='FORM'?b.requestSubmit():b.click()"); W(700); return True
-            if t=="i": e.evaluate("i=>{if(i.type==='range'){i.value=(+i.min||0)+((+i.max||100)-(+i.min||0))*.7}else if(i.type==='checkbox'){i.click();return}else i.value=i.type==='datetime-local'?new Date(Date.now()+2e8).toISOString().slice(0,16):i.type==='date'?new Date(Date.now()+2e8).toISOString().slice(0,10):i.type==='search'?'a':'teste';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}"); W(450); return True
-            if t=="c": e.evaluate("i=>{if(i.type==='checkbox')i.click();else if(i.tagName==='SELECT'){i.selectedIndex=(i.selectedIndex+1)%i.options.length;i.dispatchEvent(new Event('change',{bubbles:true}))}else{i.value=i.type==='range'?i.max:i.value||'teste';i.dispatchEvent(new Event('change',{bubbles:true}))}}"); W(450); return True
-            try: e.scroll_into_view_if_needed(timeout=1500); q=e.bounding_box(timeout=4000)
-            except Exception: e.evaluate("b=>b.click()",timeout=6000); W(700); return True
-            if not q: return False
-            x,y=q["x"]+q["width"]/2,q["y"]+q["height"]/2; x=min(max(x,4),LARG-4); y=min(max(y,4),ALT-4)
+            if t=="s": pg.evaluate("f=>("+PREENCHE+")("+E+")"); W(250); pg.evaluate("()=>{const f="+E+";const l=[...f.querySelectorAll('button:not([type=button])')];l.length?l.at(-1).click():f.requestSubmit()}"); W(700); return True
+            if t=="i": pg.evaluate("()=>{const i="+E+";if(i.type==='range'){i.value=(+i.min||0)+((+i.max||100)-(+i.min||0))*.7}else if(i.type==='checkbox'){i.click();return}else i.value=i.type==='datetime-local'?new Date(Date.now()+2e8).toISOString().slice(0,16):i.type==='date'?new Date(Date.now()+2e8).toISOString().slice(0,10):i.type==='search'?'a':'teste';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}"); W(450); return True
+            if t=="c": pg.evaluate("()=>{const i="+E+";if(i.type==='checkbox')i.click();else if(i.tagName==='SELECT'){i.selectedIndex=(i.selectedIndex+1)%i.options.length;i.dispatchEvent(new Event('change',{bubbles:true}))}else{i.value=i.type==='range'?i.max:i.value||'teste';i.dispatchEvent(new Event('change',{bubbles:true}))}}"); W(450); return True
+            x,y=q["x"],q["y"]
             if t=="l": pg.mouse.click(x,y,button="right")
-            else:
-                em=pg.evaluate("([x,y,i,t])=>{const e=document.elementFromPoint(x,y),q=document.querySelector('[data-robo-'+t+'=\"'+CSS.escape(i)+'\"]');return Boolean(e&&q&&(q===e||q.contains(e)))}",[x,y,i,t])
-                if em: pg.touchscreen.tap(x,y) if CEL else pg.mouse.click(x,y)
-                else: e.evaluate("b=>b.click()")
+            elif q["em"]: pg.touchscreen.tap(x,y) if CEL else pg.mouse.click(x,y)
+            else: pg.evaluate("()=>{const e="+E+";e.isConnected&&e.click()}")
             W(520); return True
         except Exception as ex: print("  não deu",i,str(ex)[:90].replace("\n"," ")); return False
     def volta(): 

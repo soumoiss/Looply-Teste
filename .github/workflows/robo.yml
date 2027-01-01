@@ -23,8 +23,8 @@ jobs:
           - { n: luna-musica, c: "robo.py luna musica luna-musica", min: 18 }
           - { n: luna-galeria, c: "robo.py luna galeria luna-galeria", min: 18 }
           - { n: luna-chat, c: "robo.py luna chat luna-chat", min: 20 }
-          - { n: luna-ajustes, c: "robo.py luna #/ajustes,#/atividade,#/buscar,#/u/davi luna-ajustes", min: 18 }
-          - { n: adm, c: "robo.py peixinho #/adm adm", min: 24 }
+          - { n: luna-ajustes, c: "robo.py luna '#/ajustes,#/atividade,#/buscar,#/u/davi' luna-ajustes", min: 18 }
+          - { n: adm, c: "robo.py peixinho '#/adm' adm", min: 24 }
           - { n: davi-chat, c: "robo.py davi chat davi-chat", min: 18 }
           - { n: davi-inicio, c: "robo.py davi inicio davi-inicio", min: 18 }
           - { n: sofia-galeria, c: "robo.py sofia galeria,cartas sofia-galeria", min: 20 }
@@ -32,7 +32,7 @@ jobs:
           - { n: largo-chat, c: "robo.py luna chat largo-chat", min: 18, tela: 1366x768 }
           - { n: largo-galeria, c: "robo.py luna galeria,musica largo-galeria", min: 20, tela: 1366x768 }
           - { n: largo-cartas, c: "robo.py luna cartas,#/ajustes largo-cartas", min: 18, tela: 1366x768 }
-          - { n: largo-adm, c: "robo.py peixinho #/adm largo-adm", min: 20, tela: 1366x768 }
+          - { n: largo-adm, c: "robo.py peixinho '#/adm' largo-adm", min: 20, tela: 1366x768 }
           - { n: real-efeitos, c: "real.py efeitos", min: 10 }
           - { n: real-rede, c: "real.py musica,lugar,links", min: 10 }
     env:
