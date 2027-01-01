@@ -111,7 +111,13 @@ def efeitos():
     P.toca(".sts button"); P.toca(".ag [data-a=efeitos]"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=4)
     ok("câmera com efeitos", P.espera("document.querySelector('.camera video')?.videoWidth", 60)); ok("efeitos de rosto carregam", P.espera("document.querySelector('.cam-n')?.textContent===''", 150), P.js("document.querySelector('.cam-n')?.textContent")); time.sleep(3); foto("19-efeitos"); P.ritmo("câmera com efeito")
     P.toca(".cam-m [data-a='modo:boom']"); time.sleep(1); r = P.ponto(".shut"); sh(f"input tap {int(r[0]+r[2]/2)} {int(r[1]+r[3]/2)}"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=3)
-    ok("boomerang", P.espera("document.querySelector('.estudio video.es-m')?.videoWidth", 60)); time.sleep(1); foto("20-boomerang"); guarda("o boomerang"); publica("o boomerang")
+    ok("boomerang", P.espera("document.querySelector('.estudio video.es-m')?.videoWidth", 60)); time.sleep(1); foto("20-boomerang"); r = P.js("(async()=>{const v=document.querySelector('.estudio video.es-m'),b=await (await fetch(v.currentSrc)).blob();return [v.videoWidth,v.videoHeight,v.duration,b.size,b.type,typeof VideoEncoder]})()"); ok("boomerang inteiro", r and r[2] > 1 and r[3] > 20000, r); guarda("o boomerang"); publica("o boomerang")
+def aparencia():
+    P.js("location.hash='#/ajustes'"); time.sleep(2); P.toca("[data-view=ajustes] [data-a='go:aparencia']"); time.sleep(1.5); certo = 0
+    for k in range(5):
+        for m in ("escuro", "claro"): P.toca(f"[data-view=aparencia] [data-a='m:{m}']"); certo += bool(P.espera(f"document.documentElement.dataset.modo==='{m}'&&!document.querySelector('.tinta')", 8))
+        if k == 0: foto("21-aparencia")
+    ok("claro e escuro dez vezes", certo == 10, certo); P.ritmo("aparência"); sh("input keyevent 4"); time.sleep(1); sh("input keyevent 4"); time.sleep(1.5)
 def voltar():
     P.toca("#dock [data-tab=musica]"); time.sleep(1.5); sh("input keyevent 4"); ok("voltar em outra aba leva ao início", P.espera("document.body.dataset.tab==='inicio'", 8)); time.sleep(1); sh("input keyevent 4"); time.sleep(2); t = topo(); ok("voltar no início sai do aplicativo", not any("looply" in x for x in t), t)
     sh("am start -n com.looply.teste/.MainActivity"); time.sleep(3); ok("reabre onde estava", P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 12))
@@ -151,7 +157,7 @@ diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v).
 P.js("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(this instanceof Audio&&!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
 P.js("(()=>{window.__ev=[];for(const n of ['pointerdown','pointerup','pointercancel','click','contextmenu'])addEventListener(n,e=>__ev.push([Math.round(performance.now()),n,String(e.target.closest?.('[data-a],[data-x]')?.outerHTML||e.target.outerHTML||'').slice(0,60)]),true)})()")
 ok("entra", P.toca(".quick button", 1, 40)); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 30); time.sleep(4); foto("2-inicio")
-for f in [camera, desenho, figurinhas, musica, lambda: guarda("a foto"), lambda: publica("a foto"), lambda: assiste("a foto"), recebe, video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), voltar, efeitos]:
+for f in [camera, desenho, figurinhas, musica, lambda: guarda("a foto"), lambda: publica("a foto"), lambda: assiste("a foto"), recebe, video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), voltar, aparencia, efeitos]:
     if time.time() > LIMITE: ok(getattr(f, "__name__", "passo"), False, "sem tempo"); continue
     t0 = time.time()
     try: f()
