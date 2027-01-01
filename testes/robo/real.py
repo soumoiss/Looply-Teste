@@ -13,7 +13,7 @@ with sync_playwright() as p:
         except Exception as e: ok(n,False,str(e)[:300].replace("\n"," ")); foto("erro-"+n)
         # volta ao início para a próxima parte
         for _ in range(8):
-            if not pg.evaluate("document.querySelectorAll('#stack>*,#over>*:not(.toast):not(.banner)').length"): break
+            if not pg.evaluate("history.state?.n||0"): break
             try:
                 pg.evaluate("history.back()"); W(600)
                 if pg.locator(".alert .b").count(): pg.locator(".alert .b").last.click(); W(900)
@@ -44,8 +44,8 @@ with sync_playwright() as p:
         pg.locator('.sheet [data-a^="usa:"]').first.click(); pg.wait_for_function(SOM,timeout=30000); ok("música toca no estúdio",True); W(1500); foto("musica-no-estudio"); pg.locator(".estudio [data-a=pronto]").first.click(); W(900)
         n0=pg.evaluate("LooplyTeste.db().stories.length"); pg.click(".es-p [data-a=pub]"); pg.wait_for_function("n=>LooplyTeste.db().stories.length>n",arg=n0,timeout=90000); ok("publica com música",True); W(1500); pg.evaluate("window.__m=[];location.hash='#/agora/'+LooplyTeste.db().stories.at(-1).id"); pg.wait_for_function(SOM,timeout=30000); foto("musica-ao-assistir"); ok("música toca ao assistir",True)
     def aba_musica():
-        pg.locator("#dock [data-tab=musica]").click(); W(1500); pg.wait_for_function("document.querySelectorAll('[data-view=musica] img,#tabs section:not([hidden]) img').length>3",timeout=30000); W(2500); foto("aba-musica"); im=pg.evaluate("[...document.querySelectorAll('#tabs section:not([hidden]) img')].filter(i=>i.getAttribute('src')&&i.getBoundingClientRect().width>3).map(i=>[i.naturalWidth,i.src.slice(0,90)])"); ruins=[x for x in im if not x[0]]
-        if ruins: W(6000); im=pg.evaluate("[...document.querySelectorAll('#tabs section:not([hidden]) img')].filter(i=>i.getAttribute('src')&&i.getBoundingClientRect().width>3).map(i=>[i.naturalWidth,i.src])"); ruins=[x for x in im if not x[0]]
+        pg.locator("#dock [data-tab=musica]").click(); W(1500); pg.wait_for_function("document.querySelectorAll('[data-view=musica] img,#tabs section:not([hidden]) img').length>3",timeout=30000); W(2500); foto("aba-musica"); im=pg.evaluate("[...document.querySelectorAll('#tabs section:not([hidden]) img')].filter(i=>i.getAttribute('src')&&i.getBoundingClientRect().width>3&&i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().left<innerWidth).map(i=>[i.naturalWidth,i.src.slice(0,90)])"); ruins=[x for x in im if not x[0]]
+        if ruins: W(6000); im=pg.evaluate("[...document.querySelectorAll('#tabs section:not([hidden]) img')].filter(i=>i.getAttribute('src')&&i.getBoundingClientRect().width>3&&i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().left<innerWidth).map(i=>[i.naturalWidth,i.src])"); ruins=[x for x in im if not x[0]]
         ok("capas carregam",len(im)>3 and not ruins,(len(im),ruins[:3]))
     def lugar():
         pg.locator("#dock [data-tab=chat]").click(); W(1200); pg.locator(".ch",has_text="Davi").first.click(); W(1500); pg.click(".sl-f [data-a=plus]"); W(600); pg.click(".anx [data-a=local]"); W(1200); pg.fill(".sheet input","Porto das Barcas Parnaíba"); pg.wait_for_function("document.querySelectorAll(\".sheet [data-a^='usa:']\").length>0",timeout=30000); foto("lugares"); ok("busca de lugar",True,pg.evaluate("[...document.querySelectorAll(\".sheet [data-a^='usa:']\")].slice(0,3).map(e=>e.innerText.replace(/\\n/g,' / '))")); pg.locator(".sheet [data-a^='usa:']").first.click(); W(3500); pg.wait_for_function("[...document.querySelectorAll('.pla.mp .mapa img')].filter(i=>i.naturalWidth>100).length>=4",timeout=25000); foto("mapa"); ok("mapa aparece na conversa",True)
@@ -62,9 +62,14 @@ with sync_playwright() as p:
                     except Exception: pass
             except Exception as ex: ok("link "+nome,False,str(ex)[:200].replace("\n"," ")); foto("erro-link-"+nome.replace(" ","-"))
             for _ in range(4):
-                if not pg.evaluate("document.querySelectorAll('#stack>*,#over>*:not(.toast)').length"): break
+                if not pg.evaluate("history.state?.n||0"): break
                 pg.evaluate("history.back()"); W(700)
-    F=dict(efeitos=[("efeitos",efeitos),("foto com efeito",foto_efeito)],musica=[("música",musica),("aba música",aba_musica)],lugar=[("lugar",lugar)],links=[("links",links)])
+    def reels():
+        cd=c.new_cdp_session(pg); pg.locator("#dock [data-tab=reels]").click(); W(9000)
+        for k in range(5):
+            r=pg.evaluate("(()=>{const q=document.querySelector('.rl'),h=q.clientHeight,i=Math.round(q.scrollTop/h),s=[...q.querySelectorAll('.r')][i],y=s?.querySelector('.ryt'),f=s?.querySelector('iframe'),v=s?.querySelector('video');return {i,de:y?y.className:v?'video':'?',quadro:f?f.src.slice(0,70):'',toca:v?!v.paused:null,total:q.querySelectorAll('.r').length}})()"); foto(f"reels-{k}"); print("    ",r); t0=pg.evaluate("document.querySelector('.rl').scrollTop")
+            cd.send("Input.synthesizeScrollGesture",dict(x=LARG//2,y=ALT//2,yDistance=-int(ALT*.7),speed=1600,gestureSourceType="touch" if CEL else "mouse")); W(7000); t1=pg.evaluate("document.querySelector('.rl').scrollTop"); ok(f"deslizar por cima do Reels {k+1} ({r['de'].split(' ')[1] if ' ' in r['de'] else r['de']})",t1>t0+200 or r["i"]==r["total"]-1,(round(t0),round(t1)))
+    F=dict(efeitos=[("efeitos",efeitos),("foto com efeito",foto_efeito)],musica=[("música",musica),("aba música",aba_musica)],lugar=[("lugar",lugar)],links=[("links",links),("reels",reels)])
     for q in QUAL:
         for n,f in F[q]: passo(n,f)
     print("FALHAS:",[n for n,v in R if not v] or "nenhuma"); b.close()

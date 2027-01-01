@@ -72,6 +72,14 @@ with sync_playwright() as p:
             if q: break
             W(260); est()
         if not q: print("  sumiu",i); return False
+        # espera a tela parar de deslizar antes de tocar
+        for _ in range(12):
+            W(70)
+            try: q2=pg.evaluate("([k,w,h])=>{const e=window.__robo?.[k];if(!e||!e.isConnected)return null;const r=e.getBoundingClientRect(),x=Math.min(Math.max(r.left+r.width/2,4),w-4),y=Math.min(Math.max(r.top+r.height/2,4),h-4),m=document.elementFromPoint(x,y);return {x,y,em:Boolean(m&&(m===e||e.contains(m)))}}",[t+i,LARG,ALT])
+            except Exception: q2=None
+            if not q2: break
+            parado=abs(q2["x"]-q["x"])<1 and abs(q2["y"]-q["y"])<1; q=q2
+            if parado: break
         try:
             if t=="s": pg.evaluate("f=>("+PREENCHE+")("+E+")"); W(250); pg.evaluate("()=>{const f="+E+";const l=[...f.querySelectorAll('button:not([type=button])')];l.length?l.at(-1).click():f.requestSubmit()}"); W(700); return True
             if t=="i": pg.evaluate("()=>{const i="+E+";if(i.type==='range'){i.value=(+i.min||0)+((+i.max||100)-(+i.min||0))*.7}else if(i.type==='checkbox'){i.click();return}else i.value=i.type==='datetime-local'?new Date(Date.now()+2e8).toISOString().slice(0,16):i.type==='date'?new Date(Date.now()+2e8).toISOString().slice(0,10):i.type==='search'?'a':'teste';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}"); W(450); return True

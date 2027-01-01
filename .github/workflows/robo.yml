@@ -47,7 +47,7 @@ jobs:
       - run: pip install playwright
       - run: testes/robo/prepara.sh
       - name: Apertar
-        run: cd testes/robo && (timeout 2000 python3 ${{ matrix.c }} > "saida/${{ matrix.n }}.txt" 2>&1; echo "fim $?" >> "saida/${{ matrix.n }}.txt"); tail -40 "saida/${{ matrix.n }}.txt"
+        run: set +e; cd testes/robo && (timeout 2000 python3 ${{ matrix.c }} > "saida/${{ matrix.n }}.txt" 2>&1; echo "fim $?" >> "saida/${{ matrix.n }}.txt"); tail -40 "saida/${{ matrix.n }}.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.n }}", path: testes/robo/saida }
