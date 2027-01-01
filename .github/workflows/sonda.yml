@@ -17,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: pip install playwright
-      - run: xvfb-run -a python sonda/ligados.py
+      - run: xvfb-run -a python sonda/links.py
