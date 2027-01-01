@@ -53,3 +53,4 @@
 #mini{touch-action:none}
 .aj-b [disabled]{opacity:.32}
 .selo b{font:400 1.35rem/1 var(--font)}.selo.sm b{font-size:1.15rem}.selo.xs b{font-size:.85rem}
+.dedo{--a:120px;--b:120px;position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% calc(50% - var(--a)),0 calc(50% - var(--a)),0 calc(50% + var(--b)),100% calc(50% + var(--b)),100% 100%,0 100%)}.ig-p .dedo{--a:150px;--b:100px}.pc-m .fora:not(.instagram) .dedo{clip-path:none;bottom:96px}
