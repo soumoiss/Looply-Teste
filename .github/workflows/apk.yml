@@ -46,4 +46,6 @@ jobs:
           script: timeout 1500 python3 android/prova.py
       - name: Guardar as provas
         if: always()
-        run: ls provas && gh release upload apk provas/* --clobber || true
+        run: |
+          cd provas && git init -q -b provas && git add -A && git -c user.name=Looply -c user.email=looply@users.noreply.github.com commit -q -m "Provas do aplicativo"
+          git push -q --force "https://x-access-token:${GH_TOKEN:-${{ github.token }}}@github.com/${GITHUB_REPOSITORY}.git" provas

@@ -120,6 +120,15 @@ def recebe():
     if not ok("há foto na galeria do aparelho", u): return
     sh(f"am start -n com.looply.teste/.MainActivity -a android.intent.action.SEND -d content://media/external/images/media/{u[-1]} -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/{u[-1]} --grant-read-uri-permission"); ok("recebe foto de outro aplicativo", P.espera("document.querySelector('.sheet .adi img')?.naturalWidth", 20)); foto("17-foto-recebida"); P.toca(".sheet [data-a=wn]"); ok("foto recebida abre no Why Now", P.espera("document.querySelector('.estudio .es-m')?.naturalWidth", 15)); foto("18-foto-no-why-now"); sh("input keyevent 4"); time.sleep(1.5)
 
+# o emulador acabou de ligar: espera ele sossegar e não deixa avisos de outros aplicativos cobrirem a tela
+sh("settings put global hide_error_dialogs 1"); fim = time.time() + 150
+while time.time() < fim:
+    c = re.findall(r"^\s*([\d.]+)", sh("cat /proc/loadavg"))
+    if c and float(c[0]) < 5: break
+    time.sleep(5)
+for t in ("Wait", "Close app"):
+    if any(n.get("text") == t for n in nos()): toca(t, espera=3)
+diz("carga do emulador", sh("cat /proc/loadavg").strip())
 diz(adb("install", "-r", "-g", "Looply-Teste.apk").decode()); sh("pm revoke com.looply.teste android.permission.CAMERA")
 sh("svc wifi enable; svc data enable")
 for _ in range(60):
