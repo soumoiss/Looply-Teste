@@ -47,7 +47,7 @@ with sync_playwright() as p:
         try: return subprocess.run("ps -eo rss,args --sort=-rss | grep -- '--type=renderer' | grep -v grep | head -2 | awk '{print int($1/1024)\"MB\"}' | tr '\\n' ' '; free -m | awk '/Mem/{print \"livre \"$7\"MB\"}'",shell=True,capture_output=True,text=True,timeout=9).stdout.strip()
         except Exception: return "?"
     def liga():
-        pg.on("filechooser",arq); pg.set_default_timeout(5000); pg.on("crash",lambda _:(caiu.append(time.time()),erros.append(("caiu",ult[-1],ult[-1])),print("PÁGINA CAIU aos",round(time.time()-T0),"s |",memoria(),"| últimas:"," → ".join(ult[-14:]),flush=True)))
+        pg.on("filechooser",arq); pg.set_default_timeout(5000); pg.on("crash",lambda _:(caiu.append(time.time()),erros.append(("caiu",ult[-1],ult[-1])),print("PÁGINA CAIU aos",round(time.time()-T0),"s |",memoria(),"| últimas:"," → ".join(ult[-70:]),flush=True)))
     W=lambda ms: pg.wait_for_timeout(ms)
     liga(); c.on("page",lambda q:q.close() if q!=pg and not nova[0] else None); nova=[False]
     dentro=[False]
