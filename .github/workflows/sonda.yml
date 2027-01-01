@@ -15,19 +15,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: sg1, c: "testes/robo/robo.py sofia galeria,cartas sg1" }
-          - { n: sg2, c: "testes/robo/robo.py sofia galeria,cartas sg2" }
-          - { n: sg3, c: "testes/robo/robo.py sofia galeria,cartas sg3" }
-          - { n: sg4, c: "testes/robo/robo.py sofia galeria sg4" }
-          - { n: lc1, c: "testes/robo/robo.py luna '#/ajustes' lc1", tela: 1366x768 }
-          - { n: lc2, c: "testes/robo/robo.py luna '#/ajustes' lc2", tela: 1366x768 }
-          - { n: lc3, c: "testes/robo/robo.py luna '#/ajustes' lc3", tela: 1366x768 }
-          - { n: lc4, c: "testes/robo/robo.py luna '#/ajustes' lc4", tela: 1366x768 }
-          - { n: bo1, c: "sonda/boom.py" }
-          - { n: bo2, c: "sonda/boom.py" }
-          - { n: bo3, c: "sonda/boom.py" }
-          - { n: bo4, c: "sonda/boom.py" }
-    env: { NAVEGADOR: chrome, TELA: "${{ matrix.tela || '412x892' }}", MIN: 16, DEBUG: "pw:browser" }
+          - { n: n1, c: "sonda/tema.py normal", tela: 1366x768 }
+          - { n: n2, c: "sonda/tema.py normal" }
+          - { n: n3, c: "sonda/tema.py normal", tela: 1366x768 }
+          - { n: n4, c: "sonda/tema.py normal" }
+          - { n: n5, c: "sonda/tema.py normal", tela: 1366x768 }
+          - { n: n6, c: "sonda/tema.py normal" }
+          - { n: n7, c: "sonda/tema.py normal", tela: 1366x768 }
+          - { n: n8, c: "sonda/tema.py normal" }
+          - { n: s1, c: "sonda/tema.py sem", tela: 1366x768 }
+          - { n: s2, c: "sonda/tema.py sem" }
+          - { n: s3, c: "sonda/tema.py sem", tela: 1366x768 }
+          - { n: s4, c: "sonda/tema.py sem" }
+          - { n: s5, c: "sonda/tema.py sem", tela: 1366x768 }
+          - { n: s6, c: "sonda/tema.py sem" }
+    env: { NAVEGADOR: chrome, TELA: "${{ matrix.tela || '412x892' }}", MIN: 9, DEBUG: "pw:browser" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -40,4 +42,4 @@ jobs:
           timeout 1500 python3 ${{ matrix.c }} > tudo.txt 2>&1; echo "fim $?" >> tudo.txt
           echo "----- robô"; grep -v "pw:browser\|^  sumiu" tudo.txt | tail -90 | cut -c1-1500
           echo "----- navegador"; grep "pw:browser" tudo.txt | grep -iE "fatal|signal|crash|oom|out of memory|check failed|SEGV|#[0-9]+ 0x" | grep -v "crash-dumps\|--" | head -60 | cut -c1-400
-          echo "----- memória"; free -m; sudo dmesg 2>/dev/null | grep -iE "oom|killed process|segfault|trap" | tail -8
+          echo "----- memória"; free -m; lscpu | grep "Model name"; sudo dmesg 2>/dev/null | grep -iE "oom|killed process|segfault|trap" | tail -8
