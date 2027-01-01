@@ -109,7 +109,7 @@ def efeitos():
     # o emulador desenha tudo no processador: tela menor e mais paciência, senão ele trava com a câmera e os efeitos juntos
     sh("am force-stop com.looply.teste"); sh("wm size 432x960"); sh("wm density 168"); time.sleep(6); sh("am start -n com.looply.teste/.MainActivity"); time.sleep(15); P.liga(); P.ws.settimeout(150); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 60); time.sleep(4)
     P.toca(".sts button"); P.toca(".ag [data-a=efeitos]"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=4)
-    ok("câmera com efeitos", P.espera("document.querySelector('.camera video')?.videoWidth", 60)); ok("efeitos de rosto carregam", P.espera("document.querySelector('.cam-n')?.textContent===''", 150), P.js("document.querySelector('.cam-n')?.textContent")); time.sleep(3); foto("19-efeitos"); P.ritmo("câmera com efeito")
+    ok("câmera com filtros", P.espera("document.querySelector('.camera video')?.videoWidth", 60)); time.sleep(3); P.js("document.querySelector(\".cam-e [data-a='fx:3']\").click()"); time.sleep(3); foto("19-filtros"); P.ritmo("câmera com filtro")
     P.toca(".cam-m [data-a='modo:boom']"); time.sleep(1); r = P.ponto(".shut"); sh(f"input tap {int(r[0]+r[2]/2)} {int(r[1]+r[3]/2)}"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=3)
     ok("boomerang", P.espera("document.querySelector('.estudio video.es-m')?.videoWidth", 60)); time.sleep(1); foto("20-boomerang"); r = P.js("(async()=>{const v=document.querySelector('.estudio video.es-m'),b=await (await fetch(v.currentSrc)).blob();return [v.videoWidth,v.videoHeight,v.duration,b.size,b.type,typeof VideoEncoder]})()"); ok("boomerang inteiro", r and r[2] > 1 and r[3] > 20000, r); guarda("o boomerang"); publica("o boomerang")
 def aparencia():
@@ -118,6 +118,11 @@ def aparencia():
         for m in ("escuro", "claro"): P.toca(f"[data-view=aparencia] [data-a='m:{m}']"); certo += bool(P.espera(f"document.documentElement.dataset.modo==='{m}'&&!document.querySelector('.tinta')", 8))
         if k == 0: foto("21-aparencia")
     ok("claro e escuro dez vezes", certo == 10, certo); P.ritmo("aparência"); sh("input keyevent 4"); time.sleep(1); sh("input keyevent 4"); time.sleep(1.5)
+def icone():
+    P.js("location.hash='#/ajustes'"); time.sleep(2); P.toca("[data-view=ajustes] [data-a='go:aparencia']"); time.sleep(1.5); P.js("document.querySelector('[data-view=aparencia] [data-a=icone]').click()"); time.sleep(2); P.js("document.querySelector(\"[data-view=icone] [data-a='i:lua']\").click()"); time.sleep(1.5); foto("22-icones")
+    sh("input keyevent 3"); time.sleep(5); q = sh("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.looply.teste"); ok("ícone da tela inicial trocado", "Icone_lua" in q, q.strip()[-90:]); sh("input swipe 540 1900 540 500 300"); time.sleep(3); foto("23-gaveta"); sh("input keyevent 3"); time.sleep(1)
+    sh("am start -n com.looply.teste/.Icone_lua"); time.sleep(4); ok("abre pelo ícone novo", P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 15) or P.liga() and P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 20))
+    P.js("import([...document.querySelectorAll('link[rel=modulepreload]')].find(l=>l.href.endsWith('/icone.js')).href).then(m=>m.troca('original'))"); time.sleep(1); sh("input keyevent 3"); time.sleep(5); q = sh("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.looply.teste"); ok("volta ao ícone original", "MainActivity" in q, q.strip()[-90:]); sh("am start -n com.looply.teste/.MainActivity"); time.sleep(4); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 15)
 def voltar():
     P.toca("#dock [data-tab=musica]"); time.sleep(1.5); sh("input keyevent 4"); ok("voltar em outra aba leva ao início", P.espera("document.body.dataset.tab==='inicio'", 8)); time.sleep(1); sh("input keyevent 4"); time.sleep(2); t = topo(); ok("voltar no início sai do aplicativo", not any("looply" in x for x in t), t)
     sh("am start -n com.looply.teste/.MainActivity"); time.sleep(3); ok("reabre onde estava", P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 12))
@@ -157,7 +162,7 @@ diz("versão no ar:", P.js("fetch('versao.json').then(r=>r.json()).then(x=>x.v).
 P.js("(()=>{const Q=HTMLMediaElement.prototype,o=Q.play;window.__m=[];Q.play=function(){if(this instanceof Audio&&!window.__m.includes(this))window.__m.push(this);return o.call(this)}})()")
 P.js("(()=>{window.__ev=[];for(const n of ['pointerdown','pointerup','pointercancel','click','contextmenu'])addEventListener(n,e=>__ev.push([Math.round(performance.now()),n,String(e.target.closest?.('[data-a],[data-x]')?.outerHTML||e.target.outerHTML||'').slice(0,60)]),true)})()")
 ok("entra", P.toca(".quick button", 1, 40)); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 30); time.sleep(4); foto("2-inicio")
-for f in [camera, desenho, figurinhas, musica, lambda: guarda("a foto"), lambda: publica("a foto"), lambda: assiste("a foto"), recebe, video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), voltar, aparencia, efeitos]:
+for f in [camera, desenho, figurinhas, musica, lambda: guarda("a foto"), lambda: publica("a foto"), lambda: assiste("a foto"), recebe, video, lambda: publica("o vídeo"), lambda: assiste("o vídeo", False), voltar, aparencia, icone, efeitos]:
     if time.time() > LIMITE: ok(getattr(f, "__name__", "passo"), False, "sem tempo"); continue
     t0 = time.time()
     try: f()

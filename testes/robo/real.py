@@ -1,4 +1,4 @@
-# funções que dependem da internet de verdade: efeitos de rosto, músicas, lugares e links de outros sites
+# funções que dependem da internet de verdade: câmera com filtros, músicas, lugares e links de outros sites
 import sys,os,json,re,time
 from comum import *
 from playwright.sync_api import sync_playwright
@@ -28,16 +28,15 @@ with sync_playwright() as p:
         r=pg.evaluate("(()=>{const r=document.querySelector('.shut').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); pg.touchscreen.tap(*r) if CEL else pg.mouse.click(*r)
     def efeitos():
         pg.locator(".sts button").first.click(); W(900); pg.click(".ag [data-a=efeitos]"); pg.wait_for_function("document.querySelector('.camera video')?.videoWidth",timeout=40000); n=pg.locator(".cam-e button").count(); print("efeitos:",n); ok("câmera aberta",n>5,pg.evaluate("(()=>{const v=document.querySelector('.camera video');return [v.videoWidth,v.videoHeight]})()"))
-        pg.evaluate("document.querySelector(\".cam-e [data-a='fx:1']\").click()")
-        pg.wait_for_function("window.__lente?.L?.length>0",timeout=90000); ok("rosto encontrado pelo modelo de verdade",True,pg.evaluate("document.querySelector('.cam-n').textContent")); W(1200); nomes=[]
+        W(1500); nomes=[]
         for i in range(1,n):
             pg.evaluate("i=>document.querySelector(`.cam-e [data-a='fx:${i}']`).click()",i); W(1500); nm=pg.evaluate("i=>document.querySelector(`.cam-e [data-a='fx:${i}']`).ariaLabel",i); nomes.append(nm); foto(f"efeito-{i:02d}")
-        ok("todos os efeitos passam sem erro",not log,nomes); q=pg.evaluate("(async()=>{const t=[];let a=performance.now();for(let i=0;i<20;i++){await new Promise(requestAnimationFrame);const b=performance.now();t.push(Math.round(b-a));a=b}return t.join(' ')})()"); print("quadros (ms):",q)
+        ok("todos os filtros passam sem erro",not log,nomes); q=pg.evaluate("(async()=>{const t=[];let a=performance.now();for(let i=0;i<20;i++){await new Promise(requestAnimationFrame);const b=performance.now();t.push(Math.round(b-a));a=b}return t.join(' ')})()"); print("quadros (ms):",q)
         pg.evaluate("document.querySelector(\".cam-e [data-a='fx:2']\").click()"); W(1200)
         pg.locator(".cam-m [data-a='modo:boom']").click(); W(900); dispara(); pg.wait_for_function("document.querySelector('.estudio video.es-m')?.videoWidth",timeout=60000); W(1500); foto("boomerang"); ok("boomerang",True,pg.evaluate("(()=>{const v=document.querySelector('.estudio video.es-m');return [v.videoWidth,v.videoHeight,v.duration]})()"))
         n0=pg.evaluate("LooplyTeste.db().stories.length"); pg.click(".es-p [data-a=pub]"); pg.wait_for_function("n=>LooplyTeste.db().stories.length>n",arg=n0,timeout=90000); ok("publica o boomerang",True); W(1500)
     def foto_efeito():
-        pg.locator(".sts button").first.click(); W(900); pg.click(".ag [data-a=efeitos]"); pg.wait_for_function("document.querySelector('.camera video')?.videoWidth",timeout=40000); pg.evaluate("document.querySelector(\".cam-e [data-a='fx:3']\").click()"); pg.wait_for_function("window.__lente?.L?.length>0",timeout=90000); W(1500); dispara(); pg.wait_for_selector(".estudio .es-m",timeout=40000); W(2000); foto("foto-com-efeito"); r=pg.evaluate("(()=>{const m=document.querySelector('.es-m'),s=document.querySelector('.es-s').getBoundingClientRect(),w=m.naturalWidth||m.videoWidth||m.width,h=m.naturalHeight||m.videoHeight||m.height;return [w,h,s.width/s.height]})()"); ok("foto com efeito, proporção igual",abs(r[0]/r[1]-r[2])<.02,r)
+        pg.locator(".sts button").first.click(); W(900); pg.click(".ag [data-a=efeitos]"); pg.wait_for_function("document.querySelector('.camera video')?.videoWidth",timeout=40000); pg.evaluate("document.querySelector(\".cam-e [data-a='fx:3']\").click()"); W(1500); dispara(); pg.wait_for_selector(".estudio .es-m",timeout=40000); W(2000); foto("foto-com-efeito"); r=pg.evaluate("(()=>{const m=document.querySelector('.es-m'),s=document.querySelector('.es-s').getBoundingClientRect(),w=m.naturalWidth||m.videoWidth||m.width,h=m.naturalHeight||m.videoHeight||m.height;return [w,h,s.width/s.height]})()"); ok("foto com filtro, proporção igual",abs(r[0]/r[1]-r[2])<.02,r)
     def musica():
         estudio_com_foto(); pg.click(".es-f [data-a=musica]"); pg.wait_for_function("document.querySelectorAll('.mu-i').length>3",timeout=40000); W(1500); foto("musicas-em-alta"); ok("músicas em alta",True,pg.evaluate("[...document.querySelectorAll('.mu-i')].slice(0,4).map(e=>e.innerText.replace(/\\n/g,' / '))"))
         pg.fill(".sheet input[type=search]","Oceano Djavan"); pg.wait_for_function("[...document.querySelectorAll('.mu-i')].some(e=>/djavan/i.test(e.innerText))",timeout=30000); W(1200); foto("musicas-busca"); ok("busca de música",True,pg.evaluate("[...document.querySelectorAll('.mu-i')].slice(0,4).map(e=>e.innerText.replace(/\\n/g,' / '))"))
