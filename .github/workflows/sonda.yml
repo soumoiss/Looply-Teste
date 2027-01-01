@@ -1,0 +1,43 @@
+name: Sonda
+on:
+  push:
+    branches: [sonda]
+permissions:
+  contents: write
+concurrency:
+  group: sonda
+  cancel-in-progress: true
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: sg1, c: "testes/robo/robo.py sofia galeria,cartas sg1" }
+          - { n: sg2, c: "testes/robo/robo.py sofia galeria,cartas sg2" }
+          - { n: sg3, c: "testes/robo/robo.py sofia galeria,cartas sg3" }
+          - { n: sg4, c: "testes/robo/robo.py sofia galeria sg4" }
+          - { n: lc1, c: "testes/robo/robo.py luna '#/ajustes' lc1", tela: 1366x768 }
+          - { n: lc2, c: "testes/robo/robo.py luna '#/ajustes' lc2", tela: 1366x768 }
+          - { n: lc3, c: "testes/robo/robo.py luna '#/ajustes' lc3", tela: 1366x768 }
+          - { n: lc4, c: "testes/robo/robo.py luna '#/ajustes' lc4", tela: 1366x768 }
+          - { n: bo1, c: "sonda/boom.py" }
+          - { n: bo2, c: "sonda/boom.py" }
+          - { n: bo3, c: "sonda/boom.py" }
+          - { n: bo4, c: "sonda/boom.py" }
+    env: { NAVEGADOR: chrome, TELA: "${{ matrix.tela || '412x892' }}", MIN: 16, DEBUG: "pw:browser" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: pip install playwright
+      - run: testes/robo/prepara.sh
+      - name: Sondar
+        run: |
+          set +e; mkdir -p testes/robo/saida; export SAI=$PWD/testes/robo/saida
+          timeout 1500 python3 ${{ matrix.c }} > tudo.txt 2>&1; echo "fim $?" >> tudo.txt
+          echo "----- robô"; grep -v "pw:browser\|^  sumiu" tudo.txt | tail -90 | cut -c1-1500
+          echo "----- navegador"; grep "pw:browser" tudo.txt | grep -iE "fatal|signal|crash|oom|out of memory|check failed|SEGV|#[0-9]+ 0x" | grep -v "crash-dumps\|--" | head -60 | cut -c1-400
+          echo "----- memória"; free -m; sudo dmesg 2>/dev/null | grep -iE "oom|killed process|segfault|trap" | tail -8
