@@ -27,7 +27,12 @@ class Pagina:
     def __init__(s): s.ws = None; s.n = 0; s.erros = []
     def liga(s):
         import websocket
-        pid = sh("pidof com.looply.teste").split(); adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid[0]}")
+        for _ in range(8):
+            pid = sh("pidof com.looply.teste").split()
+            if pid: break
+            time.sleep(3)
+        if not pid: diz("o aplicativo não está aberto"); return False
+        adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid[0]}")
         for _ in range(6):
             try:
                 l = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json", timeout=5)) if x["type"] == "page" and "Looply-Teste" in x["url"]]
@@ -86,7 +91,12 @@ def desenho():
     time.sleep(1.5); foto("8-desenho"); P.ritmo("desenhando"); P.toca(".estudio [data-x=ok]"); ok("desenho", P.espera("Boolean(document.querySelector('.es-f [data-a=desenhar].tem'))", 6))
 def figurinhas():
     P.toca(".es-f [data-a=figuras]"); n = P.espera("document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img').length>20&&[...document.querySelectorAll('.fg-g [data-a^=\"fig:\"] img')].filter(i=>i.naturalWidth).length", 25); time.sleep(1.5); foto("9-figurinhas"); ok("figurinhas carregadas", n and n > 5, n)
-    a = P.js("document.querySelectorAll('.es-i .ci').length"); P.toca('.fg-g [data-a^="fig:"]', 2); certo = ok("figurinha na foto", P.espera(f"document.querySelectorAll('.es-i .ci').length>{a}", 10)); time.sleep(1); foto("10-com-figurinha")
+    a = P.js("document.querySelectorAll('.es-i .ci').length"); P.toca('.fg-g [data-a^="fig:"]', 2)
+    for _ in range(3): # com o emulador engasgado, o toque curto vira "segurar": fecha o menu e toca de novo
+        time.sleep(1.5)
+        if P.js("Boolean(document.querySelector('.menu-veil'))"): P.js("document.querySelector('.menu-veil').click()"); time.sleep(1.5); P.toca('.fg-g [data-a^="fig:"]', 2)
+        else: break
+    certo = ok("figurinha na foto", P.espera(f"document.querySelectorAll('.es-i .ci').length>{a}", 10)); time.sleep(1); foto("10-com-figurinha")
     if not certo: fecha_folha()
 def fecha_folha():
     P.js("document.querySelector('.menu-veil')?.click()"); time.sleep(.6); P.js("document.querySelector('.sheet [data-a=sheet-x]')?.click()"); time.sleep(1)
@@ -96,8 +106,10 @@ def guarda(nome):
     while time.time() < fim and b <= a: time.sleep(2); b = conta()
     ok("salva no aparelho " + nome, b > a, [a, b])
 def efeitos():
+    # o emulador desenha tudo no processador: tela menor e mais paciência, senão ele trava com a câmera e os efeitos juntos
+    sh("am force-stop com.looply.teste"); sh("wm size 432x960"); sh("wm density 168"); time.sleep(6); sh("am start -n com.looply.teste/.MainActivity"); time.sleep(15); P.liga(); P.ws.settimeout(150); P.espera("Boolean(document.querySelector('#dock:not([hidden])'))", 60); time.sleep(4)
     P.toca(".sts button"); P.toca(".ag [data-a=efeitos]"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=4)
-    ok("câmera com efeitos", P.espera("document.querySelector('.camera video')?.videoWidth", 30)); ok("efeitos de rosto carregam", P.espera("document.querySelector('.cam-n')?.textContent===''", 60), P.js("document.querySelector('.cam-n')?.textContent")); time.sleep(3); foto("19-efeitos"); P.ritmo("câmera com efeito")
+    ok("câmera com efeitos", P.espera("document.querySelector('.camera video')?.videoWidth", 60)); ok("efeitos de rosto carregam", P.espera("document.querySelector('.cam-n')?.textContent===''", 150), P.js("document.querySelector('.cam-n')?.textContent")); time.sleep(3); foto("19-efeitos"); P.ritmo("câmera com efeito")
     P.toca(".cam-m [data-a='modo:boom']"); time.sleep(1); r = P.ponto(".shut"); sh(f"input tap {int(r[0]+r[2]/2)} {int(r[1]+r[3]/2)}"); time.sleep(2); toca("com.android.permissioncontroller:id/permission_allow_foreground_only_button", "While using the app", espera=3)
     ok("boomerang", P.espera("document.querySelector('.estudio video.es-m')?.videoWidth", 60)); time.sleep(1); foto("20-boomerang"); guarda("o boomerang"); publica("o boomerang")
 def voltar():
