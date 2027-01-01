@@ -27,8 +27,11 @@ jobs:
           - { n: s2, c: "sonda/tema.py sem" }
           - { n: s3, c: "sonda/tema.py sem", tela: 1366x768 }
           - { n: s4, c: "sonda/tema.py sem" }
-          - { n: s5, c: "sonda/tema.py sem", tela: 1366x768 }
-          - { n: s6, c: "sonda/tema.py sem" }
+          - { n: bo1, c: "sonda/boom.py" }
+          - { n: bo2, c: "sonda/boom.py" }
+          - { n: bo3, c: "sonda/boom.py" }
+          - { n: bo4, c: "sonda/boom.py" }
+          - { n: bo5, c: "sonda/boom.py" }
     env: { NAVEGADOR: chrome, TELA: "${{ matrix.tela || '412x892' }}", MIN: 9, DEBUG: "pw:browser" }
     steps:
       - uses: actions/checkout@v5

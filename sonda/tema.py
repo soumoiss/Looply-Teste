@@ -5,10 +5,10 @@ from comum import *
 from playwright.sync_api import sync_playwright
 MODO=sys.argv[1] if len(sys.argv)>1 else "normal"; FIM=time.time()+float(os.environ.get("MIN","8"))*60
 with sync_playwright() as p:
-    b,c=abrir(p); quedas=[]; ult=[]; n=0
+    b,c=abrir(p); quedas=[]; ult=[]; n=0; vt=0
     if MODO=="sem": c.add_init_script("document.startViewTransition=undefined")
     def nova():
-        pg=c.new_page(); pg.set_default_timeout(15000); pg.on("crash",lambda _:(quedas.append(n),print("PÁGINA CAIU na troca",n,"| últimas:"," → ".join(ult[-8:]),flush=True))); pg.on("pageerror",lambda e:print("ERRO pagina",str(e)[:300],flush=True)); entrar(pg,"luna"); pg.evaluate("location.hash='#/aparencia'"); pg.wait_for_timeout(1500); return pg
+        pg=c.new_page(); pg.set_default_timeout(20000); pg.on("crash",lambda _:(quedas.append(n),print("PÁGINA CAIU na troca",n,"| últimas:"," → ".join(ult[-8:]),flush=True))); pg.on("pageerror",lambda e:print("ERRO pagina",str(e)[:300],flush=True)); entrar(pg,"luna"); pg.evaluate("location.hash='#/ajustes'"); pg.wait_for_timeout(900); pg.locator("[data-view=ajustes] [data-a='go:aparencia']").click(); pg.wait_for_selector("[data-view=aparencia] [data-a='m:claro']"); pg.wait_for_timeout(700); return pg
     pg=nova(); random.seed(int(time.time()))
     while time.time()<FIM and len(quedas)<12:
         try:
@@ -17,9 +17,9 @@ with sync_playwright() as p:
             r=pg.evaluate("a=>{const e=document.querySelector(`[data-view=aparencia] [data-a='${a}']`);e.scrollIntoView({block:'nearest',inline:'nearest'});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}",a)
             (pg.touchscreen.tap if CEL else pg.mouse.click)(r[0],r[1]); e=random.choice([60,150,300,520,700,1000]); ult[-1]+=f" ({e})"; pg.wait_for_timeout(e)
         except Exception as ex:
-            if "crash" in str(ex).lower() or quedas:
+            if "crash" in str(ex).lower() or quedas and quedas[-1]==n:
                 try: pg.close()
                 except Exception: pass
                 pg=nova()
-            else: print("outro",str(ex)[:200]); pg.wait_for_timeout(600)
-    print("modo",MODO,"trocas",n,"quedas",len(quedas),quedas); b.close()
+            else: print("outro",str(ex)[:200].replace("\n"," "),flush=True); pg.wait_for_timeout(600)
+    print("modo",MODO,"trocas",n,"quedas",len(quedas),quedas,"transição",pg.evaluate("typeof document.startViewTransition")); b.close()
