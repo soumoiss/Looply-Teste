@@ -1,0 +1,79 @@
+carga do emulador 14.76 3.32 1.09 63/1927 2643
+Performing Streamed Install
+Success
+
+ok    depurador 
+ok    página carregou 
+versão no ar: 7b8328a881 aparelho: 412 915 2.625 Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36 LooplyTeste/1.0.13
+ok    entra 
+ok    abre a escolha do Why Now 
+na frente: ['topResumedActivity=ActivityRecord{be0f44f u0 com.android.camera2/com.android.camera.CaptureActivity t8}']
+ok    câmera do aparelho 
+não achei ('NEXT', 'Next') ['Options', 'Options', 'Shutter']
+ok    foto volta para o estúdio 
+ok    proporção fiel [1440, 1920, 0.7500027209294784]
+      (40 s)
+quadros em ms, desenhando: 0 7 17 17 18 18 15 38 3 8 18 16 17 17 16 17
+ok    desenho 
+      (9 s)
+ok    figurinhas carregadas 36
+ok    figurinha na foto 
+      (10 s)
+ok    lista de músicas 60
+ok    música toca no estúdio 
+ok    música no momento 
+      (12 s)
+ok    salva no aparelho a foto [0, 1]
+      (13 s)
+ok    publica a foto 
+      (5 s)
+ok    abre a foto 
+ok    som ao assistir a foto 
+ok    som para ao fechar 
+      (7 s)
+ok    recebe link de outro aplicativo 
+ok    há foto na galeria do aparelho 
+ok    recebe foto de outro aplicativo 
+ok    foto recebida abre no Why Now 
+      (29 s)
+não achei ('NEXT', 'Next') ['Options', 'Options', 'Shutter']
+ok    vídeo volta para o estúdio 
+ok    vídeo toca 
+      (40 s)
+ok    publica o vídeo 
+      (6 s)
+ok    abre o vídeo 
+ok    som para ao fechar 
+      (5 s)
+ok    voltar em outra aba leva ao início 
+ok    voltar no início sai do aplicativo ['topResumedActivity=ActivityRecord{73c9b05 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}']
+ok    reabre onde estava 
+      (12 s)
+ok    claro e escuro dez vezes 10
+quadros em ms, aparência: 139 521 216 184 289 145 431 318 279 206 149 145 233 35 146 120
+      (47 s)
+ok    ícone da tela inicial trocado eferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+com.looply.teste/.Icone_lua
+religando Connection to remote host was lost. em: Boolean(document.querySelector('#dock:not([hidden])'))
+ok    abre pelo ícone novo 
+ok    volta ao ícone original rredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+com.looply.teste/.MainActivity
+religando Connection to remote host was lost. em: Boolean(document.querySelector('#dock:not([hidden])'))
+      (37 s)
+não achei ('com.android.permissioncontroller:id/permission_allow_foreground_only_button', 'While using the app') ['Looply', 'Looply, início', 'Looply', 'Criar', 'Buscar', 'Atividade', 'Seu perfil', 'Why Now', 'L Você', 'S Sofia', 'D Davi', 'N Nina', 'R Rafa', 'G Gabi', 'M Marina', 'C Caio', 'L Lia', 'Recado secreto Só para você', 'Música do dia OceanoDjavan', 'L No que você está pensando?', 'Para você', 'Seguindo', 'Fotos', 'Vídeos', 'Links', 'Textos', 'Salvos', 'Buscar no feed', 'Mosaico', 'S Sofia Mar 43 min', 'Mais', 'Curtir', 'Quem curtiu', 'Comentar', 'Enviar', 'Salvar', 'N D P Curtido por Nina e mais 2 👏🔥', 'Sofia domingo inteiro assim', 'Ver os 3 comentários', 'N Nina saudade']
+ok    câmera com filtros 
+quadros em ms, câmera com filtro: 9 23 15 12 18 15 60 89 6 17 33 26 32 60 50 68
+não achei ('com.android.permissioncontroller:id/permission_allow_foreground_only_button', 'While using the app') ['Looply', 'Looply, início', 'Looply', 'Criar', 'Buscar', 'Atividade', 'Seu perfil', 'Why Now', 'L Você', 'S Sofia', 'D Davi', 'N Nina', 'R Rafa', 'G Gabi', 'M Marina', 'C Caio', 'L Lia', 'Recado secreto Só para você', 'Música do dia OceanoDjavan', 'L No que você está pensando?', 'Para você', 'Seguindo', 'Fotos', 'Vídeos', 'Links', 'Textos', 'Salvos', 'Buscar no feed', 'Mosaico', 'S Sofia Mar 43 min', 'Mais', 'Curtir', 'Quem curtiu', 'Comentar', 'Enviar', 'Salvar', 'N D P Curtido por Nina e mais 2 👏🔥', 'Sofia domingo inteiro assim', 'Ver os 3 comentários', 'N Nina saudade']
+ok    boomerang 
+ok    boomerang inteiro [540, 960, 1.940033, 101169, 'video/mp4', 'function']
+ok    salva no aparelho o boomerang [2, 3]
+ok    publica o boomerang 
+      (132 s)
+erros da página: ["TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:1:99", "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216. https://soumoiss.github.io/Looply-Teste/a/7b8328a881/core.js", "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216. https://soumoiss.github.io/Looply-Teste/a/7b8328a881/core.js", "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216. https://soumoiss.github.io/Looply-Teste/a/7b8328a881/core.js"]
+FALHAS: nenhuma
+--------- beginning of main
+01-01 15:42:13.073   368  4753 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+01-01 15:42:13.073   368  4932 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+01-01 15:42:13.073   368  4750 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+--------- beginning of system
+01-01 15:42:16.329   551  2863 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
