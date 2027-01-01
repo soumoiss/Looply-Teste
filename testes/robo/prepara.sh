@@ -5,7 +5,7 @@ cp -r "$R"/app "$R"/teste "$R"/index.html "$R"/manifest.webmanifest "$R"/package
 python3 - "$D" <<'P'
 import sys
 p=sys.argv[1]+'/app/core.js'; s=open(p).read(); a='if (f) Promise.resolve(f(r.join(":"), el, e)).catch(oops); };'; assert s.count(a)==1
-s=s.replace(a,'if (!f) console.error("SEM FUNÇÃO "+attr+" em "+(el.closest("[data-view]")?.dataset.view||el.closest(".sheet,.menu,.call,section")?.className||"?")); else Promise.resolve(f(r.join(":"), el, e)).catch(oops); };')
+s=s.replace(a,'window.__run = (window.__run || 0) + 1; if (!f) console.error("SEM FUNÇÃO "+attr+" em "+(el.closest("[data-view]")?.dataset.view||el.closest(".sheet,.menu,.call,section")?.className||"?")); else Promise.resolve(f(r.join(":"), el, e)).catch(oops); };')
 a='export const oops = e => { console.warn(e);'; assert s.count(a)==1; s=s.replace(a,'export const oops = e => { console.error("OOPS "+(e?.stack||e?.message||JSON.stringify(e)).slice(0,300));'); open(p,'w').write(s)
 p=sys.argv[1]+'/app/camera.js'; s=open(p).read(); a='lens = new Lente(720, 1280)'; assert s.count(a)==1; s=s.replace(a,'lens = window.__lente = new Lente(720, 1280)'); open(p,'w').write(s)
 P

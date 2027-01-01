@@ -27,11 +27,13 @@ with sync_playwright() as p:
     def nota(t,x):
         x=str(x)
         if any(s in x for s in ("navigator.vibrate","GL Driver","GPU stall","ERR_FAILED","net::ERR","Permissions policy","autoplay","The AudioContext","play() request was interrupted","AbortError","Failed to load resource","willReadFrequently","Allow attribute","WebGL")): return
-        erros.append((t,x[:260],ult[-1])); print("ERRO",t,x[:260],"| em:",ult[-1],flush=True)
-    pg.on("pageerror",lambda e:nota("pagina",e)); pg.on("console",lambda m:nota(m.type,m.text) if m.type in("error","warning") and (not m.location.get("url") or "soumoiss.github.io" in m.location["url"]) else None); pg.on("response",lambda r:nota("http",f"{r.status} {r.url[:160]}") if r.status>=400 and "soumoiss.github.io" in r.url and "__cob" not in r.url else None)
+        erros.append((t,x[:420],ult[-1])); print("ERRO",t,x[:420],"| em:",ult[-1],flush=True)
+    pg.on("pageerror",lambda e:nota("pagina",str(e)+" || "+" < ".join(x.strip() for x in str(getattr(e,"stack","") or "").split("\n")[1:4])[:230])); pg.on("console",lambda m:nota(m.type,m.text) if m.type in("error","warning") and (not m.location.get("url") or "soumoiss.github.io" in m.location["url"]) else None); pg.on("response",lambda r:nota("http",f"{r.status} {r.url[:160]}") if r.status>=400 and "soumoiss.github.io" in r.url and "__cob" not in r.url else None)
     def arq(fc):
         try: fc.set_files([M+"video.mp4"] if "video" in (fc.element.get_attribute("accept") or "") and "image" not in (fc.element.get_attribute("accept") or "") else [M+"foto.jpg"])
         except Exception as e: print("arquivo",e)
+    c.add_init_script("""window.__mut=0;new MutationObserver(l=>{window.__mut+=l.length}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true});
+      {const n=()=>{window.__mut++};const o=window.open;window.open=(...a)=>{n();return o.apply(window,a)};navigator.share=async()=>{n()};const w=navigator.clipboard?.writeText;if(w)navigator.clipboard.writeText=function(t){n();return w.call(navigator.clipboard,t)};const c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){n();return c.call(this)};const k=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){n();return k.call(this)};const q=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){n();return q.call(this)}}""")
     pg.on("filechooser",arq); c.on("page",lambda q:q.close() if q!=pg else None); W=pg.wait_for_timeout; pg.set_default_timeout(5000)
     dentro=[False]
     def entra():
@@ -75,15 +77,24 @@ with sync_playwright() as p:
             if t=="i": pg.evaluate("()=>{const i="+E+";if(i.type==='range'){i.value=(+i.min||0)+((+i.max||100)-(+i.min||0))*.7}else if(i.type==='checkbox'){i.click();return}else i.value=i.type==='datetime-local'?new Date(Date.now()+2e8).toISOString().slice(0,16):i.type==='date'?new Date(Date.now()+2e8).toISOString().slice(0,10):i.type==='search'?'a':'teste';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}"); W(450); return True
             if t=="c": pg.evaluate("()=>{const i="+E+";if(i.type==='checkbox')i.click();else if(i.tagName==='SELECT'){i.selectedIndex=(i.selectedIndex+1)%i.options.length;i.dispatchEvent(new Event('change',{bubbles:true}))}else{i.value=i.type==='range'?i.max:i.value||'teste';i.dispatchEvent(new Event('change',{bubbles:true}))}}"); W(450); return True
             x,y=q["x"],q["y"]
+            LE="(()=>{const e="+E+";return [window.__run||0,window.__mut||0,Boolean(e.dataset.a),e.classList.contains('on')||e.getAttribute('aria-pressed')==='true']})()"; r0,m0,temA,ligado=pg.evaluate(LE)
             if t=="l": pg.mouse.click(x,y,button="right")
             elif q["em"]: pg.touchscreen.tap(x,y) if CEL else pg.mouse.click(x,y)
             else: pg.evaluate("()=>{const e="+E+";e.isConnected&&e.click()}")
-            W(520); return True
+            W(520)
+            try: r1,m1=pg.evaluate("[window.__run||0,window.__mut||0]")
+            except Exception: return True
+            if t=="a" and q["em"] and temA and r1==r0:
+                print("TOQUE PERDIDO",i,flush=True); erros.append(("toque",i,i)); pg.evaluate("()=>{const e="+E+";e.isConnected&&e.click()}"); W(520)
+            elif m1==m0 and not ligado and t!="l":
+                W(900); m1=pg.evaluate("window.__mut||0")
+                if m1==m0: print("SEM EFEITO",i,flush=True)
+            return True
         except Exception as ex: print("  não deu",i,str(ex)[:90].replace("\n"," ")); return False
     def volta(): 
         pg.evaluate("history.back()"); W(480)
         a=est()
-        if a["c"].startswith("aviso"): pg.locator(".alert-veil .b").last.click(); W(480)
+        if a["c"].startswith("aviso"): pg.evaluate("[...document.querySelectorAll('.alert-veil .b')].at(-1)?.click()"); W(480)
     def explora(caminho,fundo):
         base=est(); assin=base["s"]
         if fundo>7 or assin in ABERTAS: return
