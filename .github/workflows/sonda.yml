@@ -3,48 +3,16 @@ on:
   push:
     branches: [sonda]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: sonda
   cancel-in-progress: true
 jobs:
   sonda:
+    name: sonda (externos, x)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { n: normal1, c: "normal", tela: 1366x768 }
-          - { n: normal2, c: "normal", tela: 412x892 }
-          - { n: normal3, c: "normal", tela: 1366x768 }
-          - { n: normal4, c: "normal", tela: 412x892 }
-          - { n: normal5, c: "normal", tela: 1366x768 }
-          - { n: normal6, c: "normal", tela: 412x892 }
-          - { n: normal7, c: "normal", tela: 1366x768 }
-          - { n: normal8, c: "normal", tela: 412x892 }
-          - { n: normal9, c: "normal", tela: 1366x768 }
-          - { n: normal10, c: "normal", tela: 412x892 }
-          - { n: normal11, c: "normal", tela: 1366x768 }
-          - { n: normal12, c: "normal", tela: 412x892 }
-          - { n: normal13, c: "normal", tela: 1366x768 }
-          - { n: normal14, c: "normal", tela: 412x892 }
-          - { n: normal15, c: "normal", tela: 1366x768 }
-          - { n: normal16, c: "normal", tela: 412x892 }
-          - { n: normal17, c: "normal", tela: 1366x768 }
-          - { n: normal18, c: "normal", tela: 412x892 }
-          - { n: normal19, c: "normal", tela: 1366x768 }
-    env: { NAVEGADOR: chrome, TELA: "${{ matrix.tela || '412x892' }}", MIN: 9, NADA: 1 }
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
       - run: pip install playwright
-      - run: testes/robo/prepara.sh
-      - name: Sondar
-        run: |
-          set +e; mkdir -p testes/robo/saida; export SAI=$PWD/testes/robo/saida
-          SEG=500 VAR=${{ matrix.c }} timeout 1500 bash sonda/voltas.sh > tudo.txt 2>&1; echo "fim $?" >> tudo.txt
-          echo "----- robô"; grep -v "pw:browser\|^  sumiu" tudo.txt | tail -90 | cut -c1-3000
-          echo "----- navegador"; grep "pw:browser" tudo.txt | grep -iE "fatal|signal|crash|oom|out of memory|check failed|SEGV|#[0-9]+ 0x" | grep -v "crash-dumps\|--" | head -60 | cut -c1-400
-          echo "----- memória"; free -m; lscpu | grep "Model name"; sudo dmesg 2>/dev/null | grep -iE "oom|killed process|segfault|trap" | tail -8
+      - run: python sonda/externos.py
