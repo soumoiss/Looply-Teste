@@ -40,6 +40,7 @@ with sync_playwright() as p:
         except Exception as e: print("arquivo",e)
     c.add_init_script("""window.__mut=0;new MutationObserver(l=>{window.__mut+=l.length}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true});
       {const n=()=>{window.__mut++};const o=window.open;window.open=(...a)=>{n();return o.apply(window,a)};navigator.share=async()=>{n()};const w=navigator.clipboard?.writeText;if(w)navigator.clipboard.writeText=function(t){n();return w.call(navigator.clipboard,t)};const c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){n();return c.call(this)};const k=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){n();return k.call(this)};const q=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){n();return q.call(this)}}""")
+    c.add_init_script("window.__ev=[];for(const t of ['pointerdown','pointerup','pointercancel','click'])addEventListener(t,e=>{__ev.push(t+' '+(e.target.closest?.('[data-a]')?.dataset.a||String(e.target.className||e.target.nodeName).slice(0,24))+' '+Math.round(e.clientX)+','+Math.round(e.clientY));if(__ev.length>40)__ev.shift()},true)")
     pg.on("filechooser",arq); c.on("page",lambda q:q.close() if q!=pg else None); W=pg.wait_for_timeout; pg.set_default_timeout(5000)
     dentro=[False]
     def entra():
@@ -105,7 +106,9 @@ with sync_playwright() as p:
                     except Exception: return True
                     if r1!=r0: break
             if t=="a" and q["em"] and temA and r1==r0:
-                print("TOQUE PERDIDO",i,flush=True); erros.append(("toque",i,i)); pg.evaluate("()=>{const e="+E+";e.isConnected&&e.click()}"); W(520)
+                try: print("TOQUE PERDIDO",i,"|",pg.evaluate("([x,y])=>{const m=document.elementFromPoint(x,y),p=[...document.querySelectorAll('#stack>*,#over>*')].map(e=>(e.dataset.view||e.className)+(e.inert?' (fechando)':''));return p.join('>')+' | embaixo: '+(m?m.outerHTML.slice(0,90):'nada')+' | foco: '+(document.activeElement?.outerHTML||'').slice(0,60)+' | '+(window.__ev||[]).slice(-10).join(', ')}",[x,y])[:900],flush=True)
+                except Exception: print("TOQUE PERDIDO",i,flush=True)
+                erros.append(("toque",i,i)); pg.evaluate("()=>{const e="+E+";e.isConnected&&e.click()}"); W(520)
             elif m1==m0 and not ligado and t!="l":
                 W(900); m1=pg.evaluate("window.__mut||0")
                 if m1==m0: print("SEM EFEITO",i,flush=True)
