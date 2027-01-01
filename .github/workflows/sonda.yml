@@ -1,0 +1,29 @@
+name: Sonda
+on:
+  push:
+    branches: [main]
+    paths: ["sonda/**", ".github/workflows/sonda.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: sonda
+  cancel-in-progress: true
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: davi-inicio, c: "davi inicio davi-inicio" }
+          - { n: luna-inicio, c: "luna inicio luna-inicio" }
+          - { n: sofia-galeria, c: "sofia galeria sofia-galeria" }
+    env: { NAVEGADOR: chrome, TELA: 412x892, MIN: 15 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: pip install playwright
+      - run: testes/robo/prepara.sh
+      - run: set +e; cd sonda && mkdir -p saida && SAI=$PWD/saida timeout 1500 python3 robo.py ${{ matrix.c }} 2>&1 | grep -v "^  sumiu" | tail -120
