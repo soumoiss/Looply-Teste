@@ -1,7 +1,7 @@
 // Mantém o site e o aplicativo sempre na última versão publicada, sem a pessoa precisar limpar nada.
 import { top } from "./core.js";
 export const versao = /\/a\/([0-9a-f]+)\//.exec(import.meta.url)?.[1] || ""; let ultima = 0, nova = "", espera = 0;
-const raiz = versao ? new URL("../../", import.meta.url).href : "";
+export const raiz = versao ? new URL("../../", import.meta.url).href : "";
 // só troca quando não atrapalha: nada aberto por cima, ninguém escrevendo, nenhum som tocando
 const livre = () => document.hidden || !top() && !/INPUT|TEXTAREA/.test(document.activeElement?.nodeName || "") && ![...document.querySelectorAll("audio,video")].some(m => !m.paused && !m.muted) && !document.querySelector("#mini,#splash");
 function troca() {

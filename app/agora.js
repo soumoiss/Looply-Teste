@@ -1,6 +1,6 @@
 // Why Now: de onde vem a foto ou o vídeo, o texto que acompanha cada momento e a página com os momentos de todos.
 import { S, $, h, ic, raw, go, sheet, pick, toast, person, nameOf, acts, buzz, view, own, paint, bar, avatar, ago, media, link, empty, rich, menu } from "./core.js";
-import { get } from "./api.js";
+import { get, arquivo as baixa } from "./api.js";
 import { getStories, loadStories } from "./feed.js";
 import { grande } from "./trilha.js";
 export const MOTIVOS = ["Só agora", "Pra lembrar", "Primeira vez", "Um respiro", "Senti vontade"];
@@ -52,7 +52,7 @@ acts({ agora: () => { buzz(5); agora(); }, "todos-agora": () => go("agora") });
 // ---------- texto que acompanha: motivo, legenda, música e duração (mesmo formato do Looply original) ----------
 const principal = /\/(sobre|musica|cena|item)-/;
 export const midiaDe = s => s.story_media.find(m => !principal.test(m.storage_path)) || s.story_media[0], parte = (s, n) => s.story_media.find(m => m.storage_path.includes("/" + n + "-")), sobreDe = s => parte(s, "sobre"), audioDe = s => parte(s, "musica");
-const cenas = new Map(); export const cenaDe = s => { const m = parte(s, "cena"); if (!m) return null; if (!cenas.has(m.storage_path)) cenas.set(m.storage_path, link("looply-media|" + m.storage_path).then(u => fetch(u)).then(r => r.json()).catch(e => { cenas.delete(m.storage_path); throw e; })); return cenas.get(m.storage_path); };
+const cenas = new Map(); export const cenaDe = s => { const m = parte(s, "cena"); if (!m) return null; if (!cenas.has(m.storage_path)) cenas.set(m.storage_path, baixa("looply-media|" + m.storage_path).then(b => b.text()).then(JSON.parse).catch(e => { cenas.delete(m.storage_path); throw e; })); return cenas.get(m.storage_path); };
 export function escreve({ motivo = "", legenda = "", seg = 0, song, ini = 0, vol = .8, filtro = 0, som = false }) {
   const mais = som || song || filtro ? `[[WN-MAIS:${Math.round(ini * 10) / 10}|${vol}|${filtro}]]` : "", id = song && ["apple", "deezer"].includes(song.provider) && /^\d{1,18}$/.test(String(song.id || ""));
   const url = song?.provider === "apple" && id ? "https://music.apple.com/br/song/" + song.id : song?.url || "";
@@ -76,5 +76,5 @@ view("agora", (el, _, ctx) => {
   let arq = null, t = "todos"; const card = (s, g, i) => { const m = midiaDe(s), q = le(s.body), a = person(s.author_id); return h`<button class="wn-c" data-k="${s.id}" data-a="${g ? `abre:${g.id}/${i}` : `velho:${s.id}`}">${m.kind === "video" ? h`<video data-m="looply-media|${m.storage_path}" muted playsinline loop autoplay></video>` : h`<img alt="" loading="lazy" data-m="looply-media|${m.storage_path}">`}<span class="wn-t">${g ? avatar(a, 32, g.seen ? "" : "novo") : ""}${q.song ? ic("music_note_2") : ""}</span><span class="wn-b"><b>${g ? nameOf(a).split(" ")[0] : q.motivo || ago(s.created_at)}</b><small>${g ? q.motivo || ago(s.created_at) : q.motivo ? ago(s.created_at) : ""}</small></span></button>`; };
   const d = () => { const G = getStories().filter(g => g.items.length); paint(el, h`${bar("Why Now", h`<button class="round glass" data-a="agora" aria-label="Criar Why Now">${ic("plus")}</button>`)}<div class="scroll"><div class="seg" style="--n:2;--p:${t === "todos" ? 0 : 1}"><button data-a="t:todos" class="${t === "todos" ? "on" : ""}">Agora</button><button data-a="t:meus" class="${t === "meus" ? "on" : ""}">Meus momentos</button></div>${t === "todos" ? h`<div class="wn">${G.map(g => { const i = Math.max(0, g.items.findIndex(s => !s.seen)); return card(g.items[i], g, i); })}<button class="wn-c wn-n" data-a="agora">${ic("camera_fill")}<b>Criar</b></button></div>` : arq === null ? h`<div class="spin"></div>` : arq.length ? h`<div class="wn">${arq.map(s => card(s))}</div>` : empty("camera", "Seu primeiro momento", h`<button class="btn" data-a="agora">Criar</button>`)}</div>`); };
   own(el, { t: v => { t = v; buzz(5); d(); }, abre: v => { const [id, i] = v.split("/"); go("stories", { id, i: Number(i) }); }, velho: id => go("stories", { arquivo: arq, i: arq.findIndex(s => s.id === id) }) });
-  const load = async () => { await loadStories(); d(); arq = (await get("stories", { select: "*,story_media(*)", author_id: "eq." + S.me.id, order: "created_at.desc", limit: 200 })).filter(s => s.story_media.length); d(); }; d(); load(); ctx.live(load);
+  const load = async () => { await loadStories(); d(); arq = (await get("stories", { select: "*,story_media(*)", author_id: "eq." + S.me.id, order: "created_at.desc", limit: 200 })).filter(s => s.story_media.length); d(); }; d(); load(); ctx.live(load, "agora");
 });

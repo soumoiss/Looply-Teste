@@ -1,6 +1,6 @@
 // A cena de um Why Now: textos, figurinhas, desenho, música e tudo o que fica por cima da foto ou do vídeo.
 // O editor, a prévia e quem assiste usam este mesmo código: o que se vê ao criar é exatamente o que aparece depois.
-import { clamp, link, nameOf, person } from "./core.js";
+import { clamp, nameOf, person } from "./core.js"; import { linkAqui } from "./api.js";
 import { ICONS } from "./icones.js";
 import { claro, tudo, forma } from "./traco.js";
 import { pintar } from "./filtros.js";
@@ -133,7 +133,7 @@ export const pintaItem = (g, i, song, tempo = Infinity, toca = true) => TIPO[i.t
 export const limpa = i => Object.fromEntries(Object.entries(i).filter(([k]) => k[0] !== "_"));
 export const fontes = Promise.allSettled([...FONTES.map(([, f, p]) => document.fonts.load(`${p} 40px "${f}"`)), document.fonts.load("800 40px Figtree")]);
 // endereço das imagens de um item
-export async function busca(i) { if (i._u && pronta(i._u)) return; const m = i.m || (i.t === "mencao" && i.uid && person(i.uid).avatar_path ? "looply-avatars|" + person(i.uid).avatar_path : ""); if (!m) return; const u = m.startsWith("blob:") || m.startsWith("data:") ? m : await link(m); i._u = u; await imagem(u); }
+export async function busca(i) { if (i._u && pronta(i._u)) return; const m = i.m || (i.t === "mencao" && i.uid && person(i.uid).avatar_path ? "looply-avatars|" + person(i.uid).avatar_path : ""); if (!m) return; const u = m.startsWith("blob:") || m.startsWith("data:") ? m : await linkAqui(m); i._u = u; await imagem(u); }
 
 // ---------- palco: mostra a cena viva por cima da mídia ----------
 export class Palco {

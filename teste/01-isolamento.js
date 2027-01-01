@@ -4,7 +4,7 @@
  * ler, trocar ou apagar algo do outro. */
 (() => {
   "use strict";
-  const T = window.LooplyTeste = { pronto: false, faltas: [] };
+  const T = window.LooplyTeste = { pronto: false, faltas: [], apk: "https://github.com/soumoiss/Looply-Teste/releases/download/apk/Looply-Teste.apk" };
   const P = "teste:", S = Storage.prototype, native = {};
   for (const name of ["getItem","setItem","removeItem","key","clear"]) native[name] = S[name];
   const size = Object.getOwnPropertyDescriptor(S, "length").get;

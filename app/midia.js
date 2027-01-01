@@ -15,7 +15,7 @@ const mede = e => { const t = e.target, f = t.closest?.(".caro figure"); if (!f 
 document.addEventListener("load", mede, true); document.addEventListener("loadedmetadata", mede, true);
 
 // ---------- guardar e compartilhar ----------
-const blobOf = async m => (await fetch(await link(m))).blob();
+const blobOf = async m => arquivo(m);
 export async function salvarArquivo(f) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2e4); toast("Salvo", "arrow_down"); }
 export async function save(m, name = "looply") { const b = await blobOf(m); await salvarArquivo(new File([b], name + "." + (b.type.split("/")[1] || "jpg").split(";")[0].replace("jpeg", "jpg").replace("quicktime", "mov"), { type: b.type })); }
 export async function shareLink(url, title = "Looply") { if (navigator.share) { try { await navigator.share({ title, url }); return true; } catch (e) { if (e.name === "AbortError") return false; } } await copy(url, "Link copiado"); return true; }
@@ -72,7 +72,7 @@ let playingNow = null; export const wave = (id, n = 34) => { let s = [...id].red
 export const voz = (m, id, dur = 0) => h`<div class="voice" data-keep="${id}" data-dur="${m}"><button type="button" data-a="voice:${m}" aria-label="Ouvir">${ic("play_fill", "pl")}${ic("pause_fill", "pa")}</button><span class="wv">${wave(id).map((v, i, a) => h`<i style="--h:${v};--i:${i / a.length}"></i>`)}</span><time>${mmss(dur)}</time><button type="button" class="rt" data-a="voice-rate" aria-label="Velocidade">1×</button></div>`;
 // a onda e a duração saem do próprio áudio
 const ondas = new Map(); export function analisa(m) {
-  if (!ondas.has(m)) { const p = (async () => { const b = await (await fetch(await link(m))).arrayBuffer(); if (b.byteLength > 8e6) throw Error("grande"); const x = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(b), d = x.getChannelData(0), n = 34, q = Math.max(1, Math.floor(d.length / n)), l = []; for (let k = 0; k < n; k++) { let v = 0, c = 0; for (let j = k * q; j < Math.min(d.length, (k + 1) * q); j += 6) { v += d[j] * d[j]; c++; } l.push(Math.sqrt(v / Math.max(1, c))); } const mx = Math.max(...l, .004); return { dur: x.duration, l: l.map(v => Math.max(.1, Math.pow(v / mx, .7))) }; })(); ondas.set(m, p); p.catch(() => ondas.delete(m)); }
+  if (!ondas.has(m)) { const p = (async () => { const b = await (await arquivo(m)).arrayBuffer(); if (b.byteLength > 8e6) throw Error("grande"); const x = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(b), d = x.getChannelData(0), n = 34, q = Math.max(1, Math.floor(d.length / n)), l = []; for (let k = 0; k < n; k++) { let v = 0, c = 0; for (let j = k * q; j < Math.min(d.length, (k + 1) * q); j += 6) { v += d[j] * d[j]; c++; } l.push(Math.sqrt(v / Math.max(1, c))); } const mx = Math.max(...l, .004); return { dur: x.duration, l: l.map(v => Math.max(.1, Math.pow(v / mx, .7))) }; })(); ondas.set(m, p); p.catch(() => ondas.delete(m)); }
   return ondas.get(m);
 }
 setVozes(e => { const m = e.dataset.dur; if (m) analisa(m).then(r => { $$(".wv i", e).forEach((x, k) => x.style.setProperty("--h", r.l[k])); e._dur = r.dur; if (!e._a || e._a.paused && !e._a.currentTime) $("time", e).textContent = mmss(r.dur); }).catch(() => {}); });

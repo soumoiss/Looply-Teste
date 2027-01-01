@@ -1,6 +1,6 @@
 // Exportar uma conversa: só o texto ou tudo, com fotos, vídeos e áudios, num arquivo .zip feito aqui mesmo no aparelho.
 import { h, ic, sheet, person, nameOf, day, hour, toast, raw } from "./core.js";
-import { get, readFile } from "./api.js";
+import { todos, readFile } from "./api.js"; import { limpa } from "./sala.js";
 import { salvarArquivo } from "./midia.js";
 const te = new TextEncoder(), TAB = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })(), crc = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = TAB[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
 export function zip(arqs) { // [{ nome, dados: Uint8Array }], sem compressão: fotos e vídeos já são comprimidos
@@ -24,7 +24,7 @@ export function exportar(id, nome, describe) {
   const faz = async tudo => {
     if (vai) return; vai = tudo ? "zip" : "txt"; draw();
     try {
-      const l = await get("chat_messages", { select: "*,chat_media(*)", conversation_id: "eq." + id, ...(dias ? { created_at: "gte." + new Date(Date.now() - dias * 864e5).toISOString() } : {}), order: "created_at.asc", limit: 20000 }), arqs = [], n = new Map(); let k = 0;
+      const l = (await todos("chat_messages", { select: "*,chat_media(*),chat_sticker_messages(sticker_id)", conversation_id: "eq." + id, ...(dias ? { created_at: "gte." + new Date(Date.now() - dias * 864e5).toISOString() } : {}), order: "created_at.asc" })).map(limpa), arqs = [], n = new Map(); let k = 0;
       if (tudo) { const md = l.flatMap(m => (m.chat_media || []).map(x => ({ m, x }))); for (const { m, x } of md) { try { const b = await readFile("looply-chat", x.storage_path), a = `midias/${String(++k).padStart(3, "0")}-${limpo(x.file_name)}`; arqs.push({ nome: a, dados: new Uint8Array(await b.arrayBuffer()) }); n.set(m.id, a); } catch {} pct = Math.round(k / md.length * 100); draw(); } }
       const t = l.map(m => `${day(m.created_at)}, ${hour(m.created_at)}  ${nameOf(person(m.sender_id))}: ${describe(m.body, m)}${n.has(m.id) ? ` [${n.get(m.id)}]` : ""}`).join("\n"), base = limpo("Conversa com " + nome);
       if (!tudo) await salvarArquivo(new File([t], base + ".txt", { type: "text/plain" })); else await salvarArquivo(new File([zip([{ nome: "conversa.txt", dados: te.encode(t) }, { nome: "conversa.json", dados: te.encode(JSON.stringify({ conversa: nome, exportada: new Date().toISOString(), mensagens: l.map(m => ({ id: m.id, de: nameOf(person(m.sender_id)), quando: m.created_at, texto: m.body, resposta_a: m.reply_to, arquivo: n.get(m.id) })) }, null, 2)) }, ...arqs])], base + ".zip", { type: "application/zip" })); s.close();

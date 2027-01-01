@@ -43,26 +43,28 @@ function morph(a, b) {
 export function paint(el, v) { const t = document.createElement("template"); t.innerHTML = flat(v); morph(el, t.content); media(el); return el; }
 
 // ---------- mídia assinada ----------
-let signer = null; const urls = new Map(); export const setSigner = f => { signer = f; };
-const frag = m => { const i = m.indexOf("#"); return i < 0 || m.endsWith("#mini") ? [m, ""] : [m.slice(0, i), m.slice(i)]; }, mini = m => m.endsWith("#mini");
-export const cached = m => { if (m.startsWith("blob|")) return m.slice(5); const [k, f] = frag(m), u = urls.get(k); return typeof u === "string" ? u + f : ""; };
-export const link = async m => { if (!m) return ""; if (m.startsWith("blob|")) return m.slice(5); const [k, f] = frag(m); if (!urls.has(k)) { const [b, ...p] = (mini(k) ? k.slice(0, -5) : k).split("|"), r = signer(b, p.join("|"), mini(k)); urls.set(k, r); try { urls.set(k, await r); } catch (e) { urls.delete(k); throw e; } } return (await urls.get(k)) + f; };
-export const forget = m => urls.delete(m);
+// Cada arquivo tem um endereço com validade. Vencido (ou recusado), é pedido de novo sem a pessoa perceber.
+let signer = null; const urls = new Map(), MEIA = 18e5; export const setSigner = f => { signer = f; };
+const frag = m => { const i = m.indexOf("#"); return i < 0 || m.endsWith("#mini") ? [m, ""] : [m.slice(0, i), m.slice(i)]; }, mini = m => m.endsWith("#mini"), vale = x => x && x.u && x.ate > Date.now();
+export const cached = m => { if (m.startsWith("blob|")) return m.slice(5); const [k, f] = frag(m), x = urls.get(k); return vale(x) ? x.u + f : ""; };
+export const link = async m => { if (!m) return ""; if (m.startsWith("blob|")) return m.slice(5); const [k, f] = frag(m); let x = urls.get(k); if (!vale(x) && !x?.p) { const [b, ...p] = (mini(k) ? k.slice(0, -5) : k).split("|"); x = { p: Promise.resolve(signer(b, p.join("|"), mini(k))) }; urls.set(k, x); try { const r = await x.p; x.u = r?.u ?? r; x.ate = r?.ate || Date.now() + MEIA * 40; x.em = Date.now(); } catch (e) { urls.delete(k); throw e; } finally { x.p = null; } } else if (x.p) await x.p; return x.u + f; };
+export const forget = m => urls.delete(frag(m)[0]);
 function carrega(e) {
-  const m = e.dataset.m, tag = /^(IMG|VIDEO|AUDIO)$/.test(e.nodeName), put = u => { if (e.dataset.m !== m || !u) return; if (!tag) { e.style.backgroundImage = `url("${u}")`; return; } if (e.nodeName === "IMG") e.onerror = () => { if (mini(m) && !e._cheia) { e._cheia = true; link(m.slice(0, -5)).then(x => { if (e.dataset.m === m) e.src = x; }).catch(() => e.classList.add("off")); } else e.classList.add("off"); }; e.src = u; };
+  const m = e.dataset.m, tag = /^(IMG|VIDEO|AUDIO)$/.test(e.nodeName), put = u => { if (e.dataset.m !== m || !u) return; if (!tag) { e.style.backgroundImage = `url("${u}")`; return; }
+    e.onerror = () => { if (e.dataset.m !== m) return; if (!e._novo && !m.startsWith("blob|")) { e._novo = true; const t = e.currentTime || 0, x = urls.get(frag(m)[0]); if (x && !x.p && Date.now() - (x.em || 0) > 3e4) forget(m); setTimeout(() => link(m).then(y => { if (e.dataset.m !== m) return; e.src = y; if (t) e.currentTime = t; }).catch(() => e.classList.add("off")), 400); return; } if (mini(m) && !e._cheia) { e._cheia = true; link(m.slice(0, -5)).then(x => { if (e.dataset.m === m) e.src = x; }).catch(() => e.classList.add("off")); } else e.classList.add("off"); }; e.src = u; };
   const u = cached(m); if (u) put(u); else link(m).then(put).catch(() => e.classList.add("off"));
 }
 // listas longas (figurinhas): só busca o que está perto de aparecer
 const olhos = new WeakMap(); function perto(e) { const r = e.closest("[data-rola]"); if (!r || !window.IntersectionObserver) return carrega(e); let o = olhos.get(r); if (!o) olhos.set(r, o = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { o.unobserve(x.target); carrega(x.target); } }, { root: r, rootMargin: "360px 0px" })); o.observe(e); }
 let vozes = null; export const setVozes = f => { vozes = f; };
-export function media(el) { if (vozes) for (const e of $$("[data-dur]:not([data-med])", el)) { e.dataset.med = ""; vozes(e); } for (const e of $$("[data-m]:not([data-ok])", el)) { e.dataset.ok = ""; e._cheia = false; e.dataset.ver !== undefined ? perto(e) : carrega(e); } }
+export function media(el) { if (vozes) for (const e of $$("[data-dur]:not([data-med])", el)) { e.dataset.med = ""; vozes(e); } for (const e of $$("[data-m]:not([data-ok])", el)) { e.dataset.ok = ""; e._cheia = e._novo = false; e.dataset.ver !== undefined ? perto(e) : carrega(e); } }
 
 // ---------- ações por toque ----------
 const G = {}; export const acts = o => Object.assign(G, o); export const own = (el, o) => { el._acts = { ...el._acts, ...o }; };
 const find = (el, n) => { for (let e = el; e; e = e.parentElement) if (e._acts?.[n]) return e._acts[n]; return G[n]; };
 export const run = (attr, el, e) => { const [n, ...r] = attr.split(":"); const f = find(el, n); if (f) Promise.resolve(f(r.join(":"), el, e)).catch(oops); };
 export const oops = e => { console.warn(e); toast(MSG[e?.message] || (/fetch|network/i.test(e?.message) ? "Sem conexão" : "Não deu certo"), "exclamationmark_triangle"); };
-export const MSG = { username_taken: "Esse @ já existe", username_locked: "Você trocou o @ há pouco tempo", username_invalid: "Use letras, números, ponto ou _", invite_invalid: "Convite inválido", conversation_blocked: "Conversa bloqueada", message_blocked_by_word_filter: "Mensagem não permitida" };
+export const MSG = { username_taken: "Esse @ já existe", username_locked: "Você trocou o @ há pouco tempo", username_invalid: "Use letras, números, ponto ou _", invite_invalid: "Convite inválido", password_short: "Senha com 8 letras ou mais", name_required: "Escreva o nome", grande: "Arquivo grande demais", file_not_allowed: "Este tipo de arquivo não vai", envio: "O envio falhou", network: "Sem conexão", invites_disabled: "Convites pausados", conversation_blocked: "Conversa bloqueada", message_blocked_by_word_filter: "Mensagem não permitida" };
 let mute = 0;
 document.addEventListener("click", e => { if (Date.now() < mute) { e.preventDefault(); e.stopPropagation(); return; } const b = e.target.closest?.("[data-a]"); if (b && !b.disabled) { run(b.dataset.a, b, e); } }, true);
 document.addEventListener("submit", e => { const f = e.target.closest("[data-s]"); if (f) { e.preventDefault(); run(f.dataset.s, f, e); } });
@@ -70,7 +72,8 @@ document.addEventListener("input", e => { const f = e.target.closest?.("[data-i]
 document.addEventListener("change", e => { const f = e.target.closest?.("[data-c]"); if (f) run(f.dataset.c, f, e); });
 let press = null, longo = null; const stopPress = () => { clearTimeout(press?.t); press = null; };
 document.addEventListener("pointerdown", e => {
-  longo = null; const b = e.target.closest?.("[data-l]"); stopPress(); if (!b || e.button) return; const p = press = { x: e.clientX, y: e.clientY, em: e.timeStamp, ini: performance.now(), alvo: e.target };
+  // um toque novo sempre vale; só o clique que sobra do "segurar" é ignorado
+  mute = 0; longo = null; const b = e.target.closest?.("[data-l]"); stopPress(); if (!b || e.button) return; const p = press = { x: e.clientX, y: e.clientY, em: e.timeStamp, ini: performance.now(), alvo: e.target };
   const vai = () => { if (press !== p) return; press = null; mute = Date.now() + 700; buzz(12); const antes = top(); run(b.dataset.l, b, e); longo = { ...p, abriu: top() !== antes ? top() : null }; };
   // com o aparelho ocupado, o dedo pode já ter saído e o aviso ainda estar na fila: dá tempo de ele chegar
   p.t = setTimeout(() => { p.t = setTimeout(vai, performance.now() - p.ini > 420 || p.ini - p.em > 60 ? 160 : 16); }, 345);
@@ -108,7 +111,7 @@ export function go(n, p = {}, opt = {}) {
   if (!calm && !opt.still) el.animate(o.up ? [{ transform: "translateY(100%)" }, { transform: "none" }] : o.fade ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateX(100%)" }, { transform: "none" }], { duration: o.fade ? 200 : 420, easing: EASE });
   settle(); if (!o.up && !o.fade) edge(l); return l;
 }
-function context(l) { const alive = () => l.kind === "tab" ? S.tab === l.name && !screens().length || wide() && S.tab === l.name : screens().at(-1) === l; const c = { layer: l, alive, off: f => l.offs.push(f), close: () => close(l), live(fn) { let t = 0, dirty = false; const go = () => { if (!alive()) { dirty = true; return; } dirty = false; clearTimeout(t); t = setTimeout(() => Promise.resolve(fn()).catch(e => console.warn(e)), 40); }; const s = l.show; l.offs.push(onChange(go)); l.wake = () => dirty && go(); l.show = () => { s?.(); if (dirty) go(); }; } }; return c; }
+function context(l) { const alive = () => l.kind === "tab" ? S.tab === l.name && !screens().length || wide() && S.tab === l.name : screens().at(-1) === l; const c = { layer: l, alive, off: f => l.offs.push(f), close: () => close(l), live(fn, ...g) { let t = 0, dirty = false; const go = () => { if (!alive()) { dirty = true; return; } dirty = false; clearTimeout(t); t = setTimeout(() => Promise.resolve(fn()).catch(e => console.warn(e)), 40); }; const s = l.show; l.offs.push(onChange(go, ...g)); l.wake = () => dirty && go(); l.show = () => { s?.(); if (dirty) go(); }; } }; return c; }
 function edge(l) { // arrastar da borda para voltar
   const el = l.el; let x0 = null, w = 1; const under = () => screens().length > 1 ? screens().at(-2).el : $("#tabs");
   el.addEventListener("pointerdown", e => { if (e.clientX - el.getBoundingClientRect().left < 22 && e.pointerType !== "mouse") { x0 = e.clientX; w = el.offsetWidth; el.setPointerCapture(e.pointerId); } });
@@ -131,9 +134,12 @@ export function openTab(n) {
 export const resetTabs = () => { for (const k in tabs) { tabs[k].offs.forEach(f => f()); tabs[k].el.remove(); delete tabs[k]; } };
 
 // ---------- mudanças ao vivo ----------
-const subs = new Set(); export const onChange = f => { subs.add(f); return () => subs.delete(f); };
-export const changed = () => subs.forEach(f => f());
-let ct = 0; addEventListener("looply:mudou", () => { clearTimeout(ct); ct = setTimeout(changed, 30); });
+// Cada tela diz de quais assuntos depende; só ela recarrega quando um deles muda. Sem assunto, vale para tudo.
+const subs = new Set(); export const onChange = (f, ...g) => { const x = [f, g]; subs.add(x); return () => subs.delete(x); };
+let quais = null, mt = 0; export const avisaTelas = (...g) => { quais = !g.length || quais === "tudo" ? "tudo" : new Set([...(quais || []), ...g]); clearTimeout(mt); mt = setTimeout(() => { const q = quais; quais = null; for (const [f, gs] of [...subs]) if (q === "tudo" || !gs.length || gs.some(x => q.has(x))) f(q); }, 16); };
+let ponte = null; export const setPonte = f => { ponte = f; };
+export const changed = (...g) => ponte ? ponte(...g) : avisaTelas(...g);
+let ct = 0; addEventListener("looply:mudou", () => { clearTimeout(ct); ct = setTimeout(avisaTelas, 30); });
 
 // ---------- folha inferior ----------
 export function sheet(content, o = {}) {
@@ -179,10 +185,12 @@ export const nameOf = p => p?.display_name || p?.username || "Conta";
 const HUES = ["#ff9f0a", "#30b0c7", "#ff375f", "#34c759", "#5e5ce6", "#ac8e68", "#0a84ff", "#bf5af2"];
 export const avatar = (p, s = 44, x = "") => { p = p || {}; const i = [...String(p.id || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length; return h`<span class="av ${x}" style="--s:${s}px;--h:${HUES[i]}"><b>${(nameOf(p)[0] || "?").toUpperCase()}</b>${p.avatar_path ? h`<img alt="" loading="lazy" decoding="async" data-m="looply-avatars|${p.avatar_path}">` : ""}</span>`; };
 const DF = o => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Fortaleza", ...o }), fH = DF({ hour: "2-digit", minute: "2-digit" }), fD = DF({ day: "numeric", month: "short" }), fDY = DF({ day: "numeric", month: "short", year: "numeric" }), fK = DF({ year: "numeric", month: "2-digit", day: "2-digit" }), fW = DF({ weekday: "long" }), fL = DF({ day: "numeric", month: "long", year: "numeric" }), fM = DF({ month: "long", year: "numeric" });
-export const hour = d => fH.format(new Date(d)), long = d => fL.format(new Date(d)), month = d => { const s = fM.format(new Date(d)).replace(" de ", " "); return s[0].toUpperCase() + s.slice(1); }, dayKey = d => fK.format(new Date(d));
-export const day = d => { const x = new Date(d), k = dayKey(x), n = Date.now(); if (k === dayKey(n)) return "Hoje"; if (k === dayKey(n - 864e5)) return "Ontem"; if (n - x < 6 * 864e5 && n > x) { const w = fW.format(x); return w[0].toUpperCase() + w.slice(1); } return (x.getFullYear() === new Date().getFullYear() ? fD : fDY).format(x).replace(".", ""); };
+// data sem hora vale ao meio-dia; uma data estragada nunca derruba a tela
+export const meioDia = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d + "T12:00:00Z" : d; const boa = d => !Number.isNaN(new Date(d).getTime());
+export const hour = d => boa(d) ? fH.format(new Date(d)) : "", long = d => boa(d) ? fL.format(new Date(d)) : "", month = d => { if (!boa(d)) return "Sem data"; const s = fM.format(new Date(d)).replace(" de ", " "); return s[0].toUpperCase() + s.slice(1); }, dayKey = d => boa(d) ? fK.format(new Date(d)) : "";
+export const day = d => { if (!boa(d)) return ""; const x = new Date(d), k = dayKey(x), n = Date.now(); if (k === dayKey(n)) return "Hoje"; if (k === dayKey(n - 864e5)) return "Ontem"; if (n - x < 6 * 864e5 && n > x) { const w = fW.format(x); return w[0].toUpperCase() + w.slice(1); } return (x.getFullYear() === new Date().getFullYear() ? fD : fDY).format(x).replace(".", ""); };
 export const when = d => dayKey(d) === dayKey(Date.now()) ? hour(d) : day(d);
-export const ago = d => { const s = (Date.now() - new Date(d)) / 1000; return s < 45 ? "agora" : s < 3600 ? Math.max(1, Math.round(s / 60)) + " min" : s < 86400 ? Math.round(s / 3600) + " h" : s < 604800 ? Math.round(s / 86400) + " d" : fD.format(new Date(d)).replace(".", ""); };
+export const ago = d => { if (!boa(d)) return ""; const s = (Date.now() - new Date(d)) / 1000; return s < 45 ? "agora" : s < 3600 ? Math.max(1, Math.round(s / 60)) + " min" : s < 86400 ? Math.round(s / 3600) + " h" : s < 604800 ? Math.round(s / 86400) + " d" : fD.format(new Date(d)).replace(".", ""); };
 export const count = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "").replace(".", ",") + " mi" : n >= 1e4 ? Math.round(n / 1e3) + " mil" : String(n);
 export const mmss = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 export const rich = t => raw(esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//, "")}</a>`).replace(/(^|[\s(])@([a-z0-9_.]{3,30})/gi, (m, a, b) => `${a}<a data-a="user-at:${b}">@${b}</a>`));
@@ -194,6 +202,7 @@ export const casa = (s, c = "") => h`<button class="casa ${c}" data-a="tab:inici
 export const bar = (title, right = "", o = {}) => h`<header class="bar ${o.cls || ""}">${o.left ?? h`<button class="round glass" data-a="back" aria-label="Voltar">${ic("chevron_left")}</button>`}<h1 class="bar-t">${casa(26)}<span>${title}</span></h1><span class="bar-r">${right}</span></header>`;
 export const head = (title, right = "") => h`<header class="head">${casa(38)}<h1 class="big">${title}</h1><span class="bar-r">${right}</span></header>`;
 export function shrink(el) { const sc = $(".scroll", el) || el; let on = false; sc.addEventListener("scroll", () => { const v = sc.scrollTop > 34; if (v !== on) { on = v; el.classList.toggle("scrolled", v); } }, { passive: true }); }
-export const empty = (i, t, b = "") => h`<div class="empty">${ic(i)}<p>${t}</p>${b}</div>`;
+// Lista vazia: só o ícone e o botão; o texto aparece quando ele é a resposta (busca sem resultado, conta excluída).
+export const empty = (i, t, b = "") => h`<div class="empty"><span role="img" aria-label="${t}">${ic(i)}</span>${b || t === "Comece a conversa" ? "" : h`<p>${t}</p>`}${b}</div>`;
 export const pick = (accept, o = {}) => new Promise(done => { const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.multiple = Boolean(o.many); if (o.camera) i.capture = o.camera; i.style.display = "none"; document.body.append(i); i.onchange = () => { done([...i.files]); i.remove(); }; i.oncancel = () => { done([]); i.remove(); }; i.click(); });
 acts({ back: () => back(), tab: n => openTab(n) });
